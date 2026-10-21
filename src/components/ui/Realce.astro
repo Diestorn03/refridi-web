@@ -1,0 +1,16 @@
+---
+/* Caja de realce del brochure (base.css, .realce): <Realce text={about.title} marca={about.marca} /> pone en la caja solo el tramo `marca`
+   (si no aparece, el texto va tal cual); sin `marca`, todo el texto. tono: cian (texto navy) | rojo (texto blanco).
+   Cada palabra del tramo es un inline-block con su índice (--i): la caja (::before) se tiende palabra tras palabra; el texto va en su
+   propio span (.realce__t) para que, sobre fondo oscuro, pueda aparecer con la caja (el navy sobre navy no se lee: Hero.astro). Nunca en un
+   titular con data-contrae (las líneas de SplitText y los inline-block no se llevan). */
+interface Props { text: string; marca?: string; tono?: 'cian' | 'rojo' }
+const { text, marca = text, tono = 'cian' } = Astro.props;
+const at = text.indexOf(marca);
+const words = at < 0 ? [] : marca.split(' ');
+---
+{at < 0 ? text : (
+  <>{text.slice(0, at)}<span class:list={['realce', `realce--${tono}`]}>{words.map((w, i) => (
+    <><span class="realce__w" style={`--i:${i}`}><span class="realce__t">{w}</span></span>{i < words.length - 1 && ' '}</>
+  ))}</span>{text.slice(at + marca.length)}</>
+)}

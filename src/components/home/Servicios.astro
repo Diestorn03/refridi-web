@@ -1,7 +1,7 @@
 ---
 /* Servicios (MAPA §3 fila 2, CONCEPTO §4 Táctil) · escenas "Despiece" (MOVIMIENTO-V2 AJ1) y "Tres vidrios" (§5.2).
-   Contrato: <section id="servicios" data-theme="light" aria-labelledby="servicios-title">, hijo directo de <main>. Las 3 entradas de
-   site.js como filas grandes: el nombre es el RÓTULO VIAJERO ([data-rotulo] dentro del <a href> a /servicios/<slug>/; Base.astro lo nombra
+   Contrato: <section id="servicios" data-theme="light" aria-labelledby="servicios-title">, hijo directo de <main>. "Soluciones integrales
+   360°" del brochure (p5): las 5 entradas de site.js (4 del brochure + restauración, del IG) como filas grandes: el nombre es el RÓTULO VIAJERO ([data-rotulo] dentro del <a href> a /servicios/<slug>/; Base.astro lo nombra
    en pageswap), con la clase global .rotulo (solo se traslada, no se deforma). Nada anima .fila, .fila__link ni el rótulo.
    La fila entera es clicable (enlace estirado); el nombre del enlace es solo el del servicio. Hover (solo puntero fino) y :focus-visible:
    la flecha avanza .4rem y aparece un ::before hielo. :active = "Asiento" de base.css (.fila).
@@ -19,13 +19,13 @@
    Solo translate / rotate / scale / opacity, 0 JS. Puerta: no-preference + min-height 600px + view() + sin calm ni lite. Fuera (y por
    defecto): equipo armado, estático, rótulos visibles, figura a su ancho (el tope por alto de ventana solo vale dentro de la puerta).
 
-   TRES VIDRIOS: cada fila gana su imagen en Vidrio (paso): mantenimiento y restauración con su foto; instalación con el equipo de cerca
-   (Equipo encuadre "frente"; sus ventiladores quedan quietos: el giro se quitó en la QA de v2, §5.2 aceptación 4). li.fila da el timeline --fila:
+   VIDRIOS: cada fila gana su foto en Vidrio (paso) [cliente · brochure e IG, fotos.js]; un servicio sin foto llevaría el equipo de cerca
+   (Equipo encuadre "frente", ventiladores quietos: QA v2, §5.2 aceptación 4). li.fila da el timeline --fila:
    los trabajos se asientan uno tras otro y la flecha entra desde la izquierda (span interno: la .fila__flecha conserva su hover). */
 import Icon from '../ui/Icon.astro';
 import Vidrio from '../ui/Vidrio.astro';
 import Equipo from '../ui/Equipo.astro';
-import { services } from '../../data/site.js';
+import { services, solutions } from '../../data/site.js';
 import { fotos } from '../../data/fotos.js';
 import { url } from '../../lib/url.js';
 
@@ -36,8 +36,8 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
   <div class="container">
     <div class="section__head">
       <span class="eyebrow">Servicios</span>
-      <h2 id="servicios-title" data-contrae>Del cálculo del proyecto al mantenimiento de cada día</h2>
-      <p class="lead" data-reveal>Tres líneas de trabajo para cavas, cámaras y unidades de compresión. Cada una tiene su página con el alcance completo.</p>
+      <h2 id="servicios-title" data-contrae>{solutions.title}</h2>
+      <p class="lead" data-reveal>{solutions.coverage}: de los proyectos llave en mano al mantenimiento de cada día. Cada solución tiene su página con el alcance completo.</p>
     </div>
   </div>
 
@@ -49,7 +49,7 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
           <span class="despiece__vaho" aria-hidden="true"></span>
         </div>
         <div class="despiece__txt">
-          <p class="eyebrow despiece__lema">Diagnósticos precisos</p>{/* [cliente · IG DYDlNeHjlEV] ("No ponemos parches" queda solo en el Pull-down) */}
+          <p class="eyebrow despiece__lema">Diagnóstico avanzado</p>{/* [cliente · brochure p5] */}
           <h3 class="despiece__titulo"><span class="despiece__pre">Así trabajamos:</span> cada pieza, revisada.</h3>{/* [redactado] */}
         </div>
       </div>
@@ -85,7 +85,7 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
   @media (pointer: coarse) { .servicios { --alto: 160svh; } }
 
   /* ---------- despiece: estático (por defecto) = equipo armado con sus rótulos, sobre la banda oscura ---------- */
-  .despiece__pista { background: var(--bg); color: var(--fg); }
+  .despiece__pista { background: var(--bg-img) var(--bg); color: var(--fg); }
   .despiece__sticky { padding-block: clamp(48px, 7vw, 112px); }
   .despiece__rejilla { display: grid; gap: clamp(24px, 3svh, 40px); align-items: center; }
   @media (min-width: 900px) {
@@ -106,7 +106,7 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
     background: radial-gradient(closest-side, color-mix(in srgb, var(--paper) 55%, transparent), color-mix(in srgb, var(--paper) 85%, transparent));
   }
   .despiece__lema { font-size: var(--step-1); }
-  .despiece__titulo { font-size: var(--step-3); line-height: 1.02; }
+  .despiece__titulo { font-size: var(--step-3); line-height: 1.04; }
   .despiece__pre { display: block; }
 
   /* piezas (cada una, su capa: Equipo encuadre "despiece") y rótulos. Pieza: --x --y = desplazamiento con la pieza separada (unidades de

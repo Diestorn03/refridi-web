@@ -99,8 +99,9 @@ async function trace(fn) {
 
 /* ---------------- escenas ---------------- */
 const ESCENAS = {
-  home: [['Azotea', '#inicio'], ['Servicios (cabecera)', '#servicios'], ['Despiece', '.despiece__pista'], ['Tres vidrios', '.filas'], ['Criterio (cabecera)', '#criterio'],
-    ['Pull-down', '.pull__pista'], ['Pizarra', '.criterio__cierre'], ['Cortina', '.cava__pista'], ['Sectores', '.cava__sectores'], ['Anaquel', '#repuestos'],
+  home: [['Azotea', '#inicio'], ['Nosotros (cabecera)', '#nosotros'], ['Apertura', '.apertura__pista'], ['Pilares', '.pilares'], ['Criterio (cabecera)', '#criterio'],
+    ['Pull-down', '.pull__pista'], ['Servicios (cabecera)', '#servicios'], ['Despiece', '.despiece__pista'], ['Vidrios', '.filas'], ['Cortina', '.cava__pista'],
+    ['Sectores', '.cava__sectores'], ['Clientes', '#clientes'], ['Relevo', '#calidad'], ['Anaquel', '#repuestos'], ['Marcas', '#repuestos .deriva'],
     ['Aula', '#academia'], ['Consigna', '#contacto'], ['Pie', 'body > footer']],
   ficha: [['Salida', '#servicio'], ['Alcance', '#alcance'], ['Clave', '#clave'], ['Relacionados', '#relacionados'], ['Consigna', '#contacto'], ['Pie', 'body > footer']],
 };
@@ -212,7 +213,9 @@ async function barrido(step = 0.5, settle = 900) {
         .map((el) => (el.id ? '#' + el.id : el.className ? el.tagName.toLowerCase() + '.' + String(el.className).split(' ')[0] : el.tagName.toLowerCase()) + ' ' + op(el).toFixed(2));
       const hdr = document.querySelector('[data-cabecera]');
       let tema = null;
-      if (hdr && !hdr.classList.contains('is-hidden')) { const zs = [...document.querySelectorAll('main [data-theme], body > footer[data-theme]')].filter((z) => { const b = z.getBoundingClientRect(); return b.top <= hdr.offsetHeight / 2 && b.bottom > hdr.offsetHeight / 2; }); const z = zs.pop(); if (z && z.dataset.theme !== hdr.dataset.theme) tema = 'y' + Math.round(scrollY) + ' header ' + hdr.dataset.theme + ' ≠ ' + z.dataset.theme; }
+      // la misma franja que mira chrome.js (2 px desde la mitad del header): la zona más profunda en cada borde de la franja; si un borde de
+      // sección cae dentro de ella, valen las dos
+      if (hdr && !hdr.classList.contains('is-hidden')) { const m = hdr.offsetHeight / 2; const zs = [...document.querySelectorAll('main [data-theme], body > footer[data-theme]')]; const en = (y) => zs.filter((z) => { const b = z.getBoundingClientRect(); return b.top <= y && b.bottom > y; }).at(-1)?.dataset.theme; const esp = [en(m), en(m + 1.9)].filter(Boolean); if (esp.length && !esp.includes(hdr.dataset.theme)) tema = 'y' + Math.round(scrollY) + ' header ' + hdr.dataset.theme + ' ≠ ' + esp.join('/'); }
       return { bad, tema };
     })()`);
     r.bad.forEach((b) => malos.add(b)); if (r.tema) temas.add(r.tema);
@@ -237,7 +240,7 @@ async function quieta() {
 async function gates() {
   const res = {}; const fallos = [];
   const anota = (k, ok, v) => { res[k] = v; if (!ok) fallos.push(k); console.log(`${ok ? 'ok ' : 'NO '} ${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`); };
-  const paginas = ['/', '/servicios/mantenimiento/', '/servicios/instalacion/', '/servicios/restauracion/'];
+  const paginas = ['/', '/servicios/instalacion/', '/servicios/especializada/', '/servicios/mantenimiento/', '/servicios/diagnostico/', '/servicios/restauracion/'];
   for (const path of paginas) for (const p of ['d', 'l', 'm', 's']) {
     await open(path, { p, wait: 2800 });
     const h0 = await js('window.__h');
@@ -254,9 +257,9 @@ async function gates() {
     if (q) anota(`${k} · página quieta 2 s`, !q.anim.length, `${q.anim.length} animaciones por tiempo; ${q.rafPorS} rAF/s; ${q.msPorS} ms/s de hilo principal`);
     if (path === '/') {
       // ritmo: entre dos escenas fijadas, ≥ 0,8 viewport de recorrido libre (final de una pista → principio de la siguiente)
-      const sep = await js(`(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const a = r('.despiece__pista'), b = r('.pull__pista'), c = r('.cava__pista');
-        return [(b.top - a.bottom) / innerHeight, (c.top - b.bottom) / innerHeight].map((x) => Math.round(x * 100) / 100); })()`);
-      anota(`${k} · separación Despiece→Pull · Pull→Cortina (viewports)`, sep.every((x) => x >= 0.8), sep.join(' · '));
+      const sep = await js(`(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(); const p = ['.apertura__pista', '.pull__pista', '.despiece__pista', '.cava__pista'].map(r);
+        return p.slice(1).map((b, i) => Math.round(((b.top - p[i].bottom) / innerHeight) * 100) / 100); })()`);
+      anota(`${k} · separación Apertura→Pull · Pull→Despiece · Despiece→Cortina (viewports)`, sep.every((x) => x >= 0.8), sep.join(' · '));
     }
   }
   // desborde horizontal, arriba y abajo
@@ -269,7 +272,7 @@ async function gates() {
     anota(`${path} · desborde 320-2560`, !malos.length, malos.length ? malos.join(' ') : '0 en 12 anchos');
   }
   // modos estáticos: pistas en auto, sin sticky, sin animación ligada al scroll (lite: solo reveals de opacidad), todo visible
-  const PISTAS = `[['despiece', '.despiece__pista', '.despiece__sticky'], ['pull', '.pull__pista', '.pull__sticky'], ['cava', '.cava__pista', '.cava__sticky']].map(([n, a, b]) => { const p = document.querySelector(a), s = document.querySelector(b); return n + ':' + (p.offsetHeight === s.offsetHeight ? 'auto' : p.offsetHeight + '≠' + s.offsetHeight) + '/' + getComputedStyle(s).position; }).join(' ')`;
+  const PISTAS = `[['apertura', '.apertura__pista', '.apertura__sticky'], ['despiece', '.despiece__pista', '.despiece__sticky'], ['pull', '.pull__pista', '.pull__sticky'], ['cava', '.cava__pista', '.cava__sticky']].map(([n, a, b]) => { const p = document.querySelector(a), s = document.querySelector(b); return n + ':' + (p.offsetHeight === s.offsetHeight ? 'auto' : p.offsetHeight + '≠' + s.offsetHeight) + '/' + getComputedStyle(s).position; }).join(' ')`;
   const ANIMS = `(() => { const a = document.getAnimations(); return { n: a.length, names: [...new Set(a.map((x) => x.animationName || 'js'))] }; })()`;
   for (const [tag, o] of [['reduced', { reduced: true }], ['calm', { calm: true }], ['lite', { lite: true }], ['1366×560 (ventana baja)', { h: 560 }]]) for (const p of ['d', 'm']) {
     await open('/', { p, ...o, ...(o.h ? { p: 'l', w: 1366 } : {}), wait: 2600 });

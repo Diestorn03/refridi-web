@@ -1,33 +1,36 @@
 // Única fuente de verdad de lo que el sitio dice de Refridi, C.A. (docs/MAPA.md, docs/INSUMOS.md). Solo lectura para las secciones.
 // Etiquetas: [cliente · fuente] = dato suyo · [redactado] = nuestro, sin aprobar · POR CONFIRMAR Qn = docs/PREGUNTAS-REFRIDI.md.
+// Fuentes del cliente: IG (@refridioficial_), Google, y desde el 2026-10-21 el brochure de septiembre de 2026 y el manual de marca de
+// CREATIVEN (insumos/brochure/, fuera del repo). Los logos de clientes y marcas viven en logos.js.
 // Sin imports de Astro/Vite: se prueba con `node --test` (tests/site.test.mjs). Los enlaces internos van como rutas; los componentes
 // los pasan por url() de src/lib/url.js (el único que lee BASE_URL).
 
 /* ---------- staging ---------- */
-// PUBLIC_DEMO=1 o true → staging: noindex, marca "Vista previa" y selector de paleta. '', 0, off o false → producción.
+// PUBLIC_DEMO=1 o true → staging: noindex y marca "Vista previa". '', 0, off o false → producción.
 export const normalizeDemo = (flag) => !!flag && !/^(0|off|false)$/i.test(String(flag).trim());
 export const demo = normalizeDemo(import.meta.env?.PUBLIC_DEMO ?? globalThis.process?.env?.PUBLIC_DEMO);
 
 /* ---------- marca ---------- */
 export const brand = {
-  name: 'Refridi',                 // nombre de sitio provisional junto al isotipo (Q7.6: ¿"Refridi, C.A." o "Refridi"?)
+  name: 'Refridi',                 // nombre corto de los títulos de página; el logo dice "Refridi, C.A." (manual)
   alternateName: 'REFRIDI C.A.',   // [cliente · nombre de la cuenta de IG]
   tagline: 'Refrigeración industrial y comercial',
-  // [redactado desde la bio de IG] · también es la meta description del home (MAPA §2a)
-  description: 'Instalación, mantenimiento y reparación de refrigeración industrial y comercial en Maracay: cavas cuarto, carga térmica y repuestos, a nivel nacional.',
+  lema: 'Más de 40 años de experiencia nos avalan', // [cliente · manual de marca p2]
+  // [redactado sobre el brochure p2 y p5] · también es la meta description del home (MAPA §2a)
+  description: 'Refrigeración industrial y comercial con más de 40 años de experiencia: proyectos llave en mano, mantenimiento 24/7 y diagnóstico, en todo el país.',
 };
 
 export const legal = {
-  company: 'Refridi, C.A.', // POR CONFIRMAR Q9
-  rif: null,                // POR CONFIRMAR Q9: sin RIF no se pinta (pie, /privacidad/, legalName/taxID del JSON-LD)
+  company: 'Refridi, C.A.', // [cliente · manual y brochure]
+  rif: 'J-30634792-5',      // [cliente · brochure p1 y p12]
 };
 
 /* ---------- WhatsApp y teléfonos por línea (POR CONFIRMAR Q3) ---------- */
 // El 0414 590 6559 de algunos posts no se muestra (MAPA §2b).
 export const lines = {
-  servicios: { label: 'Servicios', number: '584241338650', display: '0424 133 8650', tel: 'tel:+584241338650', ld: '+58-424-133-8650' }, // [cliente · LT + GBP]
+  servicios: { label: 'Servicios', number: '584241338650', display: '0424 133 8650', tel: 'tel:+584241338650', ld: '+58-424-133-8650' }, // [cliente · LT + GBP + brochure p12]
   repuestos: { label: 'Repuestos', number: '584228368270', display: '0422 836 8270', tel: 'tel:+584228368270', ld: '+58-422-836-8270' }, // [cliente · GBP, IG DYaleOhjqsC]
-  academia: { label: 'Academia ARIR', number: '584122344365', display: '0412 234 4365', tel: 'tel:+584122344365', ld: '+58-412-234-4365' }, // [cliente · IG DXp3QJuFMih] · Q6
+  academia: { label: 'Academia ARIR', number: '584122344365', display: '0412 234 4365', tel: 'tel:+584122344365', ld: '+58-412-234-4365' }, // [cliente · IG DXp3QJuFMih]
 };
 export const whatsapp = Object.fromEntries(Object.entries(lines).map(([k, v]) => [k, v.number]));
 
@@ -60,13 +63,13 @@ export const contact = {
   country: 'VE',
   // Q22: sin pin confirmado, búsqueda por dirección (sin embed)
   mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Refridi, C.A. Av. Sucre, Maracay 2103, Aragua')}`,
-  // [cliente · GBP + IG destacado Horario]
+  // [cliente · GBP + IG destacado Horario]. El roll-up del manual (2023) dice "Lunes a Viernes 8:00am a 5:00pm": manda el de Google (Q15)
   hours: [
     { label: 'Lunes a viernes', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '17:30', text: '8:00 a 17:30' },
     { label: 'Sábados', days: ['Saturday'], opens: '09:00', closes: '14:00', text: '9:00 a 14:00' },
   ],
   walkIn: false, // Q15: ¿reciben público / se retiran repuestos en la dirección? false = sin mostrador
-  // [cliente · GBP, corte oct. 2026] · una línea en #contacto mientras no exista #clientes (Q13/Q20)
+  // [cliente · GBP, corte oct. 2026] · las citas de reseñas siguen fuera (Q20)
   rating: {
     text: '4,5 ★ · 48 opiniones en Google (oct. 2026)',
     url: `https://www.google.com/search?q=${encodeURIComponent('Refridi, C.A. Maracay')}`,
@@ -83,21 +86,21 @@ export const social = {
   arirHandle: '@arir_ve',
 };
 
-/* ---------- afirmaciones de la placa del hero (solo la placa: la propuesta las muestra ahí y en ningún otro sitio) ---------- */
-// null = no se pinta ese dato. Fuera de la placa, sin Q11 no hay "24/7" (Criterio, Mantenimiento y #contacto: MAPA §3).
+/* ---------- cifras [cliente · brochure]: placa del hero y #nosotros ---------- */
+// num: lo que se lee ("+40": el brochure pone el signo delante). null = no se pinta ese dato.
 export const claims = {
-  coverage: { text: 'A nivel nacional' },        // [cliente · bio de IG "a Nivel Nacional"] · POR CONFIRMAR Q12 (sin mapa ni lista de estados)
-  years: { num: '40+', text: 'Años' },           // [cliente · bio de IG] · POR CONFIRMAR Q10 (sin año ni foundingDate)
-  support24: { pre: 'Atención', num: '24/7' },   // [cliente · IG DWO2-bmDn4f] · POR CONFIRMAR Q11
+  years: { num: '+40', text: 'Años siendo líderes' },              // [cliente · brochure p1 y p7, "+40 años siendo líderes en refrigeración"] · sin año de fundación (Q10)
+  support24: { pre: 'Mantenimiento', num: '24/7' },                // [cliente · brochure p5, "Mantenimiento 24/7: preventivo y correctivo"]
+  companies: { num: '+50', text: 'Empresas gestionadas' },         // [cliente · brochure p7]
+  coverage: { text: 'Alcance en todo el territorio nacional' },    // [cliente · brochure p5]
 };
-// Sin interruptor porque nada los pinta todavía: sonda de #sectores (Q19), "certificados" (Q14), logos/nombres de clientes (Q13) y
-// citas de reseñas (Q20). Cuando llegue la respuesta se añaden el dato y el componente que lo muestra.
 
 /* ---------- navegación ---------- */
-// La propuesta es el home + las 3 páginas de servicio: el menú apunta a las secciones del home. Cuando existan /servicios/,
-// /repuestos/ y /contacto/ (MAPA §2), cambian las rutas, no los nombres.
+// La propuesta es el home + las páginas de servicio: el menú apunta a las secciones del home. nav[0] es Servicios (el desplegable).
 export const nav = [
   { path: '/#servicios', label: 'Servicios' },
+  { path: '/#nosotros', label: 'Nosotros' },
+  { path: '/#clientes', label: 'Clientes' },
   { path: '/#repuestos', label: 'Repuestos' },
   { path: '/#academia', label: 'Academia' },
   { path: '/#contacto', label: 'Contacto' },
@@ -107,52 +110,115 @@ export const nav = [
 export const home = {
   title: 'Refrigeración industrial y comercial en Maracay · Refridi',
   description: brand.description,
-  h1: 'Refrigeración industrial y comercial: garantizamos su cadena de frío a nivel nacional', // [redactado sobre la bio de IG; usted por Q16]
-  subtitle: 'Instalación | Mantenimiento | Reparación',                                          // [cliente · bio de IG]
-  cta: 'Solicitar una inspección',                                                               // [redactado sobre IG DZs-MXMFkYT]
+  h1: 'Refrigeración industrial y comercial: garantizamos su operatividad óptima, constante y permanente', // [cliente · brochure p12]
+  marca: 'industrial y comercial',                                                                          // el tramo en la caja cian (brochure p2)
+  subtitle: 'Instalación | Mantenimiento | Reparación',                                                     // [cliente · bio de IG]
+  cta: 'Solicitar una inspección',                                                                          // [redactado sobre IG DZs-MXMFkYT]
   waText: waText.home,
-  closing: 'Trabaje con los que saben.',                                                         // [redactado sobre IG DY205E2FuaN; usted por Q16]
+  closing: 'Trabaje con los que saben.',                                                                    // [redactado sobre IG DY205E2FuaN]
 };
 
-// Orden: Q4. `name` es el rótulo viajero (Archivo de ancho normal, sin código ni mayúsculas). trabajos: [cliente · INSUMOS §Qué hacen].
+// #nosotros [cliente · brochure p2 y manual p3]. `marca` = el tramo del título que va en la caja cian (el subrayado del brochure).
+export const about = {
+  title: 'Somos líderes en refrigeración industrial y comercial',
+  marca: 'industrial y comercial',
+  text: 'Con más de 40 años de experiencia, garantizamos la continuidad operativa y la rentabilidad de su empresa. Nos especializamos en el manejo de toda la cadena de frío, desde proyectos críticos hasta mantenimiento con técnicos acreditados por FONDOIN a nivel nacional.',
+  family: 'Una empresa familiar con más de 40 años de trayectoria en el mercado venezolano.', // [cliente · manual p3]
+  // [cliente · brochure p3]
+  pillarsTitle: 'Nuestros pilares fundamentales',
+  pillarsText: 'Más que una empresa de servicios, somos un socio estratégico guiado por principios inquebrantables que garantizan su tranquilidad.',
+  pillars: ['Lealtad', 'Pasión', 'Seguridad', 'Calidad'],
+};
+
+// #criterio: la falla y la promesa [cliente · brochure p4]
+export const promise = {
+  failTitle: 'Una falla no es un gasto: es una pérdida directa de rentabilidad',
+  failMark: 'pérdida directa',
+  failText: 'En la cadena de frío, el tiempo es el recurso más crítico. Un sistema detenido significa:',
+  losses: ['Pérdida de inventario', 'Detención de líneas de producción', 'Incumplimiento con sus clientes'],
+  title: 'Nuestra promesa',
+  text: 'Transformamos su sistema de refrigeración de un “riesgo latente” a una ventaja competitiva. Garantizamos un rendimiento óptimo y durabilidad excepcional para que su operación sea:',
+  close: 'Constante y permanente.',
+  seal: 'Adiós paradas no planificadas',
+};
+
+// Servicios: las 4 "Soluciones integrales 360°" del brochure (p5), en su orden, + Restauración (IG; Q4: ¿sigue?). `name` es el rótulo
+// viajero (Archivo de ancho normal, sin código ni mayúsculas). Solo las 4 primeras líneas de trabajos van en la fila del home.
+export const solutions = { title: 'Soluciones integrales 360°', coverage: 'Con alcance en todo el territorio nacional' }; // [cliente · brochure p5]
 export const services = [
   {
-    slug: 'mantenimiento',
-    name: 'Mantenimiento y reparación',
-    title: 'Mantenimiento y reparación de refrigeración · Refridi',
-    h1: 'Mantenimiento y reparación de refrigeración industrial',
-    description: 'Mantenimiento preventivo, predictivo y correctivo de refrigeración industrial en Maracay. Diagnósticos precisos y tableros eléctricos.',
-    intro: 'Mantenimiento preventivo, predictivo y correctivo para cavas, cámaras y unidades de compresión. Primero el diagnóstico, después la reparación: no ponemos parches.', // [redactado; "no ponemos parches" · IG DYDlNeHjlEV]
-    trabajos: [
-      'Mantenimiento preventivo, predictivo y correctivo',
-      'Reparación de equipos de refrigeración',
-      'Diagnóstico con instrumentación', // POR CONFIRMAR Q4 (inferido de los repuestos que venden)
-      'Tableros eléctricos de refrigeración',
-      // 'Soporte 24/7' entra con Q11 (MAPA §3, tabla de servicios)
-    ],
-    clave: { text: 'La continuidad de su producción empieza en el tablero.', quote: false }, // [redactado sobre IG DXNQ1NwFrhv; usted por Q16]
-    cta: 'Reportar una falla',
-    waText: 'Hola Refridi, vi en la web el servicio de mantenimiento y reparación. Quiero reportar una falla en un equipo de refrigeración.',
-    related: { services: ['instalacion', 'restauracion'], line: 'repuestos' },
-  },
-  {
     slug: 'instalacion',
-    name: 'Proyectos e instalación',
-    title: 'Proyectos e instalación de cavas cuarto · Refridi',
-    h1: 'Proyectos e instalación de cavas cuarto y refrigeración industrial',
-    description: 'Proyectos de refrigeración desde cero: cálculo de carga térmica, cavas cuarto, unidades de compresión y control térmico para evitar mermas.',
-    intro: 'Proyectos de refrigeración desde cero y optimización de lo que ya tiene. Cada proyecto empieza por el cálculo de carga térmica.', // [redactado]
+    name: 'Proyectos llave en mano',
+    title: 'Proyectos llave en mano de refrigeración · Refridi',
+    h1: 'Proyectos llave en mano de refrigeración industrial y comercial',
+    description: 'Instalación de chillers, cavas cuarto, túneles y climatización de almacenes: del cálculo de carga térmica al arranque, en todo el país.',
+    intro: 'Instalación de chillers, cavas cuarto, túneles y climatización de almacenes. Cada proyecto empieza por el cálculo de carga térmica.', // [cliente · brochure p5 + IG DWO2-bmDn4f]
     trabajos: [
+      'Instalación de chillers',          // [cliente · brochure p5]
+      'Cavas cuarto y túneles',           // [cliente · brochure p5]
+      'Climatización de almacenes',       // [cliente · brochure p5]
       'Cálculo de carga térmica y balance térmico',
-      'Proyectos desde cero y optimización de lo existente',
-      'Cavas cuarto y unidades comerciales',
       'Unidades de compresión de alta eficiencia',
       'Automatización y control térmico para evitar mermas',
     ],
     clave: { text: 'Todo gran proyecto comienza con un número clave: la Carga Térmica', quote: true, source: 'IG DWO2-bmDn4f' }, // [cliente] literal
     cta: 'Pedir cotización del proyecto',
-    waText: 'Hola Refridi, vi en la web el servicio de proyectos e instalación. Quiero cotizar una cava cuarto o un proyecto de refrigeración.',
-    related: { services: ['mantenimiento', 'restauracion'], line: 'academia' },
+    waText: 'Hola Refridi, vi en la web los proyectos llave en mano. Quiero cotizar un proyecto de refrigeración.',
+    related: { services: ['especializada', 'mantenimiento'], line: 'academia' },
+  },
+  {
+    slug: 'especializada',
+    name: 'Refrigeración especializada',
+    title: 'Sistemas de racks, glicol y amoníaco · Refridi',
+    h1: 'Refrigeración especializada en sistemas de racks, glicol y amoníaco',
+    description: 'Expertos en sistemas de racks de compresores, refrigeración con glicol y amoníaco, con técnicos acreditados por FONDOIN en buenas prácticas.',
+    intro: 'Expertos en sistemas de racks, glicol y amoníaco: las instalaciones centrales de la industria y el gran comercio, donde una falla detiene la línea entera.', // [cliente · brochure p5 + redactado]
+    trabajos: [
+      'Sistemas de racks de compresores', // [cliente · brochure p5]
+      'Refrigeración con glicol',         // [cliente · brochure p5]
+      'Sistemas de amoníaco',             // [cliente · brochure p5]
+      'Buenas prácticas en refrigeración, con personal acreditado por FONDOIN', // [cliente · brochure p7]
+    ],
+    clave: { text: 'No improvisamos: nuestro personal está acreditado por FONDOIN en buenas prácticas de refrigeración industrial.', quote: false }, // [cliente · brochure p7]
+    cta: 'Consultar su sistema',
+    waText: 'Hola Refridi, vi en la web la refrigeración especializada. Quiero consultar por un sistema de racks, glicol o amoníaco.',
+    related: { services: ['instalacion', 'diagnostico'], line: 'academia' },
+  },
+  {
+    slug: 'mantenimiento',
+    name: 'Mantenimiento 24/7',
+    title: 'Mantenimiento 24/7 de refrigeración industrial · Refridi',
+    h1: 'Mantenimiento 24/7 de refrigeración industrial y comercial',
+    description: 'Mantenimiento preventivo y correctivo las 24 horas para asegurar la continuidad de su cadena de frío: cavas, cámaras, chillers y compresores.',
+    intro: 'Preventivo y correctivo, las 24 horas, para asegurar la continuidad. Primero el diagnóstico, después la reparación: no ponemos parches.', // [cliente · brochure p5 + IG DYDlNeHjlEV]
+    trabajos: [
+      'Mantenimiento preventivo y correctivo, 24/7', // [cliente · brochure p5]
+      'Mantenimiento predictivo',                     // [cliente · INSUMOS §Qué hacen]
+      'Reparación de equipos de refrigeración',
+      'Tableros eléctricos de refrigeración',
+    ],
+    clave: { text: 'La continuidad de su producción empieza en el tablero.', quote: false }, // [redactado sobre IG DXNQ1NwFrhv]
+    cta: 'Reportar una falla',
+    waText: 'Hola Refridi, vi en la web el mantenimiento 24/7. Quiero reportar una falla en un equipo de refrigeración.',
+    related: { services: ['diagnostico', 'restauracion'], line: 'repuestos' },
+  },
+  {
+    slug: 'diagnostico',
+    name: 'Diagnóstico avanzado',
+    title: 'Diagnóstico avanzado y eficiencia energética · Refridi',
+    h1: 'Diagnóstico avanzado para optimizar la eficiencia energética',
+    description: 'Evaluación técnica de su sistema de refrigeración con instrumentación, para corregir la causa de cada falla y optimizar la eficiencia energética.',
+    intro: 'Evaluación técnica para optimizar la eficiencia energética. Medimos antes de reparar: se corrige la causa de la falla, no el síntoma.', // [cliente · brochure p5 + IG DYDlNeHjlEV]
+    trabajos: [
+      'Evaluación técnica del sistema',                              // [cliente · brochure p5]
+      'Medición de presiones, temperaturas y consumo eléctrico',     // [redactado sobre IG CU7v2SUAElR]
+      'Optimización de la eficiencia energética',                     // [cliente · brochure p5 y p8]
+      'Recomendaciones para prolongar la vida útil de los equipos',   // [cliente · brochure p8]
+    ],
+    clave: { text: 'No ponemos parches', quote: true, source: 'IG DYDlNeHjlEV' }, // [cliente] literal
+    cta: 'Solicitar evaluación técnica',
+    waText: 'Hola Refridi, vi en la web el diagnóstico avanzado. Quiero una evaluación técnica de mi sistema de refrigeración.',
+    related: { services: ['mantenimiento', 'especializada'], line: 'repuestos' },
   },
   {
     slug: 'restauracion',
@@ -170,35 +236,57 @@ export const services = [
     clave: { text: 'En zonas costeras o húmedas, la corrosión empieza por el serpentín. El recubrimiento fenólico lo protege; el blanco o el aluminio en tuberías y aislamiento funcionan como escudo térmico.', quote: false },
     cta: 'Solicitar evaluación',
     waText: 'Hola Refridi, vi en la web el tratamiento fenólico y la restauración de equipos. Quiero una evaluación.',
-    related: { services: ['mantenimiento', 'instalacion'], line: null },
+    related: { services: ['mantenimiento', 'diagnostico'], line: null },
   },
 ];
 export const serviceBySlug = (slug) => services.find((s) => s.slug === slug);
 
-// [cliente · IG destacado Servicios] · líneas [redactado] · sin clientes hasta Q13
+// "Aliados de la industria y el comercio" [cliente · brochure p6]: 4 grupos con sus rubros (el brochure cierra cada lista con "Y más…")
+export const sectorsTitle = 'Aliados de la industria y el comercio';
 export const sectors = [
-  { id: 'carnicos', name: 'Cárnicos y embutidos', line: 'Salas de proceso y cavas de conservación donde la temperatura no puede variar entre turnos.' },
-  { id: 'frigorificos', name: 'Centros frigoríficos', line: 'Cámaras de congelación y conservación que trabajan día y noche.' },
-  { id: 'lacteos', name: 'Lácteos y bebidas', line: 'Frío constante desde la línea de producción hasta el despacho.' },
-  { id: 'retail', name: 'Supermercados y retail', line: 'Cavas, vitrinas y unidades comerciales abiertas al público todo el día.' },
+  { id: 'alimentaria', name: 'Industria alimentaria', items: ['Frigoríficos', 'Mataderos', 'Embutidoras', 'Hieleras', 'Lácteos', 'Almacenes de cereales', 'Almacenes de granos'] },
+  { id: 'retail', name: 'Retail y supermercados', items: ['Supermercados', 'Markets', 'Carnicerías', 'Pescaderías', 'Bodegones'] },
+  { id: 'salud', name: 'Salud y gastronomía', items: ['Farmacias', 'Laboratorios', 'Clínicas', 'Hoteles', 'Restaurantes', 'Pastelerías', 'Heladerías'] },
+  { id: 'logistica', name: 'Logística y bebidas', items: ['Cervecerías y refresqueras', 'Almacenes de frío', 'Centros de distribución'] },
 ];
 
-// Repuestos [cliente · IG DZ43wAWOvVA, DYaleOhjqsC, DWCmPz3jtpN, DZn5gEwOoaB, IG destacado Repuestos] · marcas y modelos POR CONFIRMAR Q5 · sin precios
+// #clientes [cliente · brochure p7 y p11]; los logos, en logos.js
+export const clientsSection = {
+  title: 'Aliados con renombre',
+  text: 'Más de 50 empresas gestionadas en la industria, el comercio y la logística confían su cadena de frío a Refridi.', // [redactado sobre p7]
+};
+
+// #calidad [cliente · brochure p7, p8 y p9; el de p9, abreviado]
+export const quality = {
+  title: 'Calidad que se puede certificar',
+  text: 'No improvisamos. Nuestro personal está acreditado por FONDOIN en buenas prácticas de refrigeración industrial, y somos sede oficial de la Academia ARIR: eso nos mantiene a la vanguardia de la tecnología y de la formación técnica continua.',
+  importer: 'Somos líderes en la comercialización de insumos de las marcas más reconocidas del mercado e importadores directos de la marca Danfoss Maneurop.',
+  greenTitle: 'Comprometidos con la sostenibilidad',
+  greenText: 'Integramos innovación tecnológica con estándares de seguridad y eficiencia energética. Diseñamos soluciones que optimizan el rendimiento de sus equipos, prolongan su vida útil y aseguran un control térmico confiable en procesos críticos.',
+  greenSeal: 'Juntos por un futuro sostenible',
+  lawTitle: 'Cumplimiento ambiental',
+  lawText: 'Garantizamos el cumplimiento de las leyes y normativas ambientales vigentes en materia de refrigeración industrial. Implementamos refrigerantes ecológicos de bajo impacto ambiental y buenas prácticas para prevenir fugas y recuperar gases.',
+};
+
+// Repuestos [cliente · IG DZ43wAWOvVA, DYaleOhjqsC, DWCmPz3jtpN, DZn5gEwOoaB, IG destacado Repuestos; marcas: brochure p10] · sin precios
 export const spares = {
   shipping: 'Envíos a Nivel Nacional', // [cliente · IG DYaleOhjqsC]
   cta: 'Consultar disponibilidad',
+  brandsTitle: 'Insumos de primer nivel',              // [cliente · brochure p10]
+  importer: 'Importadores directos de Danfoss Maneurop', // [cliente · brochure p7]
   families: [
     { id: 'motores', name: 'Motores ventiladores', detail: 'Kielmann KM42-515 de 1/4 HP · RGC de 1/4 a 1 HP', ask: 'motores ventiladores' },
     { id: 'valvulas', name: 'Válvulas solenoide', detail: 'DEGAR Parts', ask: 'válvulas solenoide' },
     { id: 'filtros', name: 'Filtros deshidratadores', detail: 'RGC', ask: 'filtros deshidratadores' },
-    { id: 'compresores', name: 'Compresores', detail: 'Consulte marca, modelo y refrigerante', ask: 'compresores' }, // [redactado] Q5
+    { id: 'compresores', name: 'Compresores', detail: 'Danfoss Maneurop, Copeland, Tecumseh, Embraco y más', ask: 'compresores' }, // [cliente · brochure p7 y p10]
     { id: 'instrumentos', name: 'Instrumentos', detail: 'Medidor de aislamiento UNI-T · manómetro digital Elitech MS-4000s', ask: 'instrumentos de medición' },
   ],
 };
 
-// Academia ARIR [cliente · bio de IG] · POR CONFIRMAR Q6 (sin precios, fechas ni instructores)
+// Academia ARIR [cliente · bio de IG; "sede oficial": brochure p7] · sin precios, fechas ni instructores
 export const academy = {
   name: 'Academia ARIR',
+  seat: 'Sede oficial de la Academia ARIR', // [cliente · brochure p7]
   programs: [
     'Refrigeración Básica, Módulo 1',                                  // [cliente · IG DdUkv8dFu1P]
     'Buenas Prácticas en Refrigeración, con FONDOIN',                  // [cliente · IG DXp3QJuFMih]

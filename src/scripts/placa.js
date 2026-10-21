@@ -13,7 +13,9 @@ onPage(({ gsap, env }) => {
   if (!digs.length || env.reduced || env.lite) return;
   gsap.registerPlugin(ScrambleTextPlugin);
 
-  (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => {
+  // con pantalla de entrada (html.rf-intro), espera a que se vaya ('rf:intro', chrome/Intro.astro): el decode se ve
+  const arrancar = (fn) => (document.documentElement.classList.contains('rf-intro') ? document.addEventListener('rf:intro', fn, { once: true }) : fn());
+  arrancar(() => (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => {
     if (document.documentElement.classList.contains('vt')) return;
     try {
       if (sessionStorage.getItem('rf-placa')) return;
@@ -28,5 +30,5 @@ onPage(({ gsap, env }) => {
     addEventListener('scroll', end, { once: true, passive: true });
     addEventListener('pointerdown', end, { once: true, passive: true });
     tl.eventCallback('onComplete', off);
-  }));
+  })));
 });

@@ -1,9 +1,13 @@
 // node --test tests/   (sin dependencias: node:test + node:assert)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import * as site from '../src/data/site.js';
+import { fotos } from '../src/data/fotos.js';
+import { clientes, marcas, sellos } from '../src/data/logos.js';
 
 const { wa, whatsapp, waText, normalizeDemo, services, sectors } = site;
+const pub = (p) => new URL(`../public/${p}`, import.meta.url);
 
 test('wa() apunta al número de cada línea', () => {
   assert.equal(wa('servicios'), 'https://wa.me/584241338650');
@@ -27,17 +31,19 @@ test('demo se normaliza', () => {
 });
 
 test('cada servicio tiene slug, nombre, waText y CTA', () => {
-  assert.deepEqual(services.map((s) => s.slug), ['mantenimiento', 'instalacion', 'restauracion']);
+  // las 4 soluciones del brochure (p5), en su orden, y restauración (IG)
+  assert.deepEqual(services.map((s) => s.slug), ['instalacion', 'especializada', 'mantenimiento', 'diagnostico', 'restauracion']);
   for (const s of services) {
     assert.match(s.slug, /^[a-z]+(-[a-z]+)*$/, 'slug en minúsculas, sin tildes');
     for (const k of ['name', 'h1', 'title', 'description', 'intro', 'cta', 'waText']) assert.ok(s[k]?.trim(), `${s.slug}.${k}`);
-    assert.ok(s.title.length <= 60, `${s.slug}: title ≤60`);
-    assert.ok(s.description.length <= 155, `${s.slug}: description ≤155`);
+    assert.ok(s.title.length <= 60, `${s.slug}: title ≤60 (${s.title.length})`);
+    assert.ok(s.description.length <= 155, `${s.slug}: description ≤155 (${s.description.length})`);
     assert.match(s.waText, /^Hola Refridi, vi en la web /);
     assert.ok(s.trabajos.length >= 3);
     for (const r of s.related.services) assert.ok(site.serviceBySlug(r), `${s.slug}: relacionado ${r}`);
   }
   assert.equal(sectors.length, 4);
+  assert.ok(site.brand.description.length <= 155, `brand.description ≤155 (${site.brand.description.length})`);
 });
 
 test('waText de todas las páginas dicen de dónde vienen', () => {
@@ -53,9 +59,30 @@ test('no hay números ni textos de otros clientes', () => {
   assert.doesNotMatch(dump, /visual ?dental|vd[:-]|ssds|renew|expertsddt|polanco|15106760418|dimensionar|Cotizar por WhatsApp|visita técnica/i);
   // CTAs vetados (CONCEPTO §8)
   assert.doesNotMatch(dump, /pedir diagnóstico|\bagend|coordinar visita|solicitar visita/i);
-  // clientes de Refridi sin permiso (Q13): ningún nombre del mural
+  // los clientes de Refridi (Q13) viven solo en logos.js: site.js no los nombra
   assert.doesNotMatch(dump, /polar|plumrose|del monte|puig|luxor|catania|euroma|deliplaza/i);
   // solo los números de Refridi: 58 + 0424/0422/0412 de MAPA §2b; nada de prefijos +1
   const nums = dump.match(/\b\d{10,13}\b/g) ?? [];
   for (const n of nums) assert.ok(['584241338650', '584228368270', '584122344365'].includes(n), `número ajeno: ${n}`);
+});
+
+test('cada foto tiene sus archivos (3 formatos por ancho + niebla) y su alt', () => {
+  for (const [lugar, f] of Object.entries(fotos)) {
+    assert.ok(f.alt?.trim(), `${lugar}: alt`);
+    assert.equal(f.widths.at(-1), f.w, `${lugar}: el último ancho es el nativo`);
+    for (const w of f.widths) for (const ext of ['avif', 'webp', 'jpg']) assert.ok(existsSync(pub(`${f.base}-${w}.${ext}`)), `${f.base}-${w}.${ext}`);
+    assert.ok(existsSync(pub(`${f.base}-niebla.avif`)), `${lugar}: niebla`);
+  }
+});
+
+test('logos del brochure: archivo, nombre y tamaño', () => {
+  assert.equal(clientes.length, 35, 'clientes del brochure p11');
+  assert.equal(marcas.length, 26, 'marcas del brochure p10');
+  const all = [...clientes, ...marcas, ...Object.values(sellos)];
+  assert.equal(new Set(all.map((l) => l.id)).size, all.length, 'ids únicos');
+  for (const l of all) {
+    assert.ok(l.name?.trim(), `${l.id}: nombre`);
+    assert.ok(l.w > 0 && l.h > 0 && l.w <= 280 && l.h <= 140, `${l.id}: tamaño`);
+    assert.ok(existsSync(pub(l.src)), l.src);
+  }
 });

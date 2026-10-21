@@ -1,0 +1,129 @@
+---
+/*
+  #calidad (dark, el navy del brochure) · "Calidad que se puede certificar" (p7), "Comprometidos con la sostenibilidad" (p8) y
+  "Cumplimiento ambiental" (p9) [cliente · brochure; el de p9, abreviado]. Contrato: hijo directo de <main>, id="calidad",
+  encabezado #calidad-title.
+  Escena "Relevo" (0 JS): desde 900 px, la foto queda fija a la izquierda (sticky dentro de la rejilla: su área ocupa las 3 filas)
+  mientras los 3 bloques pasan a la derecha; cuando el bloque de sostenibilidad cruza la ventana, la foto de los técnicos en la pizarra
+  [IG] cede a la de la tubería y los chillers [brochure] (fundido ligado al scroll: timeline --verde del bloque, compartido con
+  timeline-scope). Por debajo de 900 px la foto va arriba, fija bajo la
+  cabecera a 34svh, y los bloques pasan por debajo (el envoltorio es un bloque, no una rejilla: si no, el sticky no saldría de su fila).
+  Sellos [cliente · brochure p7]: FONDOIN (en su ficha blanca: trae texto rojo) y ARIR (blanco sobre el navy, como en el brochure);
+  Danfoss y Maneurop (importadores directos), en fichas blancas.
+  Puerta única para el fundido; fuera de ella, la foto de la pizarra quieta (el sticky es maquetación, no movimiento).
+*/
+import Picture from '../ui/Picture.astro';
+import { quality } from '../../data/site.js';
+import { fotos } from '../../data/fotos.js';
+import { sellos, marcas } from '../../data/logos.js';
+import { asset } from '../../lib/url.js';
+
+const importadas = ['danfoss', 'maneurop'].map((id) => marcas.find((m) => m.id === id));
+const ambiental = ['Refrigerantes ecológicos de bajo impacto ambiental', 'Prevención de fugas', 'Recuperación de gases']; // [cliente · brochure p9]
+const sizes = '(min-width: 900px) min(38vw, 470px), 92vw';
+---
+<section id="calidad" class="section calidad" data-theme="dark" aria-labelledby="calidad-title">
+  <div class="container calidad__in">
+    <div class="calidad__media">
+      <div class="calidad__foto"><Picture img={fotos.calidad} sizes={sizes} class="calidad__img" /></div>
+      <div class="calidad__foto calidad__foto--b"><Picture img={fotos.sostenibilidad} sizes={sizes} class="calidad__img" /></div>
+    </div>
+
+    <article class="calidad__bloque">
+      <p class="eyebrow">Respaldo</p>
+      <h2 id="calidad-title" data-contrae>{quality.title}</h2>
+      <p class="calidad__texto" data-reveal>{quality.text}</p>
+      <ul class="sellos" role="list" data-stagger>
+        <li>
+          <span class="sellos__ficha sellos__ficha--claro"><img src={asset(sellos.fondoin.src)} alt={sellos.fondoin.name} width={sellos.fondoin.w} height={sellos.fondoin.h} loading="lazy" decoding="async" /></span>
+          <span class="sellos__txt">Personal acreditado por FONDOIN</span>
+        </li>
+        <li>
+          <span class="sellos__ficha"><img src={asset(sellos.arir.src)} alt={sellos.arir.name} width={sellos.arir.w} height={sellos.arir.h} loading="lazy" decoding="async" /></span>
+          <span class="sellos__txt">Sede oficial de la Academia ARIR</span>
+        </li>
+      </ul>
+      <p class="calidad__texto calidad__texto--sm" data-reveal>{quality.importer}</p>
+      <ul class="importadas" role="list" data-stagger>
+        {importadas.map((m) => <li><img src={asset(m.src)} alt={m.name} width={m.w} height={m.h} loading="lazy" decoding="async" /></li>)}
+      </ul>
+    </article>
+
+    <article class="calidad__bloque calidad__bloque--verde" aria-labelledby="sostenibilidad-title">
+      <h3 id="sostenibilidad-title" data-contrae>{quality.greenTitle}</h3>
+      <p class="calidad__texto" data-reveal>{quality.greenText}</p>
+      <p class="calidad__sello label" data-reveal>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M5 19c0-8.3 5.3-13.4 14-14-.7 8.7-5.8 14-14 14Z" /><path d="M5 19l8-8" /></svg>
+        {quality.greenSeal}
+      </p>
+    </article>
+
+    <article class="calidad__bloque" aria-labelledby="ambiental-title">
+      <h3 id="ambiental-title" data-contrae>{quality.lawTitle}</h3>
+      <p class="calidad__texto" data-reveal>{quality.lawText}</p>
+      <ul class="calidad__checks" role="list" data-stagger>
+        {ambiental.map((t) => (
+          <li><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7" /></svg>{t}</li>
+        ))}
+      </ul>
+    </article>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/contrae.js';
+</script>
+
+<style>
+  /* ---------- maquetación: <900 px un bloque (la foto fija arriba); desde 900 px, rejilla de 2 columnas con la foto en las 3 filas ---------- */
+  .calidad__in { display: block; timeline-scope: --verde; }
+  .calidad__media {
+    position: sticky; top: 12px; z-index: 1; height: 34svh; margin-bottom: clamp(24px, 4vw, 40px);
+    overflow: clip; border-radius: var(--radius-lg); background: color-mix(in srgb, var(--accent) 9%, var(--ink)); box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.8);
+  }
+  @media (min-width: 900px) {
+    .calidad__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(40px, 6vw, 96px); }
+    .calidad__media { grid-column: 1; grid-row: 1 / span 3; align-self: start; top: calc(var(--header-h) + 4svh); height: calc(100svh - var(--header-h) - 8svh); margin: 0; }
+    .calidad__bloque { grid-column: 2; min-height: 72svh; display: grid; align-content: center; }
+  }
+  .calidad__foto { position: absolute; inset: 0; }
+  .calidad__foto :global(.calidad__img) { width: 100%; height: 100%; object-fit: cover; }
+  .calidad__foto--b { opacity: 0; } /* sin la escena, queda la de la pizarra */
+
+  .calidad__bloque { padding-block: clamp(28px, 5vw, 56px); }
+  .calidad__bloque h2 { font-size: var(--step-4); }
+  .calidad__bloque h3 { font-size: var(--step-3); }
+  .calidad__texto { margin-top: 1.25rem; max-width: 46ch; font-size: var(--step-1); line-height: 1.5; color: var(--muted); }
+  .calidad__texto--sm { font-size: var(--step-0); }
+
+  .sellos { list-style: none; display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: 1.75rem; }
+  .sellos li { display: flex; align-items: center; gap: 14px; }
+  .sellos__ficha { display: grid; place-items: center; flex: none; width: 92px; height: 72px; padding: 8px; border-radius: var(--radius-lg); border: 1px solid var(--line); }
+  .sellos__ficha--claro { background: var(--white); border-color: var(--white); }
+  .sellos__ficha img { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+  .sellos__txt { max-width: 13ch; font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); line-height: 1.3; }
+
+  .importadas { list-style: none; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1rem; }
+  .importadas li { display: grid; place-items: center; width: 148px; height: 60px; padding: 8px 14px; background: var(--white); border-radius: var(--radius-lg); }
+  .importadas img { max-width: 100%; max-height: 100%; width: auto; height: auto; }
+
+  .calidad__sello {
+    justify-self: start; display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.5rem; padding: 0.55rem 1rem 0.55rem 0.75rem; border-radius: 999px;
+    background: var(--brand); color: var(--white); font-size: var(--step--1);
+  }
+  .calidad__sello svg { flex: none; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .calidad__checks { list-style: none; display: grid; gap: 10px; margin-top: 1.5rem; }
+  .calidad__checks li { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step-0); }
+  .calidad__checks svg { flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ---------- relevo (puerta única): la segunda foto entra mientras el bloque de sostenibilidad cruza el centro ---------- */
+  @keyframes relevo { to { opacity: 1; } }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      :global(:root:not(.calm):not(.is-lite)) .calidad__bloque--verde { view-timeline: --verde block; }
+      :global(:root:not(.calm):not(.is-lite)) .calidad__foto--b {
+        animation: relevo linear both; animation-duration: auto; animation-timeline: --verde; animation-range: entry 45% cover 45%;
+      }
+    }
+  }
+</style>

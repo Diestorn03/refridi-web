@@ -1,10 +1,11 @@
 ---
 /*
-  Pie (MAPA §3 Chrome, CONCEPTO §4 Cierre): el único navy del sitio (data-theme="dark"). Isotipo ≤64 px que da UNA vuelta ligada al
-  scroll mientras el pie entra (animation-timeline del propio pie, rotate(-1turn) → 0, curva brand) y queda quieto; solo donde hay
-  view() y nunca con reduced / calm / lite. Las 3 líneas de WhatsApp, tel:, mailto:, colofón estático en Archivo con tabular-nums
-  (razón social, dirección y horario; sin RIF hasta Q9), páginas, redes con @arir_ve, interruptor "Reducir movimiento" (setCalm del
-  motor, src/scripts/chrome.js) y la marca "Vista previa" solo en staging. Sin /privacidad/ en la propuesta (la página aún no existe).
+  Pie (MAPA §3 Chrome, CONCEPTO §4 Cierre): navy en degradado (data-theme="dark", el fondo de las páginas oscuras del brochure). El
+  isotipo oficial (blanco, punta cian) da UNA vuelta ligada al scroll mientras el pie entra (animation-timeline del propio pie,
+  rotate(-1turn) → 0, curva brand; gira sobre su centro, que es el (0,0) del viewBox) y queda quieto; solo donde hay view() y nunca con
+  reduced / calm / lite. Lema del manual ("Más de 40 años de experiencia nos avalan"), las 3 líneas de WhatsApp, tel:, mailto:, colofón
+  estático en Archivo con tabular-nums (razón social, RIF, dirección y horario), páginas, redes con @arir_ve, interruptor "Reducir
+  movimiento" (setCalm del motor, src/scripts/chrome.js) y la marca "Vista previa" solo en staging. Sin /privacidad/ (aún no existe).
   Contrato que NO cambia: es `body > footer` (engine.js lo mide en layoutSig; chrome.js lee su data-theme).
   Movimiento v2 (MOVIMIENTO-V2 §5.8): además del giro, las columnas del pie se asientan escalonadas ([data-stagger] en la rejilla: marca y
   4 columnas, --i 0-4; base.css usa un rango entry para que al final del documento terminen). Nada más: el sitio termina quieto.
@@ -21,10 +22,8 @@ const whats = [
   { line: lines.repuestos, href: wa('repuestos', waText.repuestos) },
   { line: lines.academia, href: wa('academia', waText.academia) },
 ];
-const pages = [
-  ...services.map((s) => ({ href: url(`/servicios/${s.slug}/`), label: s.name })),
-  ...nav.slice(1, 3).map((n) => ({ href: url(n.path), label: n.label })), // Repuestos, Academia
-];
+const pages = services.map((s) => ({ href: url(`/servicios/${s.slug}/`), label: s.name }));
+const anclas = nav.slice(1, -1).map((n) => ({ href: url(n.path), label: n.label })); // Nosotros, Clientes, Repuestos, Academia
 const redes = [
   { href: social.instagram, icon: 'instagram', label: 'Instagram', handle: social.instagramHandle },
   { href: social.tiktok, icon: 'tiktok', label: 'TikTok', handle: '@refridi' },
@@ -36,10 +35,11 @@ const redes = [
   <div class="container">
     <div class="pie__grid" data-stagger>
       <div class="pie__marca">
-        <div class="pie__giro" aria-hidden="true"><Logo name={false} size={56} variant="oscuro" /></div>
-        <p class="pie__lema">{brand.tagline}</p>
+        <div class="pie__giro" aria-hidden="true"><Logo name={false} size={56} /></div>
+        <p class="pie__lema">{brand.lema}</p>
         <p class="pie__colofon">
           <span>{legal.company}</span>
+          <span>RIF {legal.rif}</span>
           <span>{contact.street}</span>
           <span>{contact.city} {contact.postalCode}, {contact.region}</span>
           {contact.hours.map((h) => <span>{h.label}: {h.text}</span>)}
@@ -69,6 +69,10 @@ const redes = [
         <ul class="pie__list">
           {pages.map((p) => <li><a href={p.href}>{p.label}</a></li>)}
         </ul>
+        <h2 class="pie__h pie__h--2">Refridi</h2>
+        <ul class="pie__list">
+          {anclas.map((p) => <li><a href={p.href}>{p.label}</a></li>)}
+        </ul>
       </nav>
 
       <div class="pie__col">
@@ -97,16 +101,17 @@ const redes = [
 </script>
 
 <style>
-  .pie { background: var(--bg); color: var(--fg); padding-block: clamp(56px, 7vw, 96px) max(24px, env(safe-area-inset-bottom)); view-timeline: --pie block; }
+  .pie { background: var(--bg-img) var(--bg); color: var(--fg); padding-block: clamp(56px, 7vw, 96px) max(24px, env(safe-area-inset-bottom)); view-timeline: --pie block; }
 
   .pie__grid { display: grid; gap: 40px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); }
   @media (min-width: 1100px) { .pie__grid { grid-template-columns: 1.3fr 1fr 1.15fr 1fr 1fr; } }
   .pie__marca { display: grid; align-content: start; justify-items: start; gap: 16px; }
-  .pie__lema { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 760; font-size: var(--step-2); line-height: 1.05; max-width: 14ch; }
+  .pie__lema { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 760; font-size: var(--step-2); line-height: 1.05; letter-spacing: var(--display-track); max-width: 14ch; }
   /* colofón: placa de datos fija, Archivo de etiqueta con cifras tabulares (no se anima) */
   .pie__colofon { display: grid; font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-variant-numeric: tabular-nums; font-size: var(--step--1); line-height: 1.55; color: var(--muted); }
   .pie__colofon span:first-child { color: var(--fg); }
 
+  .pie__h--2 { margin-top: 20px; }
   .pie__h { margin-bottom: 8px; font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); line-height: 1.3; letter-spacing: 0.01em; color: var(--stroke); }
   .pie__list { display: grid; list-style: none; font-style: normal; }
   .pie__list a { display: inline-flex; align-items: center; gap: 0.65rem; min-height: var(--tap); padding-block: 4px; border-radius: var(--radius); color: var(--fg); overflow-wrap: anywhere; }

@@ -7,25 +7,32 @@ import { fileURLToPath } from 'node:url';
 const css = readFileSync(process.argv[2] ?? fileURLToPath(new URL('../src/styles/tokens.css', import.meta.url)), 'utf8');
 
 // [texto, fondo, mínimo, uso]   4.5 = texto normal · 3 = texto grande (≥24px o ≥18.66px bold) y UI
+// El tema dark pinta un degradado de --dusk a --night: cada texto se mide contra el extremo más claro (--dusk), el peor caso.
 const PAIRS = [
   ['paper', 'ink', 4.5, 'dark · --fg'],
-  ['silver', 'ink', 4.5, 'dark · --muted'],
-  ['accent', 'ink', 4.5, 'dark · --stroke (texto, cifras, foco)'],
+  ['paper', 'dusk', 4.5, 'dark · --fg sobre el arranque del degradado'],
+  ['silver', 'dusk', 4.5, 'dark · --muted'],
+  ['accent', 'dusk', 4.5, 'dark · --stroke (texto, cifras, foco)'],
   ['ink', 'accent', 4.5, 'dark/brand · botón (--btn-fg sobre --btn-bg)'],
-  ['red', 'ink', 4.5, 'dark · --danger'],
-  ['cyan', 'ink', 3, 'dark · isotipo y barras cian (UI)'],
+  ['red-soft', 'dusk', 4.5, 'dark · --danger'],
+  ['cyan', 'dusk', 3, 'dark · isotipo y barras cian (UI)'],
   ['white', 'field', 4.5, 'brand · --fg y --link'],
   ['silver', 'field', 4.5, 'brand · --muted'],
   ['accent', 'field', 4.5, 'brand · --stroke (texto, cifras, foco)'],
   ['white', 'brand', 4.5, 'light · botón (--btn-fg sobre --btn-bg)'],
   ['ink', 'paper', 4.5, 'light · --fg'],
+  ['ink', 'mist', 4.5, 'light · --fg sobre banda o tarjeta (--surface)'],
   ['graphite', 'paper', 4.5, 'light · --muted y bordes de campo'],
-  ['graphite', 'white', 4.5, 'light · --muted sobre tarjeta blanca'],
+  ['graphite', 'mist', 4.5, 'light · --muted sobre banda o tarjeta'],
   ['accent-ink', 'paper', 4.5, 'light · --stroke (texto, cifras)'],
-  ['accent-ink', 'white', 4.5, 'light · --stroke sobre tarjeta blanca'],
+  ['accent-ink', 'mist', 4.5, 'light · --stroke sobre banda o tarjeta'],
   ['brand', 'paper', 4.5, 'light · enlaces y titulares en azul'],
-  ['red-ink', 'paper', 4.5, 'light · --danger'],
+  ['brand', 'mist', 4.5, 'light · enlaces sobre banda o tarjeta'],
+  ['red-ink', 'paper', 4.5, 'light · --danger y rojo como texto'],
+  ['white', 'red', 4.5, 'caja roja de realce (texto blanco)'],
+  ['ink', 'cyan', 4.5, 'caja cian de realce (texto navy)'],
 ];
+// Sin par para el cian sobre claro (2,84:1): ahí solo es logo o filete decorativo (exentos de 1.4.11); un icono con significado va en --accent-ink.
 
 const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const lum = (hex) => {

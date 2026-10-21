@@ -1,29 +1,39 @@
-// Fotos del IG de Refridi en la propuesta (permiso de Diego, 2026-10-07). Recortes de insumos/fotos.py, copiados a
-// public/img/fotos/<lugar>-<ancho>.{avif,webp,jpg} + <lugar>-niebla.avif (tools/niebla.mjs); se pintan con ui/Vidrio.astro (o ui/Picture.astro).
+// Fotos de Refridi en la propuesta: las de su IG (permiso de Diego, 2026-10-07) y las del brochure de septiembre de 2026 (2026-10-21).
+// Recortes de insumos/fotos.py, copiados a public/img/fotos/<lugar>-<ancho>.{avif,webp,jpg} + <lugar>-niebla.avif (tools/niebla.mjs); se
+// pintan con ui/Vidrio.astro (o ui/Picture.astro).
 // w/h: el recorte de origen (CLS 0). widths: escalones por debajo del 90 % del recorte + el nativo (fotos.py).
 // sizes (opcional): el de la entrada si quien la pinta no pasa otro. Con tope de caja: por encima del tope el navegador no baja más píxeles.
-// La de instalación (IG DKFL_vgx2Dp, 640 px, Q18) se descartó: la ficha usa el dibujo del equipo (Equipo.astro).
+// POR CONFIRMAR Q25: dos fotos del brochure (hero, instalacion/sostenibilidad) traían la marca de agua de Gemini (recortada): ¿reales o
+// generadas/editadas con IA?
 const foto = (lugar, w, h, widths, alt, sizes) => ({ base: `img/fotos/${lugar}`, w, h, widths, alt, ...(sizes && { sizes }) });
 
 export const fotos = {
-  // [cliente · IG DYQZ9Y3u2-B] · POR CONFIRMAR Q21: sale un técnico (de perfil, con casco y tapabocas)
-  // POR CONFIRMAR Q4 (se ve Carrier/R-410A, sugiere climatización)
-  // sizes = ancho real de .hero__fig: <960 px, el contenedor (92vw) hasta 36rem; desde 960, 4/5 del alto libre (80vh − 163px) sin pasar
-  // de la columna (41vw) ni de la caja máxima (576 px)
-  hero: foto('hero', 1215, 1519, [480, 800, 1215], 'Técnico de Refridi lavando el serpentín de un condensador en una azotea',
-    '(min-width: 960px) min(calc(80vh - 163px), 41vw, 576px), min(92vw, 576px)'),
+  // [cliente · brochure p1, portada] · POR CONFIRMAR Q21 (persona) y Q25
+  // sizes = ancho real de .hero__foto: a sangre; desde 960 px, del 40 % del ancho al borde (60vw)
+  hero: foto('hero', 1500, 1875, [480, 800, 1200, 1500], 'Técnico de Refridi trabajando en una unidad condensadora en una azotea',
+    '(min-width: 960px) 60vw, 100vw'),
+  // [cliente · brochure p2] · POR CONFIRMAR Q21. Escena "Apertura" de #nosotros: a sangre
+  nosotros: foto('nosotros', 2160, 1215, [800, 1200, 1600, 2160], 'Cinco técnicos de Refridi con casco en la azotea de una instalación con chillers Carrier', '100vw'),
+  // [cliente · brochure p8] · POR CONFIRMAR Q18 y Q25
+  instalacion: foto('instalacion', 1536, 1920, [480, 800, 1200, 1536], 'Chillers Carrier con su tubería aislada en la azotea de una planta'),
+  // [cliente · brochure p7] · POR CONFIRMAR Q21 (de espaldas)
+  especializada: foto('especializada', 960, 1200, [480, 800, 960], 'Técnico de Refridi conectando un juego de manómetros a un rack de refrigeración'),
+  // [cliente · IG DYQZ9Y3u2-B] · POR CONFIRMAR Q21: técnico de perfil, con casco y tapabocas
+  mantenimiento: foto('mantenimiento', 1215, 1519, [480, 800, 1215], 'Técnico de Refridi lavando el serpentín de un condensador en una azotea'),
   // [cliente · IG CU7v2SUAElR]
-  mantenimiento: foto('mantenimiento', 819, 1024, [480, 819], 'Compresor con sondas de presión y temperatura y una pinza amperimétrica durante un diagnóstico'),
+  diagnostico: foto('diagnostico', 819, 1024, [480, 819], 'Compresor con sondas de presión y temperatura y una pinza amperimétrica durante un diagnóstico'),
   // [cliente · IG DalcKh8KM2k] · el recorte deja fuera la cara del técnico
   restauracion: foto('restauracion', 850, 1062, [480, 850], 'Soldadura con soplete de una unión de cobre en un equipo de refrigeración'),
   // [cliente · IG DZ43wAWOvVA]
   repuestos: foto('repuestos', 720, 900, [480, 720], 'Motor ventilador Kielmann KM42-515 de 1/4 HP recién desempacado'),
   // [cliente · IG DXE-G0FjnyB] · POR CONFIRMAR Q21: instructores y participantes reconocibles
   academia: foto('academia', 1202, 901, [480, 800, 1202], 'Clase de la Academia ARIR con instructores frente a los participantes'),
-  // [cliente · IG CYb6yk2rnoK] · POR CONFIRMAR Q21: técnicos, casi todos de espaldas. Franja superior de la pizarra en 2:1 (sin mobiliario: corte en y 490; 960 px, algo menos nítida que el recorte de 1120 que dejaba ver escritorio y banqueta)
-  criterio: foto('criterio', 960, 480, [480, 800, 960], 'Técnicos de Refridi resolviendo una tabla de presión y temperatura en la pizarra'),
+  // [cliente · IG CYb6yk2rnoK] · POR CONFIRMAR Q21 (de espaldas). #calidad, primer bloque
+  calidad: foto('calidad', 864, 1080, [480, 864], 'Técnicos de Refridi resolviendo una tabla de presión y temperatura en la pizarra'),
+  // [cliente · brochure p8, la misma foto que instalación en otro recorte] · POR CONFIRMAR Q25. #calidad, bloque de sostenibilidad
+  sostenibilidad: foto('sostenibilidad', 1536, 1920, [480, 800, 1200, 1536], 'Tubería aislada y chillers en una azotea industrial'),
 };
 
-// Foto de la ficha de servicio (/servicios/[slug]/, mantenimiento y restauración): ancho de .ficha__fig desde 1024 px, 4/5 del alto libre
-// (80vh − 202px) sin pasar de la columna (36vw) ni de la caja máxima (487 px). Por debajo no se pinta: <Vidrio … desde={1024}>.
+// Foto de la ficha de servicio (/servicios/[slug]/): ancho de .ficha__fig desde 1024 px, 4/5 del alto libre (80vh − 202px) sin pasar de la
+// columna (36vw) ni de la caja máxima (487 px). Por debajo no se pinta: <Vidrio … desde={1024}>.
 export const sizesFicha = '(min-width: 1024px) min(calc(80vh - 202px), 36vw, 487px), 100vw';

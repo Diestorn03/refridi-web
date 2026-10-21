@@ -6,9 +6,14 @@
    Movimiento "Anaquel" (MOVIMIENTO-V2 §5.5): las tarjetas salen del fondo del estante hacia el lector, columna por columna (data-stagger=
    "profundo" con el escalón --c = columna: --cd desde 900 px, --cm debajo). La foto del motor va en vidrio (se desempaña y deriva). Los
    íconos llegan un tiempo después que su tarjeta, subiendo y enderezándose; el de envíos sale despachado desde la izquierda. Se anima el
-   li, nunca el a.rep.fila (su :active y su hover quedan como estaban). Reduced, calm y lite: rejilla estática (lite: solo opacity). */
+   li, nunca el a.rep.fila (su :active y su hover quedan como estaban). Reduced, calm y lite: rejilla estática (lite: solo opacity).
+   Debajo, "Insumos de primer nivel" [cliente · brochure p10]: las 26 marcas que comercializan, en 2 filas que se cruzan con el scroll
+   (ui/Deriva.astro), y "Importadores directos de Danfoss Maneurop" [brochure p7] en la caja cian. */
 import Icon from '../ui/Icon.astro';
 import Vidrio from '../ui/Vidrio.astro';
+import Deriva from '../ui/Deriva.astro';
+import Realce from '../ui/Realce.astro';
+import { marcas } from '../../data/logos.js';
 import { spares, wa, waText } from '../../data/site.js';
 import { fotos } from '../../data/fotos.js';
 import { ext, nuevaPestana } from '../../lib/url.js';
@@ -71,7 +76,13 @@ const glyph = {
         </a>
       </li>
     </ul>
+
+    <header class="marcas__head">
+      <h3 class="marcas__titulo" data-contrae>{spares.brandsTitle}</h3>
+      <p class="marcas__nota"><Realce text={spares.importer} marca="Danfoss Maneurop" /></p>
+    </header>
   </div>
+  <Deriva logos={marcas} porFila={13} />
 </section>
 
 <script>
@@ -79,6 +90,9 @@ const glyph = {
 </script>
 
 <style>
+  .marcas__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; margin-block: clamp(56px, 7vw, 104px) clamp(24px, 3vw, 40px); }
+  .marcas__titulo { font-size: var(--step-3); }
+  .marcas__nota { font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step-1); line-height: 1.3; }
   .rep__grid { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 20px); }
   .rep__grid > li { --c: var(--cm); display: flex; }
   .rep__grid > :is(.rep__destacada, .rep__envio) { grid-column: 1 / -1; }

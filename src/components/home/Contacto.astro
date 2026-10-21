@@ -1,7 +1,7 @@
 ---
 /* #contacto (brand): banda del CTA final (CONCEPTO §4 Cierre · MAPA §3 #8). La usan el home y las fichas de servicio, cada una con su CTA
-   y su waText (props). tel: y mailto: solo aquí y en el pie. Sin "Soporte 24 hrs" hasta Q11; sin embed de mapa (Q22: enlace de búsqueda).
-   La valoración de Google va como una línea mientras no exista #clientes (Q13/Q20).
+   y su waText (props). tel: y mailto: solo aquí y en el pie. Sin embed de mapa (Q22: enlace de búsqueda).
+   La valoración de Google va como una línea (las citas de reseñas siguen fuera: Q20).
    Movimiento v2 "Consigna mantenida" (MOVIMIENTO-V2 §5.7), CSS dentro de la puerta única (§4.1): el campo azul (.contacto__campo, capa
    propia detrás del contenido) se abre de .94 a borde completo al entrar; dos masas de vaho (1 bajo 768 px) cruzan la banda en sentidos
    contrarios; el H2 se contrae (contrae.js); entradilla, botón y valoración se asientan; las filas de datos se asientan y su regla se
@@ -112,9 +112,8 @@ const [ratingNum, ratingRest] = contact.rating.text.split('★');
      destapaba por debajo de ~1300 px. El alto a .92 (centro) recoge como mucho el 4 % arriba, menos que el padding (--section-y).
      Vaho: radial blanco, 60vw × 40svh, linear en cover 0-100 %; uno de abajo-izquierda a arriba-derecha y el otro al revés, en bandas
      distintas (nunca se suman en el centro). Opacidad del vaho: 6 % en «feed» (con el 18 % de la §5.7 el --muted y el --stroke caen a
-     3,4:1 sobre el azul rey; al 6 % quedan en 4,57:1, AA) y 18 % en «acero» (6,2:1 sobre el grafito). */
+     3,4:1 sobre el azul; al 6 % quedan en AA). */
   .contacto__vaho { display: none; position: absolute; inset: 0; z-index: -1; pointer-events: none; --vaho: rgb(255 255 255 / 0.06); }
-  :global([data-palette='acero']) .contacto__vaho { --vaho: rgb(255 255 255 / 0.18); }
   .contacto__vaho i { position: absolute; width: 60vw; height: 40svh; background: radial-gradient(closest-side, var(--vaho), transparent); }
   /* el que sube va arriba y el que baja, abajo: se separan al avanzar (lo más cerca, en cover 0 %, quedan a ~20svh) */
   .contacto__vaho i:first-child { left: -8vw; top: 4%; --desde: -10vw 8svh; --hasta: 10vw -8svh; }

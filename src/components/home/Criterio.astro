@@ -1,49 +1,69 @@
 ---
 /*
-  #criterio (MAPA §3 fila 3): ingeniería frente a parche. Escena fijada 1 "Pull-down" (MOVIMIENTO-V2 §5.3). 0 JS por cuadro: todo CSS.
-  Contrato: <section id="criterio" data-theme="light" aria-labelledby="criterio-title">, hijo directo de <main>.
-  Recorrido: eyebrow + H2 en flujo (el H2 se contrae, contrae.js) → la escena se fija → al soltarse, la pizarra en vidrio y la firma.
-    .pull__pista   alto var(--alto) (260svh; 200svh con pointer:coarse), view-timeline --pull. "contain" = mientras el sticky está fijo.
-    .pull__sticky  sticky, top 0, 100svh, overflow clip (a todo el ancho: el aro nunca se recorta en el borde del contenedor).
-      .pull__graf  registro temperatura-tiempo, decorativo (aria-hidden; sin cifras hasta Q19): eje "Ambiente" arriba, "Consigna"
-                   discontinua abajo, curva fantasma = --ease-brand escalada al viewBox. De entry 70 % (el registro ya asoma mientras el
-                   sticky sube: sin zona muerta antes de fijarse) a contain 60 % (revisión final de v2; antes contain 4 → 82 %):
-                   · trazo: cortina de dos capas (.pull__traza −100 % → 0, .pull__traza-in +100 % → 0): sin clip-path animado (regla 2)
-                   · cursor: .pull__cx x lineal 0 → 100 % y su hijo .pull__cy y 0 → 100 % con --ease-brand: x lineal por y con brand
-                     ES la bézier dibujada (sin MotionPath).
-                   Del 75 al 100 % no se mueve nada: la consigna.
-                   · consigna alcanzada: .pull__plot::after, escarcha cian desde la consigna, opacity 0 → 1 en contain 60 → 75 %.
-      .pull__frases las 3 frases del cliente; cada li.frase (--k) se enciende (.15 → 1, y sube 1,25 rem) y su barra cian se tiende en
-                   contain 21k → (10 + 21k) %, cuando el cursor pasa por su tercio. Ya encendidas se quedan. <900 px: una sola celda,
-                   una frase por turno (21k → 26 + 21k %).
-                   Las apagadas (.15) son un estado de paso, como un reveal a medias (el contraste AA se mide encendidas; MOVIMIENTO-V2 §5.3).
-  Entrada: mientras el sticky sube (entry 30 → 100 %), el registro llega desde 10vh a .92 y las frases desde 6vh (revisión final de v2).
+  #criterio (MAPA §3 fila 3): la falla y la promesa [cliente · brochure p4]. Escena fijada 1 "Pull-down" v3 (MOVIMIENTO-V2 §5.3, con la
+  falla delante). 0 JS por cuadro: todo CSS. Contrato: <section id="criterio" data-theme="light" aria-labelledby="criterio-title">, hijo
+  directo de <main>.
+  Recorrido: eyebrow + H2 en flujo ("pérdida directa" en la caja roja del brochure, ui/Realce) → la escena se fija:
+    .pull__pista   alto var(--alto) (300svh; 240svh con pointer:coarse), view-timeline --pull. "contain" = mientras el sticky está fijo.
+    .pull__sticky  sticky, top 0, 100svh, overflow clip.
+      .pull__graf  registro temperatura-tiempo, decorativo (aria-hidden; sin cifras hasta Q19). La curva cuenta la historia del brochure:
+                   en la consigna → FALLA (sube hacia el ambiente, en rojo) → la intervención la baja con la curva brand → consigna
+                   mantenida, "constante y permanente". El trazo se revela de izquierda a derecha (cortina de dos capas: −100 % → 0 y
+                   +100 % → 0; sin clip-path animado) en contain 0 → 80 %, linear en x. El cursor: .pull__cx x lineal y su hijo .pull__cy
+                   y con un linear() calculado en el build desde la misma curva (sigue la subida y la bajada sin MotionPath).
+                   Rótulos de fase (Falla · Recuperación · Consigna mantenida) que aparecen cuando el cursor llega a su tramo; la escarcha
+                   de la consigna sube al alcanzarla (contain 66 → 76 %).
+      .estado      dos bloques en la misma celda: la falla (texto + 3 pérdidas con su X roja, una por una mientras sube la curva) y la
+                   promesa (contain 36 → 46 % se cruzan; "Constante y permanente." en la caja cian, que se tiende al llegar a la consigna,
+                   y el sello "Adiós paradas no planificadas" al final).
+  Entrada: mientras el sticky sube (entry 30 → 100 %), el registro llega desde 10vh a .92 y el texto desde 6vh.
+  Cierre: la pregunta y el CTA de mantenimiento ("Reportar una falla", WhatsApp de servicios). Es también el respiro entre esta escena y el
+  Despiece: ≥ 0,8 viewport de recorrido libre entre dos escenas fijadas (en la escena, min-height 32svh; con 24 quedaba en 0,77).
   Puerta (CSS + clases del head, antes del primer pintado): no-preference + min-height 600px + view() + html sin .calm ni .is-lite.
-  Fuera de ella (y por defecto) el ESTADO FINAL estático: pista auto, sticky static, curva completa, aro en la consigna, frases encendidas.
-  Sin JS: igual (es CSS). Q19: con la respuesta, "Consigna" pasa a "Consigna · {valor}". Nunca se inventa la temperatura ambiente.
-  Foto [cliente · IG CYb6yk2rnoK] en Vidrio 2:1 (16:10 por debajo de 900 px): la franja de la pizarra con la tabla de presión y
-  temperatura. POR CONFIRMAR Q21: técnicos, casi todos de espaldas. Es el respiro (≥0,8 viewport) antes de la Cortina.
+  Fuera de ella (y por defecto) el ESTADO FINAL estático: pista auto, sticky static, curva completa con sus rótulos, aro en la consigna y
+  los dos bloques uno debajo del otro.
 */
-import Vidrio from '../ui/Vidrio.astro';
-import { legal } from '../../data/site.js';
-import { fotos } from '../../data/fotos.js';
+import Realce from '../ui/Realce.astro';
+import Button from '../ui/Button.astro';
+import { promise, serviceBySlug, wa } from '../../data/site.js';
 
-const frases = [
-  // [cliente · IG DYDlNeHjlEV] → respaldo [redactado sobre "diagnósticos precisos", mismo post] · tramo: la caída, el diagnóstico
-  { frase: 'No ponemos parches', respaldo: 'Diagnósticos precisos antes de reparar: se corrige la causa de la falla, no el síntoma.' },
-  // [cliente · IG DYDlNeHjlEV] → respaldo [redactado sobre IG DWO2-bmDn4f] · tramo: la aproximación, el cálculo
-  { frase: 'Ingeniería, no improvisación', respaldo: 'Cálculo de carga térmica y balance térmico antes de seleccionar cada equipo.' },
-  // [cliente · IG Dd7h8WOO9-3] → respaldo [redactado, mismo post] · " y soporte 24/7" se añade con Q11 · tramo: la consigna mantenida
-  { frase: 'Cada minuto de inactividad cuenta', respaldo: 'Unidades de compresión con respaldo para operaciones críticas.' },
+const falla = serviceBySlug('mantenimiento');
+
+// La curva en un plot de 1000 × 560 (y crece hacia abajo: 0 = ambiente, 560 = consigna). Tramos: consigna, subida (falla), bajada con la
+// curva brand cubic-bezier(.18, .05, .24, 1) escalada entre el pico y la consigna, consigna mantenida.
+const PICO = [400, 70], LLEGA = 820;
+const SEG = [
+  [[0, 560], [30, 560], [60, 560], [90, 560]],
+  [[90, 560], [150, 300], [250, 90], PICO],
+  [PICO, [PICO[0] + 0.18 * (LLEGA - PICO[0]), PICO[1] + 0.05 * (560 - PICO[1])], [PICO[0] + 0.24 * (LLEGA - PICO[0]), 560], [LLEGA, 560]],
+  [[LLEGA, 560], [880, 560], [940, 560], [1000, 560]],
 ];
-// cubic-bezier(.18, .05, .24, 1) (--ease-brand) escalada a 1000×560; la y crece hacia abajo porque la temperatura baja
-const CURVA = 'M0,0 C180,28 240,560 1000,560';
+const r1 = (n) => +n.toFixed(1);
+const CURVA = `M0,560 ${SEG.map(([, a, b, c]) => `C${a.map(r1)} ${b.map(r1)} ${c.map(r1)}`).join(' ')}`;
+const BULTO = `M90,560 ${SEG.slice(1, 3).map(([, a, b, c]) => `C${a.map(r1)} ${b.map(r1)} ${c.map(r1)}`).join(' ')} Z`;
+// y(x) para el cursor: muestreo fino de cada cúbica y lectura cada 2,5 % de x → linear() (salida = y / 560: 0 arriba, 1 abajo)
+const bez = (p, t) => p[0].map((_, k) => (1 - t) ** 3 * p[0][k] + 3 * (1 - t) ** 2 * t * p[1][k] + 3 * (1 - t) * t ** 2 * p[2][k] + t ** 3 * p[3][k]);
+const pts = SEG.flatMap((p) => Array.from({ length: 201 }, (_, i) => bez(p, i / 200)));
+const yEn = (x) => {
+  const j = pts.findIndex((q) => q[0] >= x);
+  if (j <= 0) return pts[Math.max(j, 0)][1];
+  const [a, b] = [pts[j - 1], pts[j]];
+  return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0] || 1);
+};
+const CURSOR_Y = `linear(${Array.from({ length: 41 }, (_, i) => `${+(yEn(i * 25) / 560).toFixed(3)} ${i * 2.5}%`).join(', ')})`;
+// rótulos de fase: dónde (en % del plot) y cuándo aparecen (en % de contain; el trazo recorre x 0 → 1000 en contain 0 → 80 %)
+// (en el hueco sobre la curva: la falla arriba a la izquierda de la subida, la recuperación arriba a la derecha de la bajada)
+const FASES = [
+  { t: 'Falla', x: 17, y: 22, desde: 14, tono: 'rojo' },
+  { t: 'Recuperación', x: 68, y: 28, desde: 40, tono: 'azul' },
+  { t: 'Consigna mantenida', x: 96, y: 84, desde: 66, tono: 'cian' },
+];
 ---
 <section id="criterio" class="section criterio" data-theme="light" aria-labelledby="criterio-title">
   <div class="container">
     <div class="section__head">
-      <span class="eyebrow">Criterio</span>
-      <h2 id="criterio-title" data-contrae>Lo que decimos y cómo lo cumplimos</h2>
+      <span class="eyebrow">Continuidad operativa</span>
+      <h2 id="criterio-title"><Realce text={promise.failTitle} marca={promise.failMark} tono="rojo" /></h2>
     </div>
   </div>
 
@@ -52,9 +72,9 @@ const CURVA = 'M0,0 C180,28 240,560 1000,560';
       <div class="pull__rejilla container">
         <figure class="pull__graf" aria-hidden="true">
           <span class="pull__eje pull__eje--t label">Ambiente</span>
-          <div class="pull__plot">
+          <div class="pull__plot" style={`--cursor-y:${CURSOR_Y}`}>
             <svg class="pull__base" viewBox="0 0 1000 560" preserveAspectRatio="none" focusable="false">
-              <path class="pull__guia" d="M333,0V560M667,0V560" fill="none" />
+              <path class="pull__guia" d={`M90,0V560M${PICO[0]},0V560M${LLEGA},0V560`} fill="none" />
               <path class="pull__amb" d="M0,560V0H1000" fill="none" />
               <path class="pull__consigna" d="M0,560H1000" fill="none" />
               <path class="pull__fantasma" d={CURVA} fill="none" />
@@ -62,48 +82,53 @@ const CURVA = 'M0,0 C180,28 240,560 1000,560';
             <div class="pull__traza"><div class="pull__traza-in">
               <svg viewBox="0 0 1000 560" preserveAspectRatio="none" focusable="false">
                 <defs>
-                  <linearGradient id="pull-calor"><stop offset="0" class="pull__s0" /><stop offset="1" class="pull__s1" /></linearGradient>
+                  <linearGradient id="pull-bulto" gradientUnits="userSpaceOnUse" x1="90" x2={LLEGA} y1="0" y2="0">
+                    <stop offset="0" class="pull__s-rojo" /><stop offset="0.4" class="pull__s-rojo" /><stop offset="0.62" class="pull__s-cian" /><stop offset="1" class="pull__s-cian" />
+                  </linearGradient>
+                  <linearGradient id="pull-filo" gradientUnits="userSpaceOnUse" x1="0" x2="1000" y1="0" y2="0">
+                    <stop offset="0" class="pull__f-azul" /><stop offset="0.12" class="pull__f-rojo" /><stop offset="0.38" class="pull__f-rojo" /><stop offset="0.5" class="pull__f-azul" /><stop offset="1" class="pull__f-azul" />
+                  </linearGradient>
                 </defs>
-                <path d={`${CURVA} L1000,0 Z`} fill="url(#pull-calor)" />
-                <path class="pull__filo" d={CURVA} fill="none" />
+                <path d={BULTO} fill="url(#pull-bulto)" />
+                <path class="pull__filo" d={CURVA} fill="none" stroke="url(#pull-filo)" />
               </svg>
             </div></div>
+            {FASES.map((f) => <span class={`pull__fase pull__fase--${f.tono} label`} style={`left:${f.x}%;top:${f.y}%;--desde:${f.desde}%`}>{f.t}</span>)}
             <div class="pull__cx"><div class="pull__cy"><i class="pull__punto"></i></div></div>
           </div>
           <span class="pull__eje label">Consigna</span>
           <span class="pull__eje pull__eje--x label">Tiempo<svg viewBox="0 0 22 10" width="22" height="10"><path d="M0 5h20M16 1.5 19.5 5 16 8.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></span>
         </figure>
 
-        <ol class="pull__frases" role="list">
-          {frases.map((f, k) => (
-            <li class="frase" style={`--k:${k}`}>
-              <i class="frase__barra" aria-hidden="true"></i>
-              <h3 class="frase__txt">“{f.frase}”</h3>
-              <p class="frase__label label">En la práctica</p>
-              <p class="frase__respaldo">{f.respaldo}</p>
-            </li>
-          ))}
-        </ol>
+        <div class="estados">
+          <div class="estado estado--falla">
+            <p class="estado__texto">{promise.failText}</p>
+            <ul class="perdidas" role="list">
+              {promise.losses.map((p, k) => (
+                <li style={`--k:${k}`}><svg class="perdidas__x" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3 3l10 10M13 3 3 13" /></svg>{p}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="estado estado--promesa">
+            <h3 class="estado__titulo">{promise.title}</h3>
+            <p class="estado__texto">{promise.text} <strong class="estado__remate"><Realce text={promise.close} /></strong></p>
+            <p class="sello label"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5" /><path d="m7.8 12.2 2.8 2.8 5.6-6" /></svg>{promise.seal}</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="container criterio__cierre">
-    <div data-reveal="profundo">
-      <Vidrio class="criterio__vidrio" img={fotos.criterio} ar="2/1" sizes="min(92vw, 1240px)" />
-    </div>
-    <p class="criterio__firma label" data-reveal><span>Equipo de profesionales <span class="muted">· {legal.company}</span></span></p>
+  <div class="container criterio__cierre" data-reveal>
+    <p class="criterio__pregunta">¿Tiene un equipo detenido o fallando?</p>{/* [redactado] */}
+    <Button href={wa('servicios', falla.waText)} icon="whatsapp" iconPosition="start">{falla.cta}</Button>
   </div>
 </section>
 
-<script>
-  import '../../scripts/contrae.js';
-</script>
-
 <style>
-  /* ---------- estático (por defecto): el registro terminado y las frases encendidas ---------- */
-  .criterio { --alto: 260svh; }
-  @media (pointer: coarse) { .criterio { --alto: 200svh; } }
+  /* ---------- estático (por defecto): el registro terminado y los dos bloques ---------- */
+  .criterio { --alto: 300svh; }
+  @media (pointer: coarse) { .criterio { --alto: 240svh; } }
 
   .pull__sticky { overflow: clip; } /* el cursor (caja del plot trasladada 100 %) nunca desborda la página */
   .pull__rejilla { display: grid; gap: clamp(28px, 4vw, 48px); }
@@ -115,11 +140,11 @@ const CURVA = 'M0,0 C180,28 240,560 1000,560';
   .pull__eje { font-size: var(--step--1); color: var(--muted); }
   .pull__eje--t { grid-column: 1 / -1; }
   .pull__eje--x { display: inline-flex; align-items: center; gap: 0.45em; }
-  .pull__plot { grid-column: 1 / -1; position: relative; height: min(60svh, 520px); }
+  .pull__plot { grid-column: 1 / -1; position: relative; height: min(56svh, 500px); }
   /* las cajas del cursor (del tamaño del plot, trasladadas hasta 100 %) no suman desborde al sticky; 24 px de margen para el aro y su halo.
      Sin soporte (Safari) no se recorta: un clip sin margen cortaría el aro en las esquinas */
   @supports (overflow-clip-margin: 24px) { .pull__plot { overflow: clip; overflow-clip-margin: 24px; } }
-  @media (max-width: 899px) { .pull__plot { height: 40svh; } }
+  @media (max-width: 899px) { .pull__plot { height: 36svh; } }
 
   .pull__plot svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
   .pull__plot path { vector-effect: non-scaling-stroke; }
@@ -127,14 +152,16 @@ const CURVA = 'M0,0 C180,28 240,560 1000,560';
   .pull__guia { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 6; }
   .pull__consigna { stroke: var(--stroke); stroke-width: 1.5; stroke-dasharray: 8 6; }
   .pull__fantasma { stroke: color-mix(in srgb, var(--muted) 70%, transparent); stroke-width: 1; stroke-dasharray: 4 4; }
-  .pull__filo { stroke: var(--brand); stroke-width: 4; stroke-linecap: round; }
-  /* el calor retirado es una masa que llena el plot (revisión final de v2: a .2/.3 no se veía) */
-  .pull__s0 { stop-color: var(--cyan); stop-opacity: 0.5; }
-  .pull__s1 { stop-color: var(--brand); stop-opacity: 0.8; }
+  .pull__filo { stroke-width: 4; stroke-linecap: round; }
+  /* el bulto: lo que la falla le cuesta (rojo) y lo que la intervención recupera (cian) */
+  .pull__s-rojo { stop-color: var(--red); stop-opacity: 0.32; }
+  .pull__s-cian { stop-color: var(--cyan); stop-opacity: 0.3; }
+  .pull__f-rojo { stop-color: var(--red); }
+  .pull__f-azul { stop-color: var(--brand); }
   /* consigna alcanzada: escarcha cian que sube desde la consigna (estado final: puesta) */
   .pull__plot::after {
     content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(to top, color-mix(in srgb, var(--cyan) 28%, transparent), transparent 55%);
+    background: linear-gradient(to top, color-mix(in srgb, var(--cyan) 26%, transparent), transparent 45%);
   }
 
   /* trazo: la capa exterior recorta, la interior compensa (cortina de dos capas). 4 px de aire arriba y abajo para el filo de 4 px */
@@ -142,86 +169,112 @@ const CURVA = 'M0,0 C180,28 240,560 1000,560';
   .pull__traza-in { position: absolute; inset: 0; }
   .pull__traza svg { top: 4px; height: calc(100% - 8px); }
 
+  /* rótulos de fase: chips sobre el plot, centrados en su punto */
+  .pull__fase {
+    position: absolute; z-index: 1; translate: -50% -50%; padding: 0.3em 0.7em; white-space: nowrap; border-radius: var(--radius);
+    font-size: var(--step--1); background: var(--white); border: 1px solid var(--line); color: var(--fg);
+  }
+  .pull__fase--rojo { background: var(--red); border-color: var(--red); color: var(--white); }
+  .pull__fase--azul { background: var(--brand); border-color: var(--brand); color: var(--white); }
+  .pull__fase--cian { background: var(--cyan); border-color: var(--cyan); color: var(--ink); translate: -100% -50%; }
+
   /* cursor: dos cajas del tamaño del plot; la x y la y se trasladan por separado. Estado final: en la consigna, al fondo a la derecha */
   .pull__cx, .pull__cy { position: absolute; inset: 0; pointer-events: none; }
-  .pull__cx { translate: 100% 0; z-index: 1; }
+  .pull__cx { translate: 100% 0; z-index: 2; }
   .pull__cy { translate: 0 100%; }
   .pull__punto {
     position: absolute; left: 0; top: 0; width: 28px; height: 28px; margin: -14px;
-    border: 4px solid var(--brand); border-radius: 50%; background: var(--surface);
+    border: 4px solid var(--brand); border-radius: 50%; background: var(--white);
     box-shadow: 0 0 0 8px color-mix(in srgb, var(--cyan) 25%, transparent);
   }
 
-  .pull__frases { list-style: none; display: grid; gap: clamp(20px, 3svh, 36px); }
-  .frase { position: relative; padding-top: 18px; border-top: 1px solid var(--line); }
-  .frase__barra { position: absolute; top: -2px; left: 0; width: 100%; height: 3px; background: var(--cyan); transform-origin: left; }
-  .frase__txt { font-size: var(--step-3); line-height: 1.02; }
-  .frase__label { margin-top: 1rem; font-size: var(--step--1); color: var(--stroke); }
-  .frase__label + .frase__respaldo { margin-top: 0.3rem; }
-  .frase__respaldo { color: var(--muted); max-width: 36ch; }
+  /* bloques de texto: uno debajo del otro (estático); en la escena, en la misma celda */
+  .estados { display: grid; gap: clamp(28px, 4vw, 48px); }
+  .estado__titulo { font-size: var(--step-3); margin-bottom: 0.9rem; }
+  .estado__texto { font-size: var(--step-1); line-height: 1.45; color: var(--muted); max-width: 34ch; }
+  .estado__remate { display: block; margin-top: 0.75rem; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 760; font-size: var(--step-2); line-height: 1.15; letter-spacing: var(--display-track); }
+  .perdidas { list-style: none; display: grid; gap: 12px; margin-top: 1.25rem; }
+  .perdidas li {
+    display: flex; align-items: center; gap: 0.75rem; padding: 12px 16px; border-left: 3px solid var(--red); background: var(--surface);
+    font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step-0); line-height: 1.3; color: var(--fg);
+  }
+  .perdidas__x { flex: none; fill: none; stroke: var(--red-ink); stroke-width: 2.4; stroke-linecap: round; }
+  .sello {
+    display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.5rem; padding: 0.55rem 1rem 0.55rem 0.7rem; border-radius: 999px;
+    background: var(--ink); color: var(--white); font-size: var(--step--1);
+  }
+  .sello svg { flex: none; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-  /* cierre: la pizarra como banda ancha y la firma */
-  .criterio__cierre { margin-top: clamp(32px, 5vw, 72px); }
-  @media (max-width: 899px) { .criterio__vidrio { aspect-ratio: 16 / 10; } }
-  .criterio__firma { display: flex; align-items: center; gap: 0.6em; margin-top: clamp(40px, 5vw, 72px); font-size: var(--step-1); }
-  .criterio__firma::before { content: ''; flex: none; width: 40px; height: 1px; background: var(--fg); }
+  .criterio__cierre { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: clamp(32px, 5vw, 72px); }
+  .criterio__pregunta { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 760; font-size: var(--step-2); line-height: 1.1; letter-spacing: var(--display-track); color: var(--heading); }
 
   /* ---------- escena (§5.3 Mecánica): rango contain de la pista = mientras el sticky está fijo. linear, salvo la y del cursor ---------- */
   @keyframes pull-izq { from { translate: -100% 0; } to { translate: 0 0; } }
   @keyframes pull-der { from { translate: 100% 0; } to { translate: 0 0; } }
   @keyframes pull-x { from { translate: 0 0; } to { translate: 100% 0; } }
   @keyframes pull-y { from { translate: 0 0; } to { translate: 0 100%; } }
-  @keyframes frase-encender { from { opacity: 0.15; translate: 0 1.25rem; } }
-  @keyframes frase-tender { from { scale: 0 1; } }
-  @keyframes frase-turno { 0% { opacity: 0; translate: 0 1.25rem; } 20%, 80% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -1.25rem; } }
-  @keyframes frase-turno-fin { 0% { opacity: 0; translate: 0 1.25rem; } 20%, 100% { opacity: 1; translate: 0 0; } }
   @keyframes pull-consigna { from { opacity: 0; } }
   @keyframes pull-entrar { from { translate: 0 10vh; scale: 0.92; } }
   @keyframes pull-subir { from { translate: 0 6vh; } }
+  @keyframes fase-aparecer { from { opacity: 0; scale: 0.8; } }
+  @keyframes perdida-entrar { from { opacity: 0; translate: 1.5rem 0; } }
+  @keyframes estado-salir { to { opacity: 0; translate: 0 -2rem; } }
+  @keyframes estado-entrar { from { opacity: 0; translate: 0 2rem; } }
+  @keyframes sello-entrar { from { opacity: 0; scale: 0.8; } }
 
   @media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
     @supports (animation-timeline: view()) {
       /* inset 0: sin él el view-timeline toma el scroll-padding-top del html y "contain" empezaría 88 px tarde */
-      /* el sticky ya separa (padding del header + centrado): sin el margen de la cabecera, menos papel vacío antes de que se fije */
       :global(:root:not(.calm):not(.is-lite)) .section__head { margin-bottom: 0; }
-      /* ritmo: entre el Pull-down y la Cortina, ≥ 0,8 viewport de recorrido libre también en móvil: la pizarra sube al soltarse la escena
-         y el aire queda antes de la cortina. svh: no cambia tras la carga. En desktop el cierre ya mide eso y no cambia */
-      :global(:root:not(.calm):not(.is-lite)) .criterio__cierre { min-height: 80svh; }
       :global(:root:not(.calm):not(.is-lite)) .pull__pista { height: var(--alto); view-timeline: --pull block; view-timeline-inset: 0; }
       :global(:root:not(.calm):not(.is-lite)) .pull__sticky {
         position: sticky; top: 0; height: 100svh; display: grid; align-content: center;
         padding-block: calc(var(--header-h) + 3svh) 3svh;
       }
-      /* dentro del sticky el texto cabe a 600 px de alto; fuera (estático) va a --step-3 */
-      :global(:root:not(.calm):not(.is-lite)) .frase__txt { font-size: var(--step-2); }
-      :global(:root:not(.calm):not(.is-lite)) .frase__respaldo { font-size: var(--step--1); }
+      :global(:root:not(.calm):not(.is-lite)) .criterio__cierre { min-height: 32svh; align-content: center; margin-top: 0; }
+      /* dentro del sticky el texto cabe a 600 px de alto */
+      :global(:root:not(.calm):not(.is-lite)) .estado__titulo { font-size: var(--step-2); }
+      :global(:root:not(.calm):not(.is-lite)) .estado__texto { font-size: var(--step-0); }
+      :global(:root:not(.calm):not(.is-lite)) .estados > .estado { grid-area: 1 / 1; }
 
       /* el shorthand animation reinicia animation-timeline: timeline y rango van después */
       :global(:root:not(.calm):not(.is-lite)) :is(.pull__traza, .pull__traza-in, .pull__cx, .pull__cy) {
-        animation: pull-izq linear both; animation-duration: auto; animation-timeline: --pull; animation-range: entry 70% contain 60%;
+        animation: pull-izq linear both; animation-duration: auto; animation-timeline: --pull; animation-range: contain 0% contain 80%;
       }
       :global(:root:not(.calm):not(.is-lite)) .pull__traza-in { animation-name: pull-der; }
       :global(:root:not(.calm):not(.is-lite)) .pull__cx { animation-name: pull-x; }
-      :global(:root:not(.calm):not(.is-lite)) .pull__cy { animation-name: pull-y; animation-timing-function: var(--ease-brand); }
+      :global(:root:not(.calm):not(.is-lite)) .pull__cy { animation-name: pull-y; animation-timing-function: var(--cursor-y); }
       :global(:root:not(.calm):not(.is-lite)) .pull__plot::after {
-        animation: pull-consigna linear both; animation-duration: auto; animation-timeline: --pull; animation-range: contain 60% contain 75%;
+        animation: pull-consigna linear both; animation-duration: auto; animation-timeline: --pull; animation-range: contain 66% contain 76%;
+      }
+      :global(:root:not(.calm):not(.is-lite)) .pull__fase {
+        animation: fase-aparecer var(--ease-brand) both; animation-duration: auto; animation-timeline: --pull;
+        animation-range: contain var(--desde) contain calc(var(--desde) + 6%);
       }
       /* entrada mientras el sticky sube (entry 100 % = contain 0 %): sin zona muerta antes de fijarse */
-      :global(:root:not(.calm):not(.is-lite)) .pull__graf, :global(:root:not(.calm):not(.is-lite)) .pull__frases {
+      :global(:root:not(.calm):not(.is-lite)) .pull__graf, :global(:root:not(.calm):not(.is-lite)) .estados {
         animation: pull-entrar var(--ease-brand) both; animation-duration: auto; animation-timeline: --pull; animation-range: entry 30% entry 100%;
       }
-      :global(:root:not(.calm):not(.is-lite)) .pull__frases { animation-name: pull-subir; }
+      :global(:root:not(.calm):not(.is-lite)) .estados { animation-name: pull-subir; }
 
-      :global(:root:not(.calm):not(.is-lite)) :is(.frase, .frase__barra) {
-        animation: frase-encender linear both; animation-duration: auto; animation-timeline: --pull;
-        animation-range: contain calc(var(--k) * 21%) contain calc(10% + var(--k) * 21%);
+      /* la falla: cada pérdida entra mientras sube la curva; el bloque se va cuando el cursor llega al pico */
+      :global(:root:not(.calm):not(.is-lite)) .perdidas li {
+        animation: perdida-entrar var(--ease-brand) both; animation-duration: auto; animation-timeline: --pull;
+        animation-range: contain calc(10% + var(--k) * 7%) contain calc(16% + var(--k) * 7%);
       }
-      :global(:root:not(.calm):not(.is-lite)) .frase__barra { animation-name: frase-tender; }
-
-      @media (max-width: 899px) {
-        :global(:root:not(.calm):not(.is-lite)) .frase { grid-area: 1 / 1; animation-name: frase-turno; animation-range: contain calc(var(--k) * 21%) contain calc(26% + var(--k) * 21%); }
-        :global(:root:not(.calm):not(.is-lite)) .frase:last-child { animation-name: frase-turno-fin; }
-        :global(:root:not(.calm):not(.is-lite)) .frase__barra { animation-range: contain calc(4% + var(--k) * 21%) contain calc(10% + var(--k) * 21%); }
+      :global(:root:not(.calm):not(.is-lite)) .estado--falla {
+        animation: estado-salir var(--ease-brand) both; animation-duration: auto; animation-timeline: --pull; animation-range: contain 34% contain 42%;
+      }
+      :global(:root:not(.calm):not(.is-lite)) .estado--promesa {
+        animation: estado-entrar var(--ease-brand) both; animation-duration: auto; animation-timeline: --pull; animation-range: contain 38% contain 46%;
+      }
+      /* la caja de "Constante y permanente" se tiende al llegar a la consigna: con el timeline de la escena (dentro del sticky el suyo
+         propio no avanza) */
+      :global(:root:not(.calm):not(.is-lite)) .estado--promesa :global(.realce__w)::before {
+        animation-timeline: --pull; animation-range: contain calc(66% + var(--i, 0) * 4%) contain calc(72% + var(--i, 0) * 4%);
+      }
+      :global(:root:not(.calm):not(.is-lite)) .sello {
+        animation: sello-entrar var(--ease-brand) both; animation-duration: auto; animation-timeline: --pull; animation-range: contain 78% contain 86%;
       }
     }
   }

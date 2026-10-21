@@ -1,0 +1,115 @@
+---
+/*
+  Pantalla de entrada "Las aspas" (pedido de Diego, 2026-10-21). PREPARACION §5: solo si se pide, una vez por sesión, sin bloquear la
+  entrada y solo con transform y opacity. Va solo en el home (Base: intro) y solo si es la PRIMERA página de la sesión ('rf-visto' en
+  sessionStorage): si la sesión empezó en una ficha, el home llega por View Transition y la VT es la entrada. Nunca con reduced / calm /
+  lite ni sin JS: el script inline del head decide html.rf-intro antes del primer pintado; sin esa clase este bloque no se pinta y su
+  script lo quita.
+  Secuencia por tiempo, toda en el compositor (cada pieza animada es un elemento HTML con su <svg> dentro, nunca un hijo de SVG), curva
+  brand:
+    0,00-1,10 s  el isotipo gira y frena (−200° → 0) mientras sus tres aspas llegan desde afuera, cada una por su dirección y con su
+                 punta: el ventilador que arranca y se asienta
+    0,45-1,45 s  un anillo de escarcha se abre detrás y se desvanece
+    0,55-1,25 s  "Refridi, C.A." sube desde su máscara
+    0,85-1,45 s  el lema del manual se asienta
+  Salida (.is-out, 0,7 s): el escenario se acerca y se desvanece y el panel se funde. Al empezar quita html.rf-intro: debajo arranca la
+  entrada del hero (el disco navy entra, la foto se desempaña, la caja cian se tiende…), que espera a esa clase. Sale cuando la secuencia
+  terminó y se sostuvo un instante (1,55 s) Y el motor arrancó ('rf:ready'), con tope de 2,6 s. Cualquier toque, rueda o tecla la
+  despacha en 0,35 s.
+  Decorativa (aria-hidden): no atrapa el foco ni oculta nada a los lectores de pantalla.
+*/
+import { ASPAS, PUNTAS, PALABRA } from '../../data/logo.js';
+import { brand } from '../../data/site.js';
+
+// en navy, la punta azul noche va en cian (portada del brochure)
+const COLOR = { noche: 'var(--cyan)', azul: '#194992', medio: '#0072a3' };
+const aspas = ASPAS.map((a, i) => {
+  const r = (a.ang * Math.PI) / 180;
+  return { ...a, i, dx: +(Math.cos(r) * 70).toFixed(1), dy: +(Math.sin(r) * 70).toFixed(1) };
+});
+---
+<div class="intro" data-intro data-theme="dark" aria-hidden="true">
+  <div class="intro__escena">
+    <div class="intro__iso">
+      <span class="intro__anillo"></span>
+      <div class="intro__giro">
+        {aspas.map((a) => (
+          <span class="intro__aspa" style={`--dx:${a.dx}%;--dy:${a.dy}%;--i:${a.i}`}>
+            <svg viewBox="-50 -50 100 100" focusable="false"><path d={a.d} fill="#fff" /><path d={PUNTAS[a.punta]} fill={COLOR[a.punta]} /></svg>
+          </span>
+        ))}
+      </div>
+    </div>
+    <span class="intro__marca"><span class="intro__palabra"><svg viewBox="61 -40 324 63" focusable="false"><path d={PALABRA} fill="#fff" /></svg></span></span>
+    <span class="intro__lema">{brand.lema}</span>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var l = document.querySelector('[data-intro]'), d = document.documentElement;
+    if (!l) return;
+    if (!d.classList.contains('rf-intro')) { l.remove(); return; }
+    var fuera = false, visto = false, listo = false, evs = ['pointerdown', 'wheel', 'touchstart', 'keydown'];
+    function quitar() { if (l.parentNode) l.remove(); }
+    function despachar() { salir(true); }
+    function salir(rapido) {
+      if (fuera) return;
+      fuera = true;
+      evs.forEach(function (e) { removeEventListener(e, despachar, true); });
+      if (rapido) l.classList.add('is-rapido');
+      l.classList.add('is-out');
+      d.classList.remove('rf-intro'); // la entrada del hero arranca debajo
+      document.dispatchEvent(new CustomEvent('rf:intro', { bubbles: true }));
+      l.addEventListener('animationend', function (e) { if (e.target === l) quitar(); });
+      setTimeout(quitar, 1000);
+    }
+    function probar() { if (visto && listo) salir(false); }
+    // la secuencia se cuenta desde el primer cuadro (cuando de verdad arranca el CSS)
+    requestAnimationFrame(function () { setTimeout(function () { visto = true; probar(); }, 1550); });
+    document.addEventListener('rf:ready', function () { requestAnimationFrame(function () { listo = true; probar(); }); }, { once: true });
+    setTimeout(function () { salir(false); }, 2600);
+    evs.forEach(function (e) { addEventListener(e, despachar, { capture: true, passive: true }); });
+  })();
+</script>
+
+<style>
+  .intro { display: none; }
+  :global(html.rf-intro) .intro,
+  .intro.is-out {
+    position: fixed; inset: 0; z-index: var(--z-intro); display: grid; place-items: center; overflow: clip;
+    background: radial-gradient(60% 50% at 50% 42%, color-mix(in srgb, var(--dusk) 70%, var(--ink)), transparent 70%), var(--bg-img) var(--bg);
+    color: var(--fg);
+  }
+  .intro__escena { display: grid; justify-items: center; gap: clamp(14px, 2.4svh, 22px); }
+
+  /* ---------- isotipo: el giro (frena) y las tres aspas (llegan por su dirección) ---------- */
+  .intro__iso { position: relative; width: clamp(96px, 13vw, 148px); aspect-ratio: 1; }
+  .intro__giro { position: absolute; inset: 0; animation: intro-giro 1.1s var(--ease-brand) both; }
+  .intro__aspa { position: absolute; inset: 0; animation: intro-aspa 0.95s var(--ease-brand) calc(var(--i) * 0.07s) both; }
+  .intro__aspa svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  @keyframes intro-giro { from { rotate: -200deg; } }
+  @keyframes intro-aspa { from { opacity: 0; translate: var(--dx) var(--dy); scale: 0.6; } 40% { opacity: 1; } }
+
+  /* anillo de escarcha: se abre detrás del isotipo y se desvanece */
+  .intro__anillo { position: absolute; inset: -16%; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: intro-anillo 1s var(--ease-brand) 0.45s both; }
+  @keyframes intro-anillo { from { opacity: 0; scale: 0.55; } 30% { opacity: 0.8; } to { opacity: 0; scale: 1.4; } }
+
+  /* ---------- palabra (sube desde su máscara) y lema ---------- */
+  .intro__marca { display: block; overflow: clip; padding-bottom: 0.2em; }
+  .intro__palabra { display: block; width: clamp(180px, 24vw, 300px); animation: intro-palabra 0.7s var(--ease-brand) 0.55s both; }
+  .intro__palabra svg { display: block; width: 100%; height: auto; }
+  @keyframes intro-palabra { from { translate: 0 110%; } }
+  .intro__lema {
+    font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); letter-spacing: 0.04em;
+    color: var(--muted); animation: intro-lema 0.6s var(--ease-brand) 0.85s both;
+  }
+  @keyframes intro-lema { from { opacity: 0; translate: 0 0.6rem; } }
+
+  /* ---------- salida: el escenario se acerca y el panel se funde (rápida si el lector ya tocó o giró la rueda) ---------- */
+  .intro.is-out { animation: intro-fundir 0.7s var(--ease-brand) both; pointer-events: none; }
+  .intro.is-out .intro__escena { animation: intro-acercar 0.7s var(--ease-brand) both; }
+  .intro.is-rapido, .intro.is-rapido .intro__escena { animation-duration: 0.35s; }
+  @keyframes intro-fundir { to { opacity: 0; } }
+  @keyframes intro-acercar { to { opacity: 0; scale: 1.14; } }
+</style>

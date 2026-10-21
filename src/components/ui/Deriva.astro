@@ -1,0 +1,61 @@
+---
+/*
+  Muro de logos en filas que se cruzan con el scroll ("Deriva", 0 JS). Lo usan #clientes y #repuestos (marcas).
+    <Deriva logos={clientes} porFila={12} />
+  Cada logo en su ficha blanca (varios traen su propio fondo) y con un ancho que iguala su peso visual: el área objetivo es la misma para
+  todos (ancho = √(área × proporción), con tope de alto y de ancho), así un sello cuadrado y una palabra larga pesan parecido.
+  Desde 768 px: filas de `porFila` fichas a 112vw, centradas (sobresalen 6vw por lado); mientras el muro atraviesa la ventana (su propio
+  timeline, cover 0 → 100 %, linear) las pares van a la izquierda y las impares a la derecha, ±6vw: todos los logos pasan por la ventana.
+  El sobrante lo recorta el overflow-x: clip de main (sin scroll horizontal). Por debajo de 768 px, rejilla de 3 columnas quieta (sin
+  reveal: una capa animada por fila de logos costaba ~15 ms de p95 en móvil con la CPU ×4). Puerta única; fuera de ella, filas quietas.
+*/
+import { asset } from '../../lib/url.js';
+interface Logo { id: string; name: string; src: string; w: number; h: number }
+interface Props { logos: Logo[]; porFila: number }
+const { logos, porFila } = Astro.props;
+// ancho (rem) por peso visual: área 13 rem², alto ≤ 3.6 rem, ancho ≤ 7.5 rem (la ficha lo recorta a su ancho)
+const ancho = (l: Logo) => +Math.min(7.5, Math.sqrt((13 * l.w) / l.h), (3.6 * l.w) / l.h).toFixed(2);
+const filas = Array.from({ length: Math.ceil(logos.length / porFila) }, (_, r) => logos.slice(r * porFila, (r + 1) * porFila));
+---
+<div class="deriva" style={`--n:${porFila}`}>
+  {filas.map((fila) => (
+    <ul class="deriva__fila" role="list">
+      {fila.map((l) => (
+        <li class="deriva__ficha">
+          <img src={asset(l.src)} alt={l.name} width={l.w} height={l.h} loading="lazy" decoding="async" style={`--w:${ancho(l)}rem`} />
+        </li>
+      ))}
+    </ul>
+  ))}
+</div>
+
+<style>
+  .deriva { display: grid; gap: clamp(10px, 1.2vw, 16px); }
+  /* <768 px: 3 columnas; cada fila es un tramo de la rejilla */
+  .deriva__fila { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
+  .deriva__ficha {
+    display: grid; place-items: center; height: clamp(80px, 7.4vw, 112px); padding: 8px;
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  }
+  .deriva__ficha img { width: min(var(--w), 100%); height: auto; max-height: 100%; object-fit: contain; }
+
+  @media (min-width: 768px) {
+    /* fila de --n fichas a 112vw, centrada respecto del muro (a lo ancho de la sección): sobresale 6vw por lado */
+    .deriva__fila { display: flex; justify-content: center; gap: 1vw; width: 112vw; margin-inline: calc(50% - 56vw); }
+    .deriva__ficha { flex: 0 0 calc((112vw - (var(--n) - 1) * 1vw) / var(--n)); }
+  }
+
+  @keyframes deriva-izq { from { translate: 6vw 0; } to { translate: -6vw 0; } }
+  @keyframes deriva-der { from { translate: -6vw 0; } to { translate: 6vw 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      @media (min-width: 768px) {
+        :global(:root:not(.calm):not(.is-lite)) .deriva { view-timeline: --deriva block; }
+        :global(:root:not(.calm):not(.is-lite)) .deriva__fila {
+          animation: deriva-izq linear both; animation-duration: auto; animation-timeline: --deriva; animation-range: cover 0% cover 100%;
+        }
+        :global(:root:not(.calm):not(.is-lite)) .deriva__fila:nth-child(even) { animation-name: deriva-der; }
+      }
+    }
+  }
+</style>

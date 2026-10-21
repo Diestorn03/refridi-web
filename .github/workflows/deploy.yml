@@ -1,6 +1,6 @@
 name: Deploy a GitHub Pages (propuesta)
 
-# Propuesta en staging: https://<owner>.github.io/<repo>/ con noindex, marca "Vista previa" y selector de paleta.
+# Propuesta en staging: https://<owner>.github.io/<repo>/ con noindex y la marca "Vista previa".
 # Activar una vez: Settings → Pages → Source: GitHub Actions.
 # Para el sitio real se pasa a Cloudflare Pages (PREPARACION §1; public/_headers ya está listo para eso).
 # Acciones fijadas por SHA (git ls-remote del tag, 2026-10-07); el tag va en el comentario.

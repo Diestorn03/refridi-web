@@ -1,66 +1,79 @@
 ---
-/* Hero (CONCEPTO §4 Hero, MAPA §3 fila 1) · escena "Azotea" (MOVIMIENTO-V2 §5.1 + AJ2). Contrato: section#inicio[data-theme=light], primer
-   hijo de <main>, aria-labelledby="inicio-title"; el LCP (la foto o el H1) nunca espera al JS y no hay data-reveal (regla 13): el H1 no se
-   anima. Un solo CTA (WhatsApp de servicios), sin tel:/mailto: ni tira de datos bajo el CTA: los datos van en la PLACA, fijada a la esquina
-   inferior de la foto.
-   Foto: [cliente · IG DYQZ9Y3u2-B] técnico lavando el condensador (4:5), en Vidrio modo "salida". Es el LCP medido (laptop y móvil):
-   eager + fetchpriority high; sizes = el de fotos.hero (con tope de caja). POR CONFIRMAR Q21: sale una persona.
-   Movimiento (CSS de base.css, 0 JS nuevo): al cargar, deshielo de la niebla (1,3 s), la raya del antetítulo se tiende y subtítulo, CTA
-   y placa se asientan (.15/.25/.35 s); al bajar, salida
-   en 3 planos sobre --salida (la sección): placa rápida, texto medio (se atenúa), figura lenta (la foto se acerca y se empaña). <960 px el
-   timeline pasa a la figura y el texto queda quieto. reduced / calm / lite: foto limpia, sin deshielo ni planos.
-   Placa: "40+ Años" (POR CONFIRMAR Q10), "Atención 24/7" (POR CONFIRMAR Q11), "A nivel nacional" (Q12); texto real en .sr-only y copia
-   aria-hidden; src/scripts/placa.js decodifica una vez las cifras [data-placa-dig] en sus cajas fijas. */
+/* Hero · "Portada" (2026-10-21, pedido de Diego: más dinámico y con lo de ellos). Es la portada del brochure llevada a la web: un disco
+   navy con su borde blanco que se abre sobre la foto del técnico, el isotipo grande detrás del texto y "industrial y comercial" en la caja
+   cian. Contrato: section#inicio[data-theme=dark], primer hijo de <main>, aria-labelledby="inicio-title"; el LCP (la foto o el H1) nunca
+   espera al JS y no hay data-reveal (regla 13): el H1 no se anima. Un solo CTA (WhatsApp de servicios).
+   Capas (z): foto (0) · disco navy (1) · isotipo (2) · texto (3). Desde 960 px el disco es un círculo de 190svh cuyo borde derecho pasa por el
+   57 % del ancho a media altura (la curva de la portada) y la foto ocupa la derecha a sangre; por debajo, el texto va arriba sobre el disco
+   (210vw, su borde inferior es una cúpula que baja 9vw sobre la foto) y la foto debajo.
+   Foto: [cliente · brochure p1, la portada] en Vidrio modo "salida", eager + fetchpriority high (LCP). POR CONFIRMAR Q21 y Q25.
+   Entrada por tiempo (sin VT, sin calm ni lite, y si hubo pantalla de entrada, cuando esta se va: espera a que se quite html.rf-intro):
+   el disco llega desde la izquierda (desde arriba en móvil), el isotipo gira y frena, la foto se desempaña, la caja cian se tiende palabra
+   por palabra y subtítulo, CTA y placa se asientan. Salida ligada al scroll (--salida, la de base.css): el disco crece sobre la foto
+   (1 → 1,22, desde 960 px), el isotipo da un cuarto de vuelta, el texto y la placa suben a distinta velocidad y la foto se acerca y se
+   empaña. reduced / calm / lite: todo en su sitio, quieto.
+   Placa [cliente · brochure]: razón social y RIF, "+40 Años siendo líderes", "24/7 Mantenimiento" y el alcance nacional; texto real en
+   .sr-only y copia aria-hidden; src/scripts/placa.js decodifica una vez las cifras [data-placa-dig]. Es una chapa clara también sobre el
+   navy: sus colores van fijos, no por tema (un data-theme la volvería zona del header). */
 import Button from '../ui/Button.astro';
 import Vidrio from '../ui/Vidrio.astro';
+import Realce from '../ui/Realce.astro';
+import { ASPAS, PUNTAS } from '../../data/logo.js';
 import { home, wa, claims, legal } from '../../data/site.js';
 import { fotos } from '../../data/fotos.js';
 
 // "Refrigeración industrial y comercial:" va como antetítulo dentro del mismo H1 (un solo H1, texto intacto para SEO). Los dos puntos
-// quedan solo para el lector de pantalla: a la vista colgaban al final de la línea.
+// quedan solo para el lector de pantalla
 const cut = home.h1.indexOf(': ');
-const pre = cut > 0 ? home.h1.slice(0, cut + 1) : '';
+const pre = cut > 0 ? home.h1.slice(0, cut) : '';
 const lema = cut > 0 ? home.h1.slice(cut + 2) : home.h1;
 const sub = home.subtitle.split(' | ');
-// "24/7" → cajas "24" y "7" con la "/" fija entre ellas: el decode solo toca cifras (antes la "/" también giraba: "2227")
+// "24/7" → cajas "24" y "7" con la "/" fija entre ellas: el decode solo toca cifras
 const support = claims.support24 ? claims.support24.num.split(/(\d+)/).filter(Boolean) : [];
-const years = claims.years && { digits: claims.years.num.replace(/\D.*$/, ''), rest: claims.years.num.replace(/^\d+/, '') };
-
+// "+40" → signo "+" fijo delante y la caja "40" (el brochure pone el signo delante)
+const years = claims.years && claims.years.num.match(/^(\D*)(\d+)(\D*)$/);
+const aspas = ASPAS.map((a) => a.d).join('');
 ---
-<section id="inicio" class="section hero" data-theme="light" aria-labelledby="inicio-title" data-salida>
+<section id="inicio" class="section hero" data-theme="dark" aria-labelledby="inicio-title" data-salida>
   <div class="container hero__grid">
-    <div class="hero__txt" data-plano="medio">
-      <h1 id="inicio-title" class="hero__h1">
-        {pre && <span class="hero__pre">{pre.slice(0, -1)}<span class="sr-only">:</span>{' '}</span>}<span class="hero__lema">{lema}</span>
-      </h1>
-      <p class="hero__sub">{sub.map((t) => <><span>{t}</span>{' '}</>)}</p>
-      <div class="btn-row"><Button href={wa('servicios', home.waText)} size="lg" icon="whatsapp" iconPosition="start">{home.cta}</Button></div>
-    </div>
-
-    <div class="hero__fig" data-plano="lento">
-      {/* POR CONFIRMAR Q21 (persona) */}
-      <Vidrio img={fotos.hero} modo="salida" ar="4/5" loading="eager" fetchpriority="high" />
-
-      <div class="placa" data-plano="rapido">
-        <p class="placa__marca">{legal.company}</p>
-        <ul class="placa__datos" role="list">
-          {years && (
-            <li class="placa__dato">
-              <span class="sr-only">{claims.years.num} {claims.years.text}</span>
-              <span class="placa__num" aria-hidden="true"><span class="placa__dig placa__dig--2" data-placa-dig>{years.digits}</span><span class="placa__mas">{years.rest}</span></span>
-              <span class="placa__txt" aria-hidden="true">{claims.years.text}</span>
-            </li>
-          )}
-          {claims.support24 && (
-            <li class="placa__dato">
-              <span class="sr-only">{claims.support24.pre} {claims.support24.num}</span>
-              <span class="placa__num" aria-hidden="true">{support.map((p) => (/^\d+$/.test(p) ? <span class="placa__dig" style={`width:${p.length}ch`} data-placa-dig>{p}</span> : <span class="placa__dig">{p}</span>))}</span>
-              <span class="placa__txt" aria-hidden="true">{claims.support24.pre}</span>
-            </li>
-          )}
-          {claims.coverage && <li class="placa__dato placa__dato--ancho"><span class="placa__txt">{claims.coverage.text}</span></li>}
-        </ul>
+    <div class="hero__panel">
+      <span class="hero__disco" aria-hidden="true"></span>
+      <span class="hero__iso" aria-hidden="true">
+        <svg viewBox="-50 -50 100 100" focusable="false"><path d={aspas} /><path d={PUNTAS.noche} /><path d={PUNTAS.azul} /><path d={PUNTAS.medio} /></svg>
+      </span>
+      <div class="hero__txt" data-plano="medio">
+        <h1 id="inicio-title" class="hero__h1">
+          {pre && <span class="hero__pre"><Realce text={pre} marca={home.marca} /><span class="sr-only">:</span>{' '}</span>}<span class="hero__lema">{lema}</span>
+        </h1>
+        <p class="hero__sub">{sub.map((t) => <><span>{t}</span>{' '}</>)}</p>
+        <div class="btn-row"><Button href={wa('servicios', home.waText)} size="lg" icon="whatsapp" iconPosition="start">{home.cta}</Button></div>
       </div>
+    </div>
+  </div>
+
+  <div class="hero__foto" data-plano="lento">
+    {/* POR CONFIRMAR Q21 (persona) y Q25 (marca de agua de Gemini, recortada) */}
+    <Vidrio img={fotos.hero} modo="salida" class="hero__vidrio" loading="eager" fetchpriority="high" />
+
+    <div class="placa" data-plano="rapido">
+      <p class="placa__marca">{legal.company} <span class="placa__rif">· RIF {legal.rif}</span></p>
+      <ul class="placa__datos" role="list">
+        {years && (
+          <li class="placa__dato">
+            <span class="sr-only">{claims.years.num} {claims.years.text}</span>
+            <span class="placa__num" aria-hidden="true">{years[1] && <span class="placa__mas">{years[1]}</span>}<span class="placa__dig" style={`width:${years[2].length}ch`} data-placa-dig>{years[2]}</span>{years[3] && <span class="placa__mas">{years[3]}</span>}</span>
+            <span class="placa__txt" aria-hidden="true">{claims.years.text}</span>
+          </li>
+        )}
+        {claims.support24 && (
+          <li class="placa__dato">
+            <span class="sr-only">{claims.support24.pre} {claims.support24.num}</span>
+            <span class="placa__num" aria-hidden="true">{support.map((p) => (/^\d+$/.test(p) ? <span class="placa__dig" style={`width:${p.length}ch`} data-placa-dig>{p}</span> : <span class="placa__dig">{p}</span>))}</span>
+            <span class="placa__txt" aria-hidden="true">{claims.support24.pre}</span>
+          </li>
+        )}
+        {claims.coverage && <li class="placa__dato placa__dato--ancho"><span class="placa__txt">{claims.coverage.text}</span></li>}
+      </ul>
     </div>
   </div>
 </section>
@@ -70,33 +83,44 @@ const years = claims.years && { digits: claims.years.num.replace(/\D.*$/, ''), r
 </script>
 
 <style>
-  .hero { padding-top: calc(var(--header-h) + clamp(28px, 6svh, 72px)); padding-bottom: clamp(64px, 8vw, 120px); }
-  .hero__grid { display: grid; gap: clamp(48px, 6vw, 88px); align-items: center; }
+  /* ---------- maquetación: <960 px, texto arriba (sobre el disco) y la foto debajo ---------- */
+  .hero { overflow: clip; padding-block: calc(var(--header-h) + clamp(24px, 4svh, 48px)) 0; }
+  .hero__panel { position: relative; padding-bottom: clamp(48px, 12vw, 96px); }
+  .hero__txt { position: relative; z-index: 3; }
 
-  /* ---------- texto ---------- */
-  .hero__h1 { font-size: clamp(2.5rem, 1.2rem + 4.2vw, 5.25rem); line-height: 0.98; }
+  /* el disco navy con el borde blanco de la portada: en móvil, su borde inferior es una cúpula que baja 9vw sobre la foto */
+  .hero__disco {
+    position: absolute; z-index: 1; left: 50%; bottom: -9vw; width: 210vw; height: 210vw; margin-left: -105vw; border-radius: 50%;
+    background: radial-gradient(42% 38% at 50% 72%, color-mix(in srgb, var(--dusk) 85%, var(--ink)), transparent 70%), linear-gradient(160deg, var(--dusk), var(--night) 82%);
+    box-shadow: 0 0 0 clamp(6px, 0.75vw, 12px) var(--white), 0 24px 60px -20px rgb(0 0 0 / 0.55);
+  }
+  /* el isotipo grande, blanco al 8 %, detrás del texto */
+  .hero__iso { position: absolute; z-index: 2; right: -22vw; top: -6vw; width: 70vw; opacity: 0.08; pointer-events: none; }
+  .hero__iso svg { display: block; width: 100%; height: auto; fill: var(--white); }
+
+  .hero__foto { position: relative; z-index: 0; height: clamp(320px, 58svh, 600px); }
+  .hero__foto :global(.hero__vidrio) { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .hero__foto :global(.hero__vidrio .vidrio__img) { object-position: 70% 40%; }
+  .hero__foto :global(.hero__vidrio .vidrio__frost) { opacity: 0.3; }
+
+  @media (min-width: 960px) {
+    /* el hero mide UN viewport: la salida en planos (--salida, base.css) corre de scrollY 0 a 100svh */
+    .hero { min-height: 100svh; display: grid; align-items: center; padding-block: calc(var(--header-h) + 3svh) 6svh; }
+    .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); }
+    /* el panel deja de ser el contenedor del disco: disco e isotipo se sitúan en la sección */
+    .hero__panel { position: static; padding: 0; }
+    .hero__disco { left: calc(57vw - 190svh); top: calc(50% - 95svh); bottom: auto; width: 190svh; height: 190svh; margin: 0; }
+    .hero__iso { right: auto; top: auto; left: -16svh; bottom: -24svh; width: 76svh; }
+    .hero__foto { position: absolute; inset: 0 0 0 40%; height: auto; }
+  }
+
+  /* ---------- texto (sobre navy: blanco; el antetítulo en cian claro con su caja de realce) ---------- */
+  .hero__h1 { font-size: clamp(2.2rem, 1.1rem + 3.3vw, 4.3rem); line-height: 1; }
   .hero__pre {
-    display: block; margin-bottom: 0.9rem;
+    display: block; margin-bottom: 1rem;
     font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step-1); line-height: 1.3; letter-spacing: 0.01em; color: var(--stroke);
   }
   .hero__pre::before { content: ''; display: inline-block; width: 28px; height: 3px; margin-right: 0.65em; vertical-align: 0.3em; background: var(--cyan); transform-origin: left; }
-  /* la raya se tiende al cargar, con la misma puerta que el deshielo (sin VT, sin calm ni lite) */
-  @keyframes tender { from { scale: 0 1; } }
-  /* t0 (revisión final de v2): subtítulo, CTA y placa se asientan por tiempo tras el H1 (que no se anima: LCP), con la misma puerta que el
-     deshielo. backwards sin forwards: al terminar manda la salida en planos (la placa la lleva en la misma lista, segunda) */
-  @keyframes hero-asentar { from { opacity: 0; translate: 0 1.5rem; } }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html.js:not(.vt):not(.calm):not(.is-lite)) .hero__pre::before { animation: tender 0.5s var(--ease-brand) 0.15s both; }
-    :global(html.js:not(.vt):not(.calm):not(.is-lite)) .hero__sub { animation: hero-asentar 0.7s var(--ease-brand) 0.15s backwards; }
-    :global(html.js:not(.vt):not(.calm):not(.is-lite)) .hero__txt .btn-row { animation: hero-asentar 0.7s var(--ease-brand) 0.25s backwards; }
-    :global(html.js:not(.vt):not(.calm):not(.is-lite)) .placa { animation: hero-asentar 0.7s var(--ease-brand) 0.35s backwards; }
-    @supports (animation-timeline: view()) {
-      :global(html.js:not(.vt):not(.calm):not(.is-lite)) .placa {
-        animation: plano linear both, hero-asentar 0.7s var(--ease-brand) 0.35s backwards;
-        animation-duration: auto, 0.7s; animation-timeline: --salida, auto; animation-range: exit 0% exit 100%, normal;
-      }
-    }
-  }
   .hero__lema { display: block; }
   .hero__lema::first-letter { text-transform: uppercase; }
   .hero__sub {
@@ -108,15 +132,12 @@ const years = claims.years && { digits: claims.years.num.replace(/\D.*$/, ''), r
   .hero__sub span { position: relative; margin-left: 1.3em; }
   .hero__sub span::before { content: '|'; content: '|' / ''; position: absolute; left: -0.82em; font-weight: 400; color: color-mix(in srgb, var(--muted) 55%, transparent); }
 
-  /* ---------- foto ---------- */
-  .hero__fig { position: relative; width: 100%; max-width: 36rem; container-type: inline-size; margin-bottom: calc(var(--gutter) * 0.5); }
-  /* marco: .vidrio de base.css (Vidrio.astro), en 4:5 */
-
-  /* ---------- placa de datos: chapa con remaches, fijada a la esquina inferior de la foto ---------- */
+  /* ---------- placa de datos: chapa clara con remaches, sobre la foto (colores fijos: es una chapa, no un tema) ---------- */
   .placa {
-    --rivet: color-mix(in srgb, var(--ink) 34%, var(--surface));
-    position: absolute; left: calc(var(--gutter) * -0.5); bottom: calc(var(--gutter) * -0.5);
-    max-width: calc(100% - var(--gutter) * 0.5); padding: clamp(10px, 2.6cqi, 14px) clamp(16px, 4cqi, 22px) clamp(12px, 2.8cqi, 16px);
+    --chapa: var(--white); --chapa-fg: var(--ink); --chapa-muted: var(--graphite); --chapa-line: color-mix(in srgb, var(--ink) 14%, transparent);
+    --rivet: color-mix(in srgb, var(--ink) 34%, var(--white));
+    position: absolute; z-index: 2; left: var(--gutter); bottom: var(--gutter); max-width: calc(100% - 2 * var(--gutter));
+    padding: 10px 18px 12px;
     border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); border-radius: var(--radius);
     background:
       radial-gradient(circle at 9px 9px, var(--rivet) 2.2px, transparent 2.9px),
@@ -124,33 +145,79 @@ const years = claims.years && { digits: claims.years.num.replace(/\D.*$/, ''), r
       radial-gradient(circle at 9px calc(100% - 9px), var(--rivet) 2.2px, transparent 2.9px),
       radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), var(--rivet) 2.2px, transparent 2.9px),
       repeating-linear-gradient(90deg, transparent 0 2px, color-mix(in srgb, var(--ink) 2.5%, transparent) 2px 3px),
-      linear-gradient(165deg, var(--surface) 30%, color-mix(in srgb, var(--ink) 8%, var(--surface)));
-    box-shadow: inset 0 1px 0 var(--surface), 0 14px 28px -18px color-mix(in srgb, var(--ink) 55%, transparent);
-    color: var(--fg);
+      linear-gradient(165deg, var(--chapa) 30%, color-mix(in srgb, var(--ink) 8%, var(--chapa)));
+    box-shadow: inset 0 1px 0 var(--chapa), 0 18px 34px -18px rgb(0 0 0 / 0.6);
+    color: var(--chapa-fg);
     font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2;
   }
-  .placa__marca { padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: var(--step--1); color: var(--muted); letter-spacing: 0.02em; }
-  .placa__datos { list-style: none; display: grid; grid-template-columns: auto auto; }
-  .placa__dato { display: flex; flex-direction: column; gap: 2px; padding: clamp(8px, 2.2cqi, 12px) clamp(14px, 4cqi, 22px) clamp(6px, 1.8cqi, 10px) 0; }
-  .placa__dato + .placa__dato:not(.placa__dato--ancho) { padding-left: clamp(14px, 4cqi, 22px); padding-right: 0; border-left: 1px solid var(--line); }
-  .placa__dato--ancho { grid-column: 1 / -1; padding: 8px 0 0; border-top: 1px solid var(--line); }
-  .placa__num { font-size: var(--step-3); font-size: clamp(1.6rem, 7.6cqi, 3rem); line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
-  .placa__mas { display: inline-block; font-size: 0.72em; vertical-align: 0.42em; margin-left: 0.04em; }
-  .placa__txt { font-size: var(--step--1); color: var(--muted); }
-  .placa__dato--ancho .placa__txt { font-size: var(--step-0); color: var(--fg); }
-  /* cajas fijas del decode (regla 12): el ancho no depende del glifo que muestre ScrambleText */
-  /* contain: layout alinea la caja por su borde inferior (línea base sintetizada): la "/" de 24/7 va en una caja igual (sin data-placa-dig)
-     para quedar a la misma altura que las cifras */
-  .placa__dig { display: inline-block; text-align: start; contain: layout paint; }
-  .placa__dig--2 { width: 2ch; }
-
   @media (min-width: 960px) {
-    /* el hero mide UN viewport (la foto, alta por el alto libre, + este padding = 100svh) y su --salida va sin inset (base.css): la salida
-       en planos corre de scrollY 0 a 100svh (a la mitad, la placa va en −12vh respecto de la figura) */
-    .hero { min-height: 100svh; display: grid; align-items: center; padding-bottom: calc(132px - clamp(28px, 6svh, 72px) - var(--gutter) * 0.5); }
-    .hero__grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
-    /* en pantallas bajas la foto cabe en el primer viewport: el mismo alto libre que tenía el gráfico cuadrado, a 4:5 (svh: no cambia tras
-       la carga) */
-    .hero__fig { justify-self: end; width: min(100%, calc((100svh - var(--header-h) - 132px) * 0.8)); min-width: 272px; }
+    .placa { left: auto; right: max(var(--gutter), calc((100vw - var(--container)) / 2)); bottom: 7svh; padding: 12px 22px 16px; }
+  }
+  .placa__marca { padding-bottom: 8px; border-bottom: 1px solid var(--chapa-line); font-size: var(--step--1); color: var(--chapa-muted); letter-spacing: 0.02em; }
+  .placa__rif { white-space: nowrap; }
+  .placa__datos { list-style: none; display: grid; grid-template-columns: auto auto; }
+  .placa__dato { display: flex; flex-direction: column; gap: 2px; padding: 10px 18px 8px 0; }
+  .placa__dato + .placa__dato:not(.placa__dato--ancho) { padding-left: 18px; padding-right: 0; border-left: 1px solid var(--chapa-line); }
+  .placa__dato--ancho { grid-column: 1 / -1; padding: 8px 0 0; border-top: 1px solid var(--chapa-line); }
+  .placa__num { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.6rem); line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
+  .placa__mas { display: inline-block; font-size: 0.72em; vertical-align: 0.42em; margin-right: 0.04em; }
+  .placa__txt { font-size: var(--step--1); color: var(--chapa-muted); }
+  .placa__dato--ancho .placa__txt { font-size: var(--step-0); color: var(--chapa-fg); }
+  /* cajas fijas del decode (regla 12): el ancho no depende del glifo que muestre ScrambleText */
+  .placa__dig { display: inline-block; text-align: start; contain: layout paint; }
+
+  /* ---------- entrada por tiempo: sin VT, sin calm ni lite y después de la pantalla de entrada (html.rf-intro). backwards sin forwards:
+     al terminar manda la salida ligada al scroll (que va primera en la lista donde comparten elemento) ---------- */
+  @keyframes tender { from { scale: 0 1; } }
+  @keyframes hero-asentar { from { opacity: 0; translate: 0 1.5rem; } }
+  @keyframes hero-realce { from { scale: 0 1; } }
+  @keyframes hero-realce-txt { from { opacity: 0; } }
+  @keyframes disco-entrar { from { translate: 0 -14%; } }
+  @keyframes disco-entrar-ancho { from { translate: -16% 0; scale: 0.92; } }
+  @keyframes iso-entrar { from { opacity: 0; rotate: -150deg; scale: 0.8; } }
+  @keyframes disco-avanzar { to { scale: 1.22; } }
+  @keyframes iso-girar { to { rotate: 90deg; } }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .hero__pre::before { animation: tender 0.5s var(--ease-brand) 0.15s both; }
+    :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .hero__pre :global(.realce__w)::before {
+      animation: hero-realce 0.6s var(--ease-brand) calc(0.4s + var(--i, 0) * 0.12s) backwards; animation-timeline: auto; animation-range: normal;
+    }
+    /* el texto navy de la caja aparece cuando su caja ya va por la mitad: sobre el disco navy, sin caja no se lee */
+    :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .hero__pre :global(.realce__t) {
+      animation: hero-realce-txt 0.35s var(--ease-brand) calc(0.62s + var(--i, 0) * 0.12s) backwards;
+    }
+    :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .hero__sub { animation: hero-asentar 0.7s var(--ease-brand) 0.2s backwards; }
+    :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .hero__txt .btn-row { animation: hero-asentar 0.7s var(--ease-brand) 0.3s backwards; }
+    :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .placa { animation: hero-asentar 0.7s var(--ease-brand) 0.45s backwards; }
+    :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .hero__disco { animation: disco-entrar 1.1s var(--ease-brand) 0.05s backwards; }
+    :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .hero__iso { animation: iso-entrar 1.4s var(--ease-brand) 0.1s backwards; }
+    @media (min-width: 960px) {
+      :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .hero__disco { animation-name: disco-entrar-ancho; }
+    }
+    @supports (animation-timeline: view()) {
+      /* placa: salida en planos (rápido) + asentar */
+      :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .placa {
+        animation: plano linear both, hero-asentar 0.7s var(--ease-brand) 0.45s backwards;
+        animation-duration: auto, 0.7s; animation-timeline: --salida, auto; animation-range: exit 0% exit 100%, normal;
+      }
+      /* isotipo: un cuarto de vuelta con la salida (y su entrada, si toca) */
+      :global(:root:not(.calm):not(.is-lite)) .hero__iso {
+        animation: iso-girar linear both; animation-duration: auto; animation-timeline: --salida; animation-range: exit 0% exit 100%;
+      }
+      :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .hero__iso {
+        animation: iso-girar linear both, iso-entrar 1.4s var(--ease-brand) 0.1s backwards;
+        animation-duration: auto, 1.4s; animation-timeline: --salida, auto; animation-range: exit 0% exit 100%, normal;
+      }
+      /* disco: crece sobre la foto con la salida (desde 960 px; en móvil la foto ya está debajo) */
+      @media (min-width: 960px) {
+        :global(:root:not(.calm):not(.is-lite)) .hero__disco {
+          animation: disco-avanzar linear both; animation-duration: auto; animation-timeline: --salida; animation-range: exit 0% exit 100%;
+        }
+        :global(html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro)) .hero__disco {
+          animation: disco-avanzar linear both, disco-entrar-ancho 1.1s var(--ease-brand) 0.05s backwards;
+          animation-duration: auto, 1.1s; animation-timeline: --salida, auto; animation-range: exit 0% exit 100%, normal;
+        }
+      }
+    }
   }
 </style>

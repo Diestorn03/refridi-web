@@ -9,7 +9,8 @@
     .cava__sticky  sticky, top 0, 100svh, overflow clip, con el riel pintado en su fondo. Capas, de atrás adelante: escarcha (esquinas) ·
                    vaho (2 masas a ras del suelo; 1 en <768 px) · interior (eyebrow + H2, visible al 35 % detrás de las tiras desde el
                    principio: la cortina tapa algo) · cortina (8 tiras; 6 en <768 px).
-    Después, en flujo normal: los 4 sectores, que avanzan desde el fondo (data-stagger="profundo").
+    Después, en flujo normal: "Aliados de la industria y el comercio" [cliente · brochure p6], los 4 grupos que avanzan desde el fondo
+    (data-stagger="profundo") con sus rubros (sin animación propia: 25 animaciones más costaban en todos los cuadros de la página).
   Escena (rango contain de la pista):
     tiras   cava-abrir: translate --dx + rotate --rot (propiedades individuales), contain 10+4k % → 55+4k %, brand.
     dolly   la cortina entera se acerca: scale 1 → 1.12 (1.08 en <768 px), origen arriba al centro (las grapas no se despegan del riel),
@@ -22,7 +23,7 @@
   Gates (CSS + clases del head, antes del primer pintado): la versión ESTÁTICA es la de por defecto (pista auto, sticky static, sin cortina
   ni vaho, interior visible). La escena solo se enciende con no-preference + min-height 600px + view() + html sin .calm ni .is-lite.
 */
-import { sectors } from '../../data/site.js';
+import { sectors, sectorsTitle } from '../../data/site.js';
 import { asset } from '../../lib/url.js';
 
 // Tiras de PVC, calculadas en el build. Orden del DOM: de fuera hacia dentro y por parejas (izq., der.), así las de dentro pintan encima
@@ -60,13 +61,16 @@ const tiras = ocho.map((t, d) => vars(t, 8) + (seis[d] ? ';' + vars(seis[d], 6) 
   </div>
 
   <div class="cava__sectores container">
+    <h3 class="cava__titulo" data-contrae>{sectorsTitle}</h3>
     <p class="cava__intro" data-reveal>Trabajamos donde una falla de frío se convierte en merma.</p>{/* [redactado; "mermas": IG, MAPA instalación] */}
-    {/* Sectores [cliente · IG destacado Servicios] · líneas [redactado] · sin clientes hasta Q13 */}
     <ul class="cava__lista" role="list" data-stagger="profundo">
       {sectors.map((s) => (
         <li class="cava__sector">
-          <h3>{s.name}</h3>
-          <p>{s.line}</p>
+          <h4>{s.name}</h4>
+          <ul class="cava__rubros" role="list">
+            {s.items.map((r) => <li>{r}</li>)}
+            <li class="cava__mas">Y más…</li>
+          </ul>
         </li>
       ))}
     </ul>
@@ -151,12 +155,26 @@ const tiras = ocho.map((t, d) => vars(t, 8) + (seis[d] ? ';' + vars(seis[d], 6) 
 
   /* lista de sectores, en flujo normal después del sticky */
   .cava__sectores { padding-top: clamp(56px, 7vw, 112px); }
-  .cava__intro { max-width: 40ch; margin-bottom: clamp(32px, 4vw, 56px); font-size: var(--step-1); line-height: 1.45; color: var(--muted); }
-  .cava__lista { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: clamp(32px, 3vw, 48px) clamp(24px, 3vw, 40px); }
+  .cava__titulo { font-size: var(--step-4); max-width: 18ch; }
+  .cava__intro { max-width: 40ch; margin-block: 1rem clamp(32px, 4vw, 56px); font-size: var(--step-1); line-height: 1.45; color: var(--muted); }
+  .cava__lista { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: clamp(32px, 3vw, 48px) clamp(24px, 3vw, 40px); }
   .cava__sector { position: relative; padding-top: 1.25rem; border-top: 1px solid var(--line); }
   .cava__sector::before { content: ''; position: absolute; top: -2px; left: 0; width: 3rem; height: 3px; background: var(--cyan); }
-  .cava__sector h3 { margin-bottom: 0.6rem; }
-  .cava__sector p { color: var(--muted); }
+  .cava__sector h4 { margin-bottom: 0.9rem; font-size: var(--step-2); }
+  /* rubros: fichas como las etiquetas del brochure; "Y más…" sin borde */
+  .cava__rubros { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .cava__rubros li {
+    padding: 0.35em 0.75em; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+    font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); line-height: 1.3;
+  }
+  .cava__rubros .cava__mas { border-color: transparent; background: none; color: var(--muted); }
+  /* los grupos, con sus rubros, miden 200-300 px: con el rango "cover" del reveal profundo el cuarto seguía a .95 con la parte de arriba a
+     media ventana. Rango "entry" (lo que ya entró del grupo): terminan antes de que su borde superior pase el 55 % de la ventana */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      :global(html:not(.calm)) .cava__lista > li { animation-range: entry calc(var(--i, 0) * 8%) entry calc(60% + var(--i, 0) * 8%); }
+    }
+  }
 
   /* ---------- escena: rango contain de la pista = mientras el sticky está fijo. Solo translate / rotate / scale / opacity ---------- */
   @keyframes cava-abrir { to { translate: var(--dx) 0; rotate: var(--rot); } }
@@ -198,4 +216,5 @@ const tiras = ocho.map((t, d) => vars(t, 8) + (seis[d] ? ';' + vars(seis[d], 6) 
       }
     }
   }
+
 </style>

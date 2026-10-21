@@ -1,0 +1,33 @@
+---
+/*
+  #clientes (light, banda --surface) · "Nuestros clientes" del brochure (p11) y sus cifras (p7) [cliente · brochure]. POR CONFIRMAR Q13:
+  el brochure los muestra; falta que ese permiso valga para la web. Logos: src/data/logos.js (insumos/logos.py), en 3 filas de 12 que
+  se cruzan con el scroll (ui/Deriva.astro: el muro, sus fichas y su movimiento).
+*/
+import Deriva from '../ui/Deriva.astro';
+import { clientes } from '../../data/logos.js';
+import { clientsSection, claims } from '../../data/site.js';
+---
+<section id="clientes" class="section clientes" data-theme="light" aria-labelledby="clientes-title">
+  <div class="container">
+    <header class="section__head">
+      <p class="eyebrow">Nuestros clientes</p>
+      <h2 id="clientes-title" data-contrae>{clientsSection.title}</h2>
+      <p class="lead" data-reveal>{clientsSection.text}</p>
+    </header>
+  </div>
+
+  <Deriva logos={clientes} porFila={12} />
+
+  <p class="container clientes__cifra label" data-reveal><span class="num">{claims.companies.num}</span> {claims.companies.text.toLowerCase()} en todo el territorio nacional</p>
+</section>
+
+<script>
+  import '../../scripts/contrae.js';
+</script>
+
+<style>
+  .clientes { --bg: var(--surface); }
+  .clientes__cifra { margin-top: clamp(28px, 4vw, 48px); font-size: var(--step-0); color: var(--muted); }
+  .clientes__cifra .num { margin-right: 0.15em; font-size: var(--step-3); line-height: 1; color: var(--heading); }
+</style>

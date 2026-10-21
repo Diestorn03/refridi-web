@@ -1,7 +1,8 @@
 ---
 /*
   Layout único (F0: solo la fundación lo edita). Props: title (completo, de MAPA §2a; si no lleva "Refridi" se le añade), description,
-  noindex (404), chrome (Header + Footer; la 404 puede apagarlo). Slots: default (dentro de <main>) y "head" (p. ej. el
+  noindex (404), chrome (Header + Footer; la 404 puede apagarlo), intro (pantalla de entrada, chrome/Intro.astro: solo el home). Slots:
+  default (dentro de <main>) y "head" (p. ej. el
   <link rel="expect" href="#rotulo" blocking="render"> de la página que recibe el rótulo viajero).
 */
 import '@fontsource-variable/archivo/wdth.css';
@@ -14,7 +15,7 @@ import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-
 import figtreeLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
 import Header from '../components/chrome/Header.astro';
 import Footer from '../components/chrome/Footer.astro';
-import PaletteSwitch from '../components/chrome/PaletteSwitch.astro';
+import Intro from '../components/chrome/Intro.astro';
 import { brand, contact, social, lines, legal, demo } from '../data/site.js';
 import { url, asset } from '../lib/url.js';
 
@@ -23,16 +24,18 @@ interface Props {
   description?: string;
   noindex?: boolean;
   chrome?: boolean;
+  intro?: boolean;
 }
-const { title, description = brand.description, noindex = false, chrome = true } = Astro.props;
+const { title, description = brand.description, noindex = false, chrome = true, intro = false } = Astro.props;
 // staging (noindex): sin canonical ni og:url; un sitio que pide no indexarse no declara URL canónica (el sitemap tampoco se genera)
 const origin = Astro.site?.origin ?? '';
 const canonical = origin + Astro.url.pathname;
 const fullTitle = title.includes(brand.name) ? title : `${title} · ${brand.name}`;
 const home = origin ? origin + url() : undefined;
 
-// MAPA §4: un solo nodo HVACBusiness. Sin aggregateRating/review (pautas de Google), sin priceRange, sin geo (Q22), sin foundingDate (Q10),
-// sin logo/image hasta tener PNG del logo y el visto bueno de las fotos (Q7, Q21), sin la Academia como department hasta Q6.
+// MAPA §4: un solo nodo HVACBusiness, con razón social y RIF (brochure). Sin aggregateRating/review (pautas de Google), sin priceRange, sin
+// geo (Q22), sin foundingDate (Q10: el brochure dice "+40 años", sin año), sin logo/image hasta tener un PNG del logo y el visto bueno de las
+// fotos (Q21, Q25).
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'HVACBusiness',
@@ -52,7 +55,7 @@ const jsonLd = {
 };
 ---
 <!doctype html>
-<html lang="es-VE" data-palette="feed">
+<html lang="es-VE" data-palette="marca">
   <head>
     <meta charset="utf-8" />
     <!-- opt-in de las View Transitions EN LÍNEA: en un .css externo Chrome aborta la transición ("opt-in disabled") cada vez que la hoja
@@ -62,7 +65,7 @@ const jsonLd = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {(demo || noindex) && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#edf6f9" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
     {origin && !noindex && !demo && <link rel="canonical" href={canonical} />}
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
@@ -75,8 +78,9 @@ const jsonLd = {
     {origin && !demo && <meta property="og:url" content={canonical} />}
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <script is:inline define:vars={{ demo }}>
-      // Antes del primer pintado (regla 1): html.js, html.calm ('rf-calm'), html.is-lite y la paleta (solo staging).
+    <script is:inline define:vars={{ intro }}>
+      // Antes del primer pintado (regla 1): html.js, html.calm ('rf-calm'), html.is-lite y html.rf-intro (pantalla de entrada: solo si esta
+      // página la trae, es la primera de la sesión y no hay reduced / calm / lite).
       // Después, la capa de transición entre páginas (CONCEPTO §4 Transición). El storage puede lanzar: todo va en try/catch.
       var d = document.documentElement, n = navigator, c = n.connection;
       var mm = function (q) { return !!(window.matchMedia && matchMedia(q).matches); };
@@ -85,11 +89,9 @@ const jsonLd = {
       d.classList.add('js');
       if (ls('rf-calm') === '1') d.classList.add('calm');
       if (((n.hardwareConcurrency || 8) <= 4 && (n.deviceMemory || 8) <= 4) || (c && c.saveData)) d.classList.add('is-lite');
-      if (demo) {
-        var q = new URLSearchParams(location.search).get('palette');
-        if (q === 'feed' || q === 'acero') ls('rf-palette', q);
-        d.setAttribute('data-palette', (q === 'feed' || q === 'acero' ? q : ls('rf-palette')) === 'acero' ? 'acero' : 'feed');
-      }
+      var primera = !ss('rf-visto');
+      ss('rf-visto', '1');
+      if (intro && primera && !mm('(prefers-reduced-motion: reduce)') && !d.classList.contains('calm') && !d.classList.contains('is-lite')) d.classList.add('rf-intro');
       // View Transitions entre documentos. Sin tipos de dirección (v1). reduced/calm: sin transición. lite: solo el fundido del root.
       // Rótulo viajero: pageswap nombra el [data-rotulo] que está DENTRO del enlace pulsado, si ese enlace va al destino, y deja la ruta en
       // sessionStorage; pagereveal nombra [data-rotulo-dest] solo si viene de ese clic. Header, menú, pie y atrás/adelante: solo el root
@@ -120,13 +122,13 @@ const jsonLd = {
     <slot name="head" />
   </head>
   <body>
+    {intro && <Intro />}
     <a class="skip-link" href="#main">Saltar al contenido</a>
     {chrome && <Header />}
     <main id="main" tabindex="-1">
       <slot />
     </main>
     {chrome && <Footer />}
-    {demo && <PaletteSwitch />}
     <script>
       import '../scripts/engine.js';
     </script>

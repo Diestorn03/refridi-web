@@ -21,8 +21,10 @@ const lines = {
 };
 
 const extra = {
-  mantenimiento: { alcance: 'Desde la rutina preventiva hasta la reparación de la falla, con el equipo en sitio.' },
-  instalacion: { alcance: 'Del cálculo al arranque: el proyecto se dimensiona antes de comprar un solo equipo.' },
+  instalacion: { alcance: 'Del cálculo al arranque: el proyecto se dimensiona antes de comprar un solo equipo y se entrega funcionando.' },
+  especializada: { alcance: 'Para los sistemas centrales de frío, con buenas prácticas en el manejo de refrigerantes, de la evaluación al mantenimiento.' },
+  mantenimiento: { alcance: 'Desde la rutina preventiva hasta la reparación de la falla, con el equipo en sitio y a cualquier hora.' },
+  diagnostico: { alcance: 'Para sistemas que consumen de más, fallan seguido o no sostienen la temperatura: primero la medición, después la decisión.' },
   restauracion: { alcance: 'Para equipos con corrosión, desgaste o pintura vencida, antes de que la falla obligue a reemplazarlos.' },
 };
 

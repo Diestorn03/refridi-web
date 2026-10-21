@@ -1,8 +1,8 @@
 # Refridi, C.A. · web (propuesta en staging)
 
-Propuesta de sitio para **Refridi, C.A.**, refrigeración industrial y comercial en Maracay, Aragua. Es una **vista previa**: lleva `noindex` (sin canonical ni sitemap), la marca "Vista previa" y un selector de paleta (Azul rey / Grafito, también con `?palette=feed|acero`). Los textos marcados `[redactado]` y los datos `POR CONFIRMAR` todavía no están aprobados por el cliente.
+Propuesta de sitio para **Refridi, C.A.**, refrigeración industrial y comercial en Maracay, Aragua. Es una **vista previa**: lleva `noindex` (sin canonical ni sitemap) y la marca "Vista previa". Desde el 2026-10-21 usa la marca oficial (manual de identidad de CREATIVEN: logo en vector, paleta) y los datos y fotos del brochure de septiembre de 2026. Los textos marcados `[redactado]` y los datos `POR CONFIRMAR` todavía no están aprobados por el cliente.
 
-Astro 7.3.5 (estático) · GSAP 3.15 + Lenis · Archivo + Figtree (self-host) · CSS y JS vanilla.
+Astro 7.3.5 (estático) · GSAP 3.15 + Lenis · Archivo + Figtree (self-host, en lugar de las fuentes del manual: Q26) · CSS y JS vanilla.
 
 ## Correrlo
 
@@ -10,42 +10,41 @@ Astro 7.3.5 (estático) · GSAP 3.15 + Lenis · Archivo + Figtree (self-host) ·
 npm install
 npm run dev          # http://localhost:4321
 PUBLIC_DEMO=1 npm run build && npm run preview
-npm test             # node:test (site.js: WhatsApp, demo, servicios)
+npm test             # node:test (site.js: WhatsApp, demo, servicios; fotos y logos con sus archivos)
 npm run check        # contraste AA de los tokens + presupuesto de JS (≤80 KB gz, AJ3; tras el build) + gate de higiene
 ```
 
-Varios dev servers a la vez: `VITE_CACHE_DIR=.vite-<id> npx astro dev --port <puerto> --ignore-lock` (Astro 7 no deja arrancar un segundo `astro dev` en la misma carpeta sin `--ignore-lock`; `--force` mataría el del otro). Capturas: `node tools/qa/shoot.mjs --port=9431 mobile http://127.0.0.1:4331/ "#sectores"` (la cabecera del script explica el resto).
+Varios dev servers a la vez: `VITE_CACHE_DIR=.vite-<id> npx astro dev --port <puerto> --ignore-lock` (Astro 7 no deja arrancar un segundo `astro dev` en la misma carpeta sin `--ignore-lock`; `--force` mataría el del otro). Capturas: `node tools/qa/shoot.mjs --port=9431 mobile http://127.0.0.1:4331/ "#sectores"` (la cabecera del script explica el resto). Sondas de movimiento sobre el build (p95 con la CPU ×4, consola, CLS, desborde, reduced/calm/lite, View Transition): `node tools/qa/v2.mjs p95|gates`.
 
 Deploy: cada push a `main` publica en GitHub Pages (`.github/workflows/deploy.yml`). La variable del repo `PUBLIC_DEMO=off` apaga el modo staging. GitHub Pages ignora `public/_headers`: la propuesta va sin cabeceras de seguridad; el sitio real irá en Cloudflare Pages.
 
-Fotos: Diego autorizó el 2026-10-07 usar las del IG del cliente en la propuesta. Los recortes publicados están en `public/img/fotos/` (datos en `src/data/fotos.js`, `<picture>` en `src/components/ui/Picture.astro`). Los originales, en `insumos/`, siguen en `.gitignore` y no se suben. Tampoco se suben los documentos internos (`PREPARACION.md`, `docs/*` salvo `docs/QA-PROPUESTA.md`).
+Fotos y logos: Diego autorizó el 2026-10-07 usar las fotos del IG del cliente y el 2026-10-21 pasó el manual de marca y el brochure. Los recortes publicados están en `public/img/fotos/` (datos en `src/data/fotos.js`, `<picture>` en `src/components/ui/Picture.astro`) y los logos de clientes, marcas y sellos en `public/img/logos/` (`src/data/logos.js`). Los originales y los scripts que los preparan (`insumos/fotos.py`, `insumos/logos.py`, `insumos/logo.py`) siguen en `.gitignore` y no se suben. Tampoco se suben los documentos internos (`PREPARACION.md`, `docs/*` salvo `docs/QA-PROPUESTA.md`).
 
 ## Dónde está cada cosa
 
-- `src/data/site.js`: todo lo que el sitio dice (NAP, WhatsApp por línea, servicios, sectores, repuestos, academia). Cada dato pendiente lleva `POR CONFIRMAR Qn`.
-- `src/styles/tokens.css`: paletas, temas (`light` / `brand` / `dark`), tipo, espacio y la curva `brand`.
-- `src/scripts/engine.js`: motor de movimiento. `src/styles/transitions.css`: transiciones entre páginas.
+- `src/data/site.js`: todo lo que el sitio dice (NAP, RIF, WhatsApp por línea, cifras, servicios, sectores, promesa, calidad, repuestos, academia). Cada dato pendiente lleva `POR CONFIRMAR Qn`.
+- `src/data/logos.js`: los logos del brochure (35 clientes, 26 marcas, FONDOIN y ARIR).
+- `src/styles/tokens.css`: la paleta del manual, los temas (`light` / `brand` / `dark`), tipo, espacio y la curva `brand`.
+- `src/components/chrome/Logo.astro`: el logo oficial en vector (trazados del PDF del manual, sin redibujar).
+- `src/scripts/engine.js`: motor de movimiento. Las escenas ligadas al scroll son CSS (`animation-timeline`), cada una en su componente.
 
 ## Pendiente del cliente
 
 | Q | Qué falta | Mientras tanto |
 |---|---|---|
-| Q1 | Dominio `refridi.com.ve` (hoy no carga) | GitHub Pages, sin dominio |
+| Q1 | Dominio `refridi.com.ve` (hoy no carga) | GitHub Pages, sin dominio; el logo va sin la línea "www" |
 | Q3 | WhatsApp por línea | 0424 servicios · 0422 repuestos · 0412 academia |
-| Q4 | Servicios y su orden | Mantenimiento · Instalación · Restauración |
-| Q5 | Repuestos: marcas, envíos, a quién venden | Familias con las marcas de su IG, sin precios |
-| Q6 | Academia ARIR: ¿parte de Refridi? | Sección corta en el home, sin precios ni fechas |
-| Q7 | Logo en vector y wordmark | Isotipo redibujado + "Refridi" en texto (provisional) |
-| Q8 | Fotos propias | Fotos de su IG (permiso de Diego, 2026-10-07) en el hero, Criterio, Repuestos, Academia y 2 fichas; instalación con dibujo propio. Sin stock |
-| Q9 | Razón social y RIF | Sin RIF en el pie |
-| Q10 | Año de fundación ("40+ años") | En la placa del hero, marcado POR CONFIRMAR |
-| Q11 | Qué cubre el soporte 24/7 | "Atención 24/7" solo en la placa, marcado POR CONFIRMAR (ni en Criterio, ni en Mantenimiento, ni en #contacto) |
-| Q12 | Zonas atendidas fuera de Aragua | "A nivel nacional" en la placa, sin mapa |
-| Q13 | Permiso para mostrar clientes | Sin logos ni nombres de clientes |
-| Q14 | Certificaciones | "Equipo de profesionales", sin "certificados" |
-| Q15 | Dirección, horario y correo vigentes | Los de Google, Cylex e IG |
+| Q4 | ¿Restauración sigue como servicio? | Las 4 soluciones del brochure con su página + Restauración (del IG) |
+| Q5 | Repuestos: a quién venden | Familias del IG y las 26 marcas del brochure, sin precios |
+| Q10 | Año de fundación | "+40 años" (brochure), sin año en el JSON-LD |
+| Q13 | ¿El permiso del brochure vale para la web? | 35 logos de clientes en #clientes, como en el brochure |
+| Q15 | Dirección, horario y correo vigentes | Los de Google, Cylex e IG (el roll-up del manual de 2023 dice L-V 8:00 a 5:00 pm) |
 | Q16 | Tú o usted | Usted |
-| Q19 | Temperatura de referencia | La sonda de la cava no se muestra |
+| Q19 | Temperatura de referencia | El registro de #criterio va sin cifras |
 | Q20 | Citar reseñas de Google | Solo la valoración (4,5 ★, 48 opiniones) con enlace |
-| Q21 | Personas en las fotos | Hero, Criterio y Academia muestran personas: marcadas POR CONFIRMAR Q21 en `src/data/fotos.js` |
+| Q21 | Personas en las fotos | Hero, #nosotros, #calidad, Academia y 2 fichas muestran personas: marcadas en `src/data/fotos.js` |
 | Q22 | Pin de Google Maps | Enlace de búsqueda por dirección |
+| Q25 | ¿Fotos reales o hechas con IA? Dos del brochure (portada y chillers) traen la marca de agua de Gemini | Recortadas sin la marca, en el hero, la ficha de proyectos y #calidad |
+| Q26 | Licencia web de Coolvetica y Euclid Circular A (las fuentes del manual) | Archivo y Figtree, libres, ajustadas al tono del manual |
+
+Respondidas con el manual y el brochure (2026-10-21): Q6 (sede oficial de la Academia ARIR), Q7 (logo en vector), Q9 (Refridi, C.A., RIF J-30634792-5), Q11 (mantenimiento 24/7, preventivo y correctivo), Q12 (alcance en todo el territorio nacional), Q14 (personal acreditado por FONDOIN) y, en parte, Q4, Q5, Q10 y Q13.

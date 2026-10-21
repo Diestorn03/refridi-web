@@ -33,9 +33,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 input, select, textarea { font: inherit; color: inherit; }
 dialog { color: inherit; }
 h1, h2, h3, h4 {
-  margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 780;
-  line-height: 1.02; letter-spacing: -0.005em; text-wrap: balance;
+  margin: 0; font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 760;
+  line-height: 1.04; letter-spacing: var(--display-track); text-wrap: balance;
 }
+h1, h2, h3 { color: var(--heading); } /* los titulares del brochure: azul de marca sobre claro, blancos sobre navy y azul */
 h1 { font-size: var(--step-5); }
 h2 { font-size: var(--step-4); }
 h3 { font-size: var(--step-2); font-weight: 700; line-height: 1.1; }
@@ -59,7 +60,7 @@ strong { font-weight: 650; }
 
 /* ---------- layout ---------- */
 .container { width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
-.section { position: relative; padding-block: var(--section-y); background: var(--bg); color: var(--fg); isolation: isolate; }
+.section { position: relative; padding-block: var(--section-y); background: var(--bg-img) var(--bg); color: var(--fg); isolation: isolate; }
 /* las anclas aterrizan al ras: el header (fijo, encima) toma el tema de la sección y el padding de la sección lo despeja */
 main > section[id] { scroll-margin-top: calc(-1 * (var(--header-h) + 16px)); }
 .section__head { max-width: 44rem; margin-bottom: clamp(32px, 5vw, 64px); }
@@ -83,6 +84,16 @@ main > section[id] { scroll-margin-top: calc(-1 * (var(--header-h) + 16px)); }
 
 /* Foto suelta en una sección (Picture.astro con class="foto"): ancho del bloque, alto por su width/height; fondo hielo mientras carga */
 .foto { width: 100%; object-fit: cover; border-radius: var(--radius-lg); background: color-mix(in srgb, var(--cyan) 11%, var(--paper)); }
+
+/* Caja de realce (ui/Realce.astro; el cian detrás de "Industrial y Comercial" y el rojo de "Pérdida Directa" del brochure): palabra por
+   palabra en inline-block, así el tramo se parte en líneas y la caja sigue a cada una; el padding de .14em que el margen devuelve junta las
+   cajas de una misma línea por encima del espacio. Cian con texto navy (5,95:1) · rojo con texto blanco (4,65:1). */
+.realce__w { position: relative; z-index: 0; display: inline-block; padding: 0 0.14em; margin: 0 -0.14em; color: var(--ink); }
+.realce__w:first-child { padding-left: 0.06em; margin-left: -0.06em; } /* por fuera del tramo, la caja apenas asoma: el espacio con la palabra vecina se ve */
+.realce__w:last-child { padding-right: 0.06em; margin-right: -0.06em; }
+.realce__w::before { content: ''; position: absolute; inset: 0.1em 0 0.02em; z-index: -1; background: var(--cyan); transform-origin: left; }
+.realce--rojo .realce__w { color: var(--white); }
+.realce--rojo .realce__w::before { background: var(--red); }
 
 /* ---------- tipo ---------- */
 /* etiqueta / placa / rótulo / cifras: Archivo a ancho de etiqueta, peso 600, tabular-nums. Sin mayúsculas ni códigos (CONCEPTO §8) */
@@ -172,6 +183,25 @@ a.btn { position: relative; }
   }
 }
 
+/* ---------- realce: la caja cian se tiende de izquierda a derecha, palabra tras palabra (--i), como el marcador del brochure. La roja
+   lleva texto blanco (sin caja no se leería): entra entera, caja y texto juntos. Timeline con nombre en el tramo: todas las palabras
+   miden la misma caja. ---------- */
+@keyframes realce-tender { from { scale: 0 1; } }
+@keyframes realce-entrar { from { opacity: 0; scale: 0.86; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :root:not(.calm):not(.is-lite) .realce { view-timeline: --realce block; }
+    :root:not(.calm):not(.is-lite) .realce--cian .realce__w::before {
+      animation: realce-tender var(--ease-brand) both; animation-duration: auto; animation-timeline: --realce;
+      animation-range: entry calc(70% + var(--i, 0) * 6%) cover calc(42% + var(--i, 0) * 6%);
+    }
+    :root:not(.calm):not(.is-lite) .realce--rojo .realce__w {
+      animation: realce-entrar var(--ease-brand) both; animation-duration: auto; animation-timeline: --realce;
+      animation-range: entry calc(70% + var(--i, 0) * 6%) cover calc(40% + var(--i, 0) * 6%);
+    }
+  }
+}
+
 /* ---------- antetítulos (§4.5): raya cian de 28×3 px (la misma de .hero__pre). Con la puerta, la raya se tiende como cinta de rotular
    y el texto entra 0,75 rem detrás. Timeline con nombre (--cinta) en el antetítulo: raya y texto miden la misma caja. ---------- */
 .eyebrow::before {
@@ -194,7 +224,7 @@ a.btn { position: relative; }
 
 /* ---------- Vidrio frío (§4.3, src/components/ui/Vidrio.astro) ----------
    .vidrio[data-vidrio="paso|salida"] > (picture > img.vidrio__img | div.vidrio__img) + .vidrio__niebla + .vidrio__frost
-   Marco: fondo hielo, variante acero, radio, filete interior), overflow: clip (no hidden: no crea contenedor
+   Marco: fondo hielo, radio, filete interior), overflow: clip (no hidden: no crea contenedor
    de scroll) y alto por aspect-ratio: var(--ar) (CLS 0; una clase del componente puede cambiarlo por media query sin !important).
    Capas absolutas a sangre. Estado final por defecto: imagen limpia a escala 1, niebla a opacity 0, escarcha estática a .6.
    paso   (todas menos hero y ficha): timeline propio --vidrio (cover 0-100 %). La imagen, a 1.14, deriva ±6 % dentro del marco; la niebla
@@ -207,7 +237,6 @@ a.btn { position: relative; }
   position: relative; overflow: clip; aspect-ratio: var(--ar, 4 / 3); border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--cyan) 11%, var(--paper)); box-shadow: inset 0 0 0 1px var(--line);
 }
-[data-palette='acero'] .vidrio { background: color-mix(in srgb, var(--ink) 7%, var(--paper)); } /* «acero»: el cian se reduce a filetes */
 .vidrio__img, .vidrio__niebla, .vidrio__frost { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .vidrio__img, .vidrio__niebla { object-fit: cover; }
 .vidrio__niebla { opacity: 0; }
@@ -220,7 +249,7 @@ a.btn { position: relative; }
 @keyframes deshielo { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
   /* sin view(): el deshielo es la única animación de la niebla */
-  html.js:not(.vt):not(.calm):not(.is-lite) [data-vidrio='salida'] > .vidrio__niebla { animation: deshielo 1.3s var(--ease-brand) 0.1s backwards; }
+  html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro) [data-vidrio='salida'] > .vidrio__niebla { animation: deshielo 1.3s var(--ease-brand) 0.1s backwards; }
   @supports (animation-timeline: view()) {
     :root:not(.calm):not(.is-lite) .vidrio { view-timeline: --vidrio block; }
     :root:not(.calm):not(.is-lite) [data-vidrio='paso'] .vidrio__img {
@@ -237,7 +266,8 @@ a.btn { position: relative; }
       animation: vidrio-empanar linear both; animation-duration: auto; animation-timeline: --salida; animation-range: exit 0% exit 100%;
     }
     /* el deshielo va SEGUNDO en la lista: mientras corre gana al de la salida; sin forwards, al terminar vuelve a mandar el scroll (0 arriba) */
-    html.js:not(.vt):not(.calm):not(.is-lite) [data-vidrio='salida'] > .vidrio__niebla {
+    /* con pantalla de entrada (html.rf-intro) el deshielo espera a que se vaya: así la foto se desempaña mientras el panel se funde */
+    html.js:not(.vt):not(.calm):not(.is-lite):not(.rf-intro) [data-vidrio='salida'] > .vidrio__niebla {
       animation: vidrio-empanar linear both, deshielo 1.3s var(--ease-brand) 0.1s backwards;
       animation-duration: auto, 1.3s; animation-timeline: --salida, auto; animation-range: exit 0% exit 100%, normal;
     }

@@ -138,8 +138,6 @@ const plano = (cx: number, n: string) => {
   .uc__plano { position: absolute; transform: matrix(0.866, 0.5, 0, 1, 0, 0); }
   .uc__helice { position: absolute; inset: 0; }
   .uc__helice svg { width: 100%; height: 100%; overflow: visible; }
-  /* «acero» (MARCA §2.2): el aislante también pasa a acero */
-  :global([data-palette='acero']) .uc .uc__suc-b { stroke: color-mix(in srgb, var(--ink) 14%, var(--surface)); }
 
   .uc-caja { --l: color-mix(in srgb, var(--ink) 78%, transparent); }
   .uc-caja :is(rect, circle, ellipse, polygon, path) { stroke: var(--l); stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
