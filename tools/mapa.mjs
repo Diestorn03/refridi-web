@@ -25,7 +25,7 @@ const ESEQUIBO = ['GY-BA', 'GY-PM', 'GY-CU', 'GY-PT', 'GY-UT']; // Barima-Waini,
 const MARACAY = [-67.5958, 10.2469];      // lon, lat del centro de Maracay
 // escarcha: lado de la celda (unidades del viewBox), alcance del aclarado alrededor de Maracay y semilla
 const CELDA = 26;
-const ALCANCE = 430;
+const ALCANCE = 560;
 const SEMILLA = 20261205;
 
 if (!existsSync(`${ROOT}${SHP}`)) {
@@ -110,8 +110,8 @@ for (let cy = Math.floor(caja[1] / CELDA) * CELDA; cy < caja[3]; cy += CELDA) {
   for (let cx = Math.floor(caja[0] / CELDA) * CELDA; cx < caja[2]; cx += CELDA) {
     if (!toca(cx, cy)) continue;
     const d = Math.hypot(cx + CELDA / 2 - sede[0], cy + CELDA / 2 - sede[1]) / ALCANCE;
-    const cerca = 1 - Math.min(1, d) ** 0.8;                                    // 1 en Maracay → 0 en el borde del alcance
-    const t = tono(0.7 + 4.2 * cerca + (azar() - 0.5) * 2.2 + (azar() < 0.05 ? 2 : 0)); // ruido y algún destello lejos
+    const cerca = (1 - Math.min(1, d)) ** 1.6;                                     // 1 en Maracay → 0 en el borde del alcance
+    const t = tono(0.35 + 4.8 * cerca + (azar() - 0.5) * 1.7 + (azar() < 0.035 ? 1.6 : 0)); // ruido y algún destello lejos
     const n = CELDA;
     const [a, b] = [cx, cy];
     if (azar() < 0.28) { capas[t].push(`M${a} ${b}h${n}v${n}h-${n}z`); continue; }
