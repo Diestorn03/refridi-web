@@ -1,0 +1,303 @@
+---
+/*
+  Galería de trabajos (src/data/galeria.js): rejilla editorial de fotos y reels del IG + visor propio. La usan #trabajos (home) y
+  "En obra" de la ficha de servicio. UNA por página (el visor lleva id fijo). <Galeria piezas={piezas} />
+  Rejilla, ≥600 px: filas justificadas (flex), sin recortar: cada pieza crece en proporción a su r (ancho / alto) desde una base
+    r × --fila, así las de una fila comparten alto y cada foto o reel conserva su formato. La ficha final "Ver más en Instagram"
+    (flex-grow 999) se come el resto de la última fila: nunca queda una fila coja ni una pieza sola estirada.
+    <600 px: 2 columnas iguales en 4:5 (object-fit: cover) y la ficha final a lo ancho.
+    Cada miniatura: escarcha estática del Vidrio en el marco (sin su escena: 12 timelines más pesaban en el p95), velo navy abajo con el
+    servicio y, en los videos, la placa ▶ con la duración.
+  Sin JS cada miniatura es un enlace al post de Instagram (pestaña nueva). Con JS abre el visor:
+    <dialog> modal (showModal: el resto queda inerte; Esc lo cierra), data-lenis-prevent, Lenis parado y el html sin scroll mientras
+    está abierto. Anterior / siguiente con los botones, ← → (salvo con el foco en el video: ahí las flechas lo adelantan) y deslizando
+    el dedo (pointer events; no desde la franja de controles del video). Contador "3 / 12", pie, servicio (enlace a su ficha si no es
+    la página actual), "Ver en Instagram". Cierran Esc, el botón y un clic en el vacío de la escena; el foco vuelve a la miniatura.
+    Video: el <video> se crea al abrir su pieza (preload none: antes no se baja nada), con controles; arranca solo salvo reduced/calm
+    y se pausa y se retira al pasar o al cerrar. Foto: el <picture> de la miniatura, clonado con el sizes del visor (el navegador
+    baja el ancho que toca del mismo srcset).
+  Movimiento: el visor entra con un fundido y la pieza con .96 → 1 (@starting-style), solo con no-preference y sin calm.
+*/
+import Picture from './Picture.astro';
+import Icon from './Icon.astro';
+import { social } from '../../data/site.js';
+import { url, asset, ext, nuevaPestana } from '../../lib/url.js';
+
+interface Props { piezas: Array<Record<string, any>> }
+const { piezas } = Astro.props;
+const aqui = Astro.url.pathname;
+// sizes de la miniatura: ≥600 px la fila mide ~--fila (22vw, tope 330px) y al justificarse crece hasta ~×1,4; debajo, media columna
+const sizes = (r: number) => `(min-width: 1500px) ${Math.round(r * 462)}px, (min-width: 600px) ${(r * 30.8).toFixed(1)}vw, 50vw`;
+const frost = asset('img/frost.svg');
+---
+<ul class="galeria" role="list" data-galeria>
+  {piezas.map((p, i) => {
+    const srv = p.servicioData ? url(`/servicios/${p.servicio}/`) : undefined;
+    const video = p.tipo === 'video';
+    return (
+      <li class="galeria__item" style={`--r:${p.r}`}>
+        <a
+          class="galeria__link"
+          href={p.ig}
+          {...ext}
+          data-pieza={i}
+          data-texto={p.texto}
+          data-video={video ? asset(p.archivos.video) : undefined}
+          data-poster={video ? asset(`${p.archivos.imagen}-${p.archivos.anchos.at(-1)}.avif`) : undefined}
+          data-srv={p.servicioData?.name}
+          data-srv-href={srv !== aqui ? srv : undefined}
+        >
+          {video && <span class="sr-only">Video de {Math.round(p.duracion)} segundos: </span>}
+          <Picture img={p.img} sizes={sizes(p.r)} class="galeria__img" />
+          <img class="galeria__frost" src={frost} alt="" aria-hidden="true" width="400" height="300" decoding="async" loading="lazy" />
+          {p.servicioData && <span class="galeria__srv label" aria-hidden="true">{p.servicioData.name}</span>}
+          {video && <span class="galeria__dur label" aria-hidden="true"><Icon name="play" size={14} />{p.reloj}</span>}
+          <span class="sr-only" data-sin-js> {nuevaPestana}</span>
+        </a>
+      </li>
+    );
+  })}
+  <li class="galeria__item galeria__fin">
+    <a class="galeria__mas" href={social.instagram} {...ext} style={`--frost-url:url(${frost})`}>
+      <Icon name="instagram" size={30} stroke={1.25} />
+      <span class="galeria__mas-txt">
+        <span class="galeria__mas-t">Ver más en Instagram</span>
+        <span class="label galeria__mas-h">{social.instagramHandle}</span>
+      </span>
+      <Icon name="arrow-up-right" size={24} class="galeria__mas-f" />
+      <span class="sr-only"> {nuevaPestana}</span>
+    </a>
+  </li>
+</ul>
+
+<dialog id="visor" class="visor" data-visor data-lenis-prevent aria-label="Trabajos de Refridi">
+  <div class="visor__escena" data-escena></div>
+  <div class="visor__pie">
+    <p class="visor__cuenta label" aria-live="polite" data-cuenta></p>
+    <div class="visor__info">
+      <a class="visor__srv label" data-srv href={url('/#servicios')}><span data-srv-txt></span><Icon name="arrow-right" size={18} /></a>
+      <p class="visor__texto" data-texto></p>
+      <a class="visor__ig" data-ig href={social.instagram} {...ext}>
+        <Icon name="instagram" size={20} />Ver en Instagram<span class="sr-only"> {nuevaPestana}</span>
+      </a>
+    </div>
+    <div class="visor__nav">
+      <button type="button" class="visor__btn" data-ir="-1"><Icon name="arrow-left" size={24} label="Anterior" /></button>
+      <button type="button" class="visor__btn" data-ir="1"><Icon name="arrow-right" size={24} label="Siguiente" /></button>
+    </div>
+  </div>
+  <button type="button" class="visor__cerrar" data-cerrar autofocus><Icon name="close" size={24} label="Cerrar" /></button>
+</dialog>
+
+<script>
+  import { onPage, getLenis } from '../../scripts/engine.js';
+
+  onPage(({ env }) => {
+    const dlg = document.querySelector<HTMLDialogElement>('[data-visor]');
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-pieza]')];
+    if (!dlg || !links.length) return;
+    const $ = <T extends Element>(s: string) => dlg.querySelector(s) as T;
+    const escena = $<HTMLElement>('[data-escena]'), cuenta = $<HTMLElement>('[data-cuenta]'), texto = $<HTMLElement>('[data-texto]');
+    const srv = $<HTMLAnchorElement>('[data-srv]'), srvTxt = $<HTMLElement>('[data-srv-txt]'), ig = $<HTMLAnchorElement>('[data-ig]');
+    const n = links.length;
+    let i = 0, opener: HTMLAnchorElement | null = null;
+
+    const parar = () => escena.querySelector('video')?.pause();
+    function mostrar(k: number) {
+      parar();
+      i = (k + n) % n;
+      const a = links[i], d = a.dataset, img = a.querySelector('img') as HTMLImageElement;
+      const w = +img.getAttribute('width')!, h = +img.getAttribute('height')!, r = w / h; // los del recorte (img.width es el pintado)
+      let media: Element;
+      if (d.video) {
+        const v = document.createElement('video');
+        Object.assign(v, { src: d.video, poster: d.poster, controls: true, playsInline: true, muted: true, preload: 'none' });
+        v.width = w; v.height = h;
+        v.style.aspectRatio = `${w} / ${h}`;
+        v.setAttribute('aria-label', img.alt);
+        media = v;
+      } else {
+        // el mismo <picture> (AVIF / WebP / JPG por anchos), con el sizes del visor: ancho libre de la escena, por su alto y su r
+        media = a.querySelector('picture')!.cloneNode(true) as Element;
+        const sz = `(min-width: 900px) min(calc(100vw - 30rem), calc((100vh - 6rem) * ${r.toFixed(3)})), min(100vw, calc((100svh - 16rem) * ${r.toFixed(3)}))`;
+        media.querySelectorAll('source, img').forEach((s) => s.setAttribute('sizes', sz));
+        const im = media.querySelector('img')!;
+        im.loading = 'eager'; im.className = 'visor__media';
+      }
+      escena.replaceChildren(media);
+      if (media instanceof HTMLVideoElement) { media.className = 'visor__media'; if (!env.reduced) media.play().catch(() => {}); }
+      cuenta.innerHTML = `<span aria-hidden="true"><b>${i + 1}</b> / ${n}</span><span class="sr-only">Pieza ${i + 1} de ${n}</span>`;
+      texto.textContent = d.texto || '';
+      ig.href = a.href;
+      srvTxt.textContent = d.srv || '';
+      srv.hidden = !d.srv;
+      if (d.srvHref) srv.href = d.srvHref; else srv.removeAttribute('href');
+    }
+
+    // con JS la miniatura abre el visor: ya no es "pestaña nueva"
+    links.forEach((a, k) => {
+      a.setAttribute('aria-haspopup', 'dialog');
+      a.querySelector('[data-sin-js]')?.remove();
+      a.addEventListener('click', (e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        opener = a;
+        mostrar(k);
+        dlg.showModal();
+        getLenis()?.stop();
+      });
+    });
+    dlg.addEventListener('close', () => {
+      parar(); // la pieza se queda mientras el visor se funde; la próxima apertura la reemplaza
+      getLenis()?.start();
+      opener?.focus({ preventScroll: true });
+    });
+    dlg.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (t.closest('[data-cerrar]') || t === escena) dlg.close();
+      const ir = t.closest<HTMLElement>('[data-ir]');
+      if (ir) mostrar(i + +ir.dataset.ir!);
+    });
+    dlg.addEventListener('keydown', (e) => {
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || (e.target as Element).tagName === 'VIDEO') return;
+      e.preventDefault();
+      mostrar(i + (e.key === 'ArrowLeft' ? -1 : 1));
+    });
+    // deslizar: solo dedo o lápiz, en horizontal (≥48 px y más que en vertical). ponytail: la franja de controles del video se adivina
+    // (64 px abajo); si un navegador los pinta más altos, subir ese número.
+    let x0: number | null = null, y0 = 0;
+    escena.addEventListener('pointerdown', (e) => {
+      const v = (e.target as Element).closest('video');
+      if (e.pointerType === 'mouse' || (v && e.clientY > v.getBoundingClientRect().bottom - 64)) return;
+      x0 = e.clientX; y0 = e.clientY;
+    });
+    escena.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) mostrar(i + (dx < 0 ? 1 : -1));
+    });
+    escena.addEventListener('pointercancel', () => { x0 = null; });
+  });
+</script>
+
+<style>
+  /* ---------- rejilla ---------- */
+  .galeria { --fila: clamp(170px, 22vw, 330px); list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.1vw, 16px); }
+  .galeria__item { position: relative; aspect-ratio: 4 / 5; }
+  .galeria__fin { grid-column: 1 / -1; aspect-ratio: auto; }
+  @media (min-width: 600px) {
+    .galeria { display: flex; flex-wrap: wrap; }
+    .galeria__item { flex: var(--r) 1 calc(var(--r) * var(--fila)); aspect-ratio: var(--r); min-width: 0; }
+    .galeria__fin { flex: 999 1 calc(0.8 * var(--fila)); aspect-ratio: auto; min-height: var(--fila); }
+  }
+
+  .galeria__link {
+    position: absolute; inset: 0; display: block; overflow: clip; border-radius: var(--radius-lg); color: var(--white);
+    background: color-mix(in srgb, var(--cyan) 11%, var(--paper)); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .galeria__link :global(.galeria__img) { width: 100%; height: 100%; object-fit: cover; transition: scale var(--d-2) var(--ease-brand); }
+  .galeria__frost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0.45; pointer-events: none; }
+  /* velo navy abajo: el servicio se lee en blanco sobre cualquier foto */
+  .galeria__link::after {
+    content: ''; position: absolute; inset: auto 0 0; height: 42%; pointer-events: none;
+    background: linear-gradient(to top, rgb(1 26 70 / 0.78), rgb(1 26 70 / 0.32) 55%, transparent);
+  }
+  .galeria__srv {
+    position: absolute; left: clamp(10px, 1.2vw, 16px); right: 10px; bottom: clamp(8px, 1vw, 14px); z-index: 1;
+    font-size: var(--step--1); line-height: 1.2; text-wrap: balance;
+  }
+  .galeria__srv::before { content: ''; display: block; width: 20px; height: 3px; margin-bottom: 6px; background: var(--cyan); }
+  .galeria__dur {
+    position: absolute; top: clamp(8px, 1vw, 12px); left: clamp(8px, 1vw, 12px); z-index: 1;
+    display: inline-flex; align-items: center; gap: 0.35em; padding: 0.3em 0.6em 0.3em 0.45em; border-radius: var(--radius);
+    background: rgb(1 26 70 / 0.8); font-size: 0.8125rem; line-height: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .galeria__link:hover :global(.galeria__img) { scale: 1.04; }
+  }
+  .galeria__link:focus-visible :global(.galeria__img) { scale: 1.04; }
+
+  /* ficha final: el navy del brochure con su escarcha, colores fijos (un data-theme la volvería zona del header) */
+  .galeria__mas {
+    position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+    height: 100%; min-height: 9rem; padding: clamp(18px, 2.2vw, 32px); overflow: clip; border-radius: var(--radius-lg);
+    background: linear-gradient(155deg, var(--dusk), var(--night) 78%); color: var(--white);
+  }
+  .galeria__mas::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--frost-url) center / 100% 100%; opacity: 0.22; }
+  .galeria__mas-txt { display: grid; gap: 4px; }
+  .galeria__mas-t { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 760; font-size: var(--step-2); line-height: 1.05; }
+  .galeria__mas-h { color: var(--accent); }
+  .galeria__mas :global(.galeria__mas-f) { position: absolute; top: clamp(18px, 2.2vw, 32px); right: clamp(18px, 2.2vw, 32px); color: var(--accent); transition: transform var(--d-1) var(--ease-brand); }
+  @media (hover: hover) and (pointer: fine) { .galeria__mas:hover :global(.galeria__mas-f) { transform: translate(0.2rem, -0.2rem); } }
+  .galeria__mas:focus-visible { outline-color: var(--accent-ink); }
+
+  /* ---------- visor ---------- */
+  :global(html:has(#visor[open])) { overflow: hidden; }
+  .visor {
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+    background: linear-gradient(155deg, var(--dusk), var(--night) 78%) var(--ink); color: var(--white);
+    display: grid; grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .visor:not([open]) { display: none; }
+  .visor::backdrop { background: var(--night); }
+  .visor :focus-visible { outline-color: var(--accent); }
+  .visor__escena {
+    display: grid; place-items: center; min-height: 0; padding: calc(var(--tap) + 20px) 16px 8px;
+    touch-action: pan-y pinch-zoom; /* el gesto horizontal llega como pointer events */
+  }
+  .visor__escena :global(.visor__media) {
+    height: 100%; width: auto; max-width: 100%; min-height: 0; object-fit: contain; border-radius: var(--radius-lg);
+    background: rgb(255 255 255 / 0.04);
+  }
+  .visor__pie {
+    display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'info info' 'cuenta nav'; align-items: center; gap: 12px 16px;
+    padding: 8px 16px max(16px, env(safe-area-inset-bottom));
+  }
+  .visor__cuenta { grid-area: cuenta; font-size: var(--step-0); color: var(--silver); }
+  .visor__cuenta :global(b) { font-weight: 600; color: var(--white); }
+  .visor__info { grid-area: info; display: grid; gap: 8px; justify-items: start; }
+  .visor__srv { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 32px; color: var(--accent); font-size: var(--step--1); }
+  .visor__srv[href] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+  .visor__srv[hidden], .visor__srv:not([href]) :global(.icon) { display: none; }
+  .visor__texto { font-size: var(--step-0); line-height: 1.4; max-width: 40ch; }
+  .visor__ig { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tap); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+  .visor__nav { grid-area: nav; display: flex; justify-content: flex-end; gap: 8px; }
+  .visor__btn, .visor__cerrar {
+    display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius);
+    border: 1px solid rgb(255 255 255 / 0.28); background: rgb(255 255 255 / 0.06); color: var(--white);
+  }
+  .visor__cerrar { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; width: var(--tap); height: var(--tap); }
+  @media (hover: hover) and (pointer: fine) {
+    .visor__btn:hover, .visor__cerrar:hover { background: rgb(255 255 255 / 0.16); border-color: rgb(255 255 255 / 0.5); }
+  }
+
+  /* ≥900 px: la pieza a la izquierda, a todo el alto; el pie como columna a la derecha (contador arriba, flechas abajo) */
+  @media (min-width: 900px) {
+    .visor { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) clamp(20rem, 26vw, 26rem); }
+    .visor__escena { padding: clamp(24px, 4vh, 48px); }
+    .visor__pie {
+      grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: 'cuenta' 'info' 'nav'; align-items: end;
+      gap: 24px; padding: calc(var(--tap) + 40px) clamp(24px, 2.6vw, 40px) clamp(24px, 4vh, 48px); border-left: 1px solid rgb(255 255 255 / 0.14);
+    }
+    .visor__cuenta { align-self: start; font-size: var(--step-1); }
+    .visor__cuenta :global(b) { font-size: var(--step-4); line-height: 1; margin-right: 0.1em; }
+    .visor__info { gap: 14px; }
+    .visor__texto { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 650; font-size: var(--step-2); line-height: 1.15; }
+    .visor__nav { justify-content: flex-start; }
+    .visor__cerrar { top: 20px; right: 20px; }
+  }
+
+  /* ---------- entrada (solo no-preference y sin calm): fundido del visor y la pieza de .96 a 1 ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not(.calm)) .visor {
+      transition: opacity var(--d-2) var(--ease-brand), overlay var(--d-2) allow-discrete, display var(--d-2) allow-discrete;
+    }
+    :global(:root:not(.calm)) .visor:not([open]) { opacity: 0; }
+    :global(:root:not(.calm)) .visor__escena :global(.visor__media) { transition: opacity var(--d-2) var(--ease-brand), scale var(--d-2) var(--ease-brand); }
+    @starting-style {
+      :global(:root:not(.calm)) .visor[open] { opacity: 0; }
+      :global(:root:not(.calm)) .visor__escena :global(.visor__media) { opacity: 0; scale: 0.96; }
+    }
+  }
+</style>

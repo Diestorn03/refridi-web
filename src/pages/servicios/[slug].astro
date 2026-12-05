@@ -1,6 +1,8 @@
 ---
 /*
-  Ficha de servicio (MAPA §3 "Plantilla de servicio"): #servicio → #alcance → #clave → #relacionados → #contacto (brand).
+  Ficha de servicio (MAPA §3 "Plantilla de servicio"): #servicio → #alcance → #clave → #obra → #relacionados → #contacto (brand).
+  #obra ("En obra", Pro Max): hasta 3 piezas de la galería del IG con este servicio (src/data/galeria.js, ui/Galeria.astro con su
+  visor); sin piezas, la sección no sale.
   #proyectos se omite hasta tener casos (Q18). Datos: src/data/servicios.js (sobre site.js).
   Contrato: #servicio primero en <main>; el rótulo viajero [data-rotulo-dest] id="rotulo" con la clase global .rotulo (MISMO cuerpo de letra
   que el [data-rotulo] de la fila del home); <link rel="expect"> en el head para que exista cuando corre pagereveal. Si el H1 empieza por el
@@ -22,9 +24,11 @@ import Icon from '../../components/ui/Icon.astro';
 import Contacto from '../../components/home/Contacto.astro';
 import Vidrio from '../../components/ui/Vidrio.astro';
 import Equipo from '../../components/ui/Equipo.astro';
+import Galeria from '../../components/ui/Galeria.astro';
 import { paginas } from '../../data/servicios.js';
 import { wa } from '../../data/site.js';
 import { fotos, sizesFicha } from '../../data/fotos.js';
+import { piezasDe } from '../../data/galeria.js';
 import { url } from '../../lib/url.js';
 
 export function getStaticPaths() {
@@ -64,6 +68,7 @@ const enH1 = s.h1.startsWith(s.name); // el rótulo abre el H1
 // foto (instalación: la del IG era de 640 px y Q18), el dibujo del equipo en un vidrio cuadrado. Solo desde 1024 px, donde la foto es el
 // LCP: eager + fetchpriority high, y desde={1024} evita que se descargue por debajo (la figura no se pinta).
 const foto = fotos[s.slug];
+const obra = piezasDe(s.slug);
 ---
 <Base title={s.title} description={s.description}>
   <link slot="head" rel="expect" href="#rotulo" blocking="render" />
@@ -127,6 +132,15 @@ const foto = fotos[s.slug];
       )}
     </div>
   </section>
+
+  {obra.length > 0 && (
+    <section id="obra" class="section ficha-sec" data-theme="light" aria-labelledby="obra-title">
+      <div class="container ficha__rule">
+        <h2 id="obra-title" class="eyebrow">En obra</h2>
+        <Galeria piezas={obra} />
+      </div>
+    </section>
+  )}
 
   <section id="relacionados" class="section ficha-sec" data-theme="light" aria-labelledby="relacionados-title">
     <div class="container ficha__rule">

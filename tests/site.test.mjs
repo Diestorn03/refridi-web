@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import * as site from '../src/data/site.js';
 import { fotos } from '../src/data/fotos.js';
 import { clientes, marcas, sellos } from '../src/data/logos.js';
+import { piezas, piezasDe, reloj } from '../src/data/galeria.js';
 
 const { wa, whatsapp, waText, normalizeDemo, services, sectors } = site;
 const pub = (p) => new URL(`../public/${p}`, import.meta.url);
@@ -85,4 +86,25 @@ test('logos del brochure: archivo, nombre y tamaño', () => {
     assert.ok(l.w > 0 && l.h > 0 && l.w <= 280 && l.h <= 140, `${l.id}: tamaño`);
     assert.ok(existsSync(pub(l.src)), l.src);
   }
+});
+
+test('galería del IG: archivos, alt, texto, enlace y servicio', () => {
+  assert.ok(piezas.length >= 10 && piezas.length <= 12, `10-12 piezas (${piezas.length})`);
+  assert.equal(new Set(piezas.map((p) => p.id)).size, piezas.length, 'ids únicos');
+  for (const p of piezas) {
+    assert.ok(['foto', 'video'].includes(p.tipo), `${p.id}: tipo`);
+    assert.ok(p.alt?.trim() && p.texto?.trim(), `${p.id}: alt y texto`);
+    assert.ok(p.texto.length <= 140, `${p.id}: texto corto (${p.texto.length})`);
+    assert.match(p.ig, /^https:\/\/www\.instagram\.com\/(p|reel)\/[\w-]+\/$/, `${p.id}: enlace al post`);
+    assert.ok(p.servicio === null || site.serviceBySlug(p.servicio), `${p.id}: servicio ${p.servicio}`);
+    assert.equal(p.archivos.anchos.at(-1), p.w, `${p.id}: el último ancho es el nativo`);
+    for (const w of p.archivos.anchos) for (const ext of ['avif', 'webp', 'jpg']) assert.ok(existsSync(pub(`${p.archivos.imagen}-${w}.${ext}`)), `${p.archivos.imagen}-${w}.${ext}`);
+    if (p.tipo === 'video') {
+      assert.ok(existsSync(pub(p.archivos.video)), p.archivos.video);
+      assert.ok(p.duracion > 0 && p.duracion <= 20, `${p.id}: duración`);
+    }
+  }
+  assert.ok(piezasDe('instalacion').length <= 3 && piezasDe('instalacion').every((p) => p.servicio === 'instalacion'));
+  assert.equal(reloj(10.2), '0:10');
+  assert.equal(reloj(59.6), '1:00');
 });
