@@ -209,7 +209,7 @@ const general = wa('servicios', presencia.waTextoGeneral);
 
   /* ondas: anillos concéntricos en Maracay (diámetro en % del ancho del mapa; aspect-ratio los deja redondos) */
   .pres__ondas { position: absolute; inset: 0; pointer-events: none; }
-  /* resplandor frío alrededor de la sede (estático, detrás de la escarcha no: encima, muy suave) */
+  /* resplandor frío alrededor de la sede (estático y muy suave, encima de la escarcha) */
   .pres__ondas::before {
     content: ''; position: absolute; left: var(--sx); top: var(--sy); width: 70%; aspect-ratio: 1; translate: -50% -50%;
     background: radial-gradient(closest-side, rgb(125 221 243 / 0.14), rgb(125 221 243 / 0.05) 55%, transparent);
@@ -218,9 +218,9 @@ const general = wa('servicios', presencia.waTextoGeneral);
     position: absolute; left: var(--sx); top: var(--sy); width: var(--d); aspect-ratio: 1; translate: -50% -50%;
     border: 1px solid var(--onda); border-radius: 50%; opacity: var(--o);
   }
-  .pres__ondas span:nth-child(1) { --d: 15%; --o: 0.9; background: radial-gradient(closest-side, rgb(125 221 243 / 0.16), transparent); }
-  .pres__ondas span:nth-child(2) { --d: 27%; --o: 0.6; }
-  .pres__ondas span:nth-child(3) { --d: 40%; --o: 0.35; }
+  .pres__ondas span:nth-child(1) { --d: 15%; --o: 0.9; --i: 0; background: radial-gradient(closest-side, rgb(125 221 243 / 0.16), transparent); }
+  .pres__ondas span:nth-child(2) { --d: 27%; --o: 0.6; --i: 1; }
+  .pres__ondas span:nth-child(3) { --d: 40%; --o: 0.35; --i: 2; }
   /* frente de la ola: viaja con el borde de la escarcha mientras cubre el país (diámetro = el del círculo final del clip-path, 110 % de
      √((w²+h²)/2) → 1,1 · 0,8805 · 2 = 193,7 % del ancho con el viewBox de 1000×742) y se apaga al llegar: en reposo no se ve */
   .pres__ondas .pres__frente { --d: 193.7%; --o: 0; border-width: 2px; border-color: rgb(125 221 243 / 0.7); }
@@ -245,11 +245,10 @@ const general = wa('servicios', presencia.waTextoGeneral);
     display: grid; gap: 16px; padding: clamp(18px, 2.4vw, 28px);
     background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
   }
-  .pres__campo { display: none; gap: 8px; }
+  .pres__campo { position: relative; display: none; gap: 8px; }
   :global(html.js) .pres__campo { display: grid; }
   :global(html.js) .pres__lista { display: none; }
   .pres__etiqueta { font-size: var(--step--1); color: var(--muted); }
-  .pres__campo { position: relative; }
   .pres__campo::after { /* flecha del select */
     content: ''; position: absolute; right: 20px; bottom: 25px; width: 10px; height: 10px; pointer-events: none;
     border: solid var(--accent); border-width: 0 2px 2px 0; rotate: 45deg;
@@ -260,8 +259,7 @@ const general = wa('servicios', presencia.waTextoGeneral);
     background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.3); border-radius: var(--radius);
     font-family: var(--font-display); font-stretch: 100%; font-weight: 700; font-size: var(--step-2); letter-spacing: -0.01em; color: var(--heading);
   }
-  .pres__select option { font-size: 1rem; font-weight: 500; }
-  .pres__select option { background: var(--ink); color: var(--white); }
+  .pres__select option { font-size: 1rem; font-weight: 500; background: var(--ink); color: var(--white); }
   @media (hover: hover) and (pointer: fine) {
     .pres__select:hover { border-color: var(--accent); }
   }
@@ -288,9 +286,6 @@ const general = wa('servicios', presencia.waTextoGeneral);
       }
       /* el frente y la escarcha comparten curva (linear) y rango: el anillo va justo en el borde del círculo */
       :global(:root:not(.calm):not(.is-lite)) .pres__ondas .pres__frente { animation-name: pres-frente; animation-range: cover 15% cover 40%; }
-      :global(:root:not(.calm):not(.is-lite)) .pres__ondas span:nth-child(1) { --i: 0; }
-      :global(:root:not(.calm):not(.is-lite)) .pres__ondas span:nth-child(2) { --i: 1; }
-      :global(:root:not(.calm):not(.is-lite)) .pres__ondas span:nth-child(3) { --i: 2; }
       :global(:root:not(.calm):not(.is-lite)) .pres__iso {
         animation: pres-giro linear both; animation-duration: auto; animation-timeline: --pres; animation-range: entry 0% cover 22%;
       }
