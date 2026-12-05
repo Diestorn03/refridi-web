@@ -148,12 +148,14 @@ import { url } from '../../lib/url.js';
   .despiece__fig :global(.ch__p--cond) { --x: -150; --y: 90; --a: 10; }
   .despiece__fig :global(.ch__p--comp) { --x: -190; --y: -140; --a: 15; }
   .despiece__fig :global(:is(.ch__p--evap, .ch__p--agua)) { --x: 150; --y: 87; --a: 20; }
-  .despiece__fig :global(.chip--vent) { --l: 409; --t: 43; --ay: -100%; }
-  .despiece__fig :global(.chip--cond) { --l: 230; --t: 270; }
-  .despiece__fig :global(.chip--comp) { --l: 179; --t: 395; }
-  .despiece__fig :global(.chip--evap) { --l: 326; --t: 475; }
-  .despiece__fig :global(.chip--tablero) { --l: 525; --t: 485; }
-  .despiece__fig :global(.chip--agua) { --l: 681; --t: 582; }
+  /* chiller armado: los rótulos alrededor del equipo (arriba, a la izquierda bajo el frente, sobre el tablero y en la tubería), sin
+     pisarse ni a 358 px (dos líneas) ni a 704 */
+  .despiece__fig :global(.chip--vent) { --l: 394; --t: -42; }
+  .despiece__fig :global(.chip--cond) { --l: 199; --t: 260; }
+  .despiece__fig :global(.chip--comp) { --l: 134; --t: 454; }
+  .despiece__fig :global(.chip--evap) { --l: 342; --t: 592; }
+  .despiece__fig :global(.chip--tablero) { --l: 576; --t: 462; }
+  .despiece__fig :global(.chip--agua) { --l: 680; --t: 662; --ax: -62%; }
 
   .despiece__fig :global(.chip) {
     position: absolute; z-index: 1;
@@ -167,7 +169,7 @@ import { url } from '../../lib/url.js';
   }
   .despiece__fig :global(.chip)::before { content: ''; flex: none; width: 7px; height: 7px; background: var(--cyan); }
   /* móvil: letra menor y los rótulos largos del chiller en dos líneas (no salen del marco) */
-  @media (max-width: 479px) { .despiece__fig :global(.chip) { font-size: 0.75rem; white-space: normal; max-width: 10.5em; text-wrap: balance; } }
+  @media (max-width: 479px) { .despiece__fig :global(.chip) { font-size: 0.75rem; white-space: normal; width: max-content; max-width: 13em; text-wrap: balance; } }
 
   /* ---------- despiece: escena (rango contain de la pista = mientras el sticky está fijo) ---------- */
   @keyframes despiece {
@@ -256,10 +258,10 @@ import { url } from '../../lib/url.js';
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--fan0) { --l: 80; --t: 214; --ax: 0; --ay: -100%; }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--tapa) { --l: 330; --t: 185; }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--serp) { --l: 470; --t: 470; } /* lejos de la tubería, que pinta encima */
-      /* chiller separado: cada rótulo en el hueco que deja su pieza (el del tablero, a su izquierda; el de los compresores, encima) */
+      /* chiller separado: cada rótulo en el hueco que deja su pieza (compresores y tablero, sobre el gabinete vacío) */
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--vent) { --l: 248; --t: 26; }
-      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--tablero) { --l: 431; --t: 346; --ax: -100%; }
-      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--comp) { --l: 269; --t: 218; --ay: -100%; }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--tablero) { --l: 425; --t: 495; --ax: -100%; }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--comp) { --l: 361; --t: 359; --ax: 0; }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--cond) { --l: 236; --t: 343; }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--evap) { --l: 357; --t: 469; --ay: 0; }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--agua) { --l: 600; --t: 590; --ax: -75%; --ay: 0; }
