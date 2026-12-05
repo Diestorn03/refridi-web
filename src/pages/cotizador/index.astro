@@ -76,8 +76,8 @@ const nombreDe = (k) => pasos.find((p) => p.id === k).nombre;
         <div class="coti__main" id="coti-pasos">
           <ol class="pasos" role="list" aria-label="Pasos" data-pasos>
             {pasos.map((p, i) => (
-              <li class="pasos__item" aria-current={i === 0 ? 'step' : undefined}>
-                <a class="pasos__btn" href={`#paso-${p.id}`} data-ir={i + 1}>
+              <li class="pasos__item">
+                <a class="pasos__btn" href={`#paso-${p.id}`} data-ir={i + 1} aria-current={i === 0 ? 'step' : undefined}>
                   <span class="pasos__num" aria-hidden="true"><span class="pasos__n">{i + 1}</span><Icon name="check" size={16} stroke={2.2} class="pasos__check" /></span>
                   <span class="pasos__txt">
                     <span class="pasos__nombre"><span class="sr-only">Paso {i + 1}: </span>{p.nombre}</span>
@@ -298,7 +298,7 @@ const nombreDe = (k) => pasos.find((p) => p.id === k).nombre;
       paso = n;
       form.dataset.paso = String(n);
       secciones.forEach((s) => { s.hidden = s.dataset.paso !== String(n); });
-      items.forEach((li, i) => { if (i + 1 === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+      items.forEach((li, i) => { const a = li.firstElementChild!; if (i + 1 === n) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
     };
     const irA = (n: number, { historial = true } = {}) => {
       n = Math.min(3, Math.max(1, n));
@@ -341,6 +341,14 @@ const nombreDe = (k) => pasos.find((p) => p.id === k).nombre;
   .coti { padding-top: calc(var(--header-h) + clamp(24px, 3.5vw, 48px)); overflow: clip; }
   .coti__head { margin-bottom: clamp(28px, 3.6vw, 48px); }
   .coti__head h1 { font-size: var(--step-4); }
+  /* pantallas bajas (1366×640, 1280×800): cabecera compacta, así la recomendación y su botón entran en el primer viewport */
+  @media (min-width: 768px) and (max-height: 820px) {
+    .coti { padding-top: calc(var(--header-h) + 20px); }
+    .coti__head { margin-bottom: 24px; }
+    .coti__head h1 { font-size: var(--step-3); }
+    .coti__head .eyebrow { margin-bottom: 0.6rem; }
+    .coti__head .lead { font-size: var(--step-0); }
+  }
   /* escarcha de la página: esquina superior derecha, tenue, detrás de todo */
   .coti__escarcha { position: absolute; top: var(--header-h); right: 0; z-index: -1; width: min(52vw, 560px); height: auto; opacity: 0.22; pointer-events: none;
     -webkit-mask-image: linear-gradient(200deg, #000 30%, transparent 75%); mask-image: linear-gradient(200deg, #000 30%, transparent 75%); }
@@ -355,7 +363,7 @@ const nombreDe = (k) => pasos.find((p) => p.id === k).nombre;
   .pasos__btn::before, .pasos__btn::after { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--line); }
   .pasos__btn::after { background: var(--cyan); transform-origin: left; scale: 0 1; transition: scale var(--d-2) var(--ease-brand), background-color var(--d-1) var(--ease-brand); }
   .is-hecho .pasos__btn::after { scale: 1 1; }
-  .pasos__item[aria-current] .pasos__btn::after { scale: 1 1; background: var(--link); }
+  .pasos__btn[aria-current]::after { scale: 1 1; background: var(--link); }
   .pasos__num {
     position: relative; display: grid; place-items: center; width: 30px; height: 30px; border: 1.5px solid color-mix(in srgb, var(--ink) 45%, var(--paper)); border-radius: var(--radius);
     font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); font-variant-numeric: tabular-nums;
@@ -365,9 +373,9 @@ const nombreDe = (k) => pasos.find((p) => p.id === k).nombre;
   .is-hecho .pasos__num { background: var(--cyan); border-color: var(--cyan); color: var(--ink); }
   .is-hecho .pasos__n { opacity: 0; }
   .is-hecho .pasos__num :global(.pasos__check) { opacity: 1; }
-  .pasos__item[aria-current] .pasos__num { background: var(--link); border-color: var(--link); color: var(--white); }
-  .pasos__item[aria-current] .pasos__n { opacity: 1; }
-  .pasos__item[aria-current] .pasos__num :global(.pasos__check) { opacity: 0; }
+  .pasos__btn[aria-current] .pasos__num { background: var(--link); border-color: var(--link); color: var(--white); }
+  .pasos__btn[aria-current] .pasos__n { opacity: 1; }
+  .pasos__btn[aria-current] .pasos__num :global(.pasos__check) { opacity: 0; }
   .pasos__txt { display: grid; min-width: 0; line-height: 1.25; }
   .pasos__nombre { font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); }
   .pasos__valor { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--step--1); color: var(--muted); }
