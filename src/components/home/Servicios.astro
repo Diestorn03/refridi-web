@@ -146,13 +146,13 @@ import { url } from '../../lib/url.js';
   .despiece__fig :global(.ch__p--vent) { --x: 0; --y: -205; --a: 0; }
   .despiece__fig :global(.ch__p--tablero) { --x: 135; --y: -95; --a: 5; }
   .despiece__fig :global(.ch__p--cond) { --x: -150; --y: 90; --a: 10; }
-  .despiece__fig :global(.ch__p--comp) { --x: -100; --y: -60; --a: 15; }
+  .despiece__fig :global(.ch__p--comp) { --x: -190; --y: -140; --a: 15; }
   .despiece__fig :global(:is(.ch__p--evap, .ch__p--agua)) { --x: 150; --y: 87; --a: 20; }
   .despiece__fig :global(.chip--vent) { --l: 409; --t: 43; --ay: -100%; }
   .despiece__fig :global(.chip--cond) { --l: 230; --t: 270; }
   .despiece__fig :global(.chip--comp) { --l: 179; --t: 395; }
   .despiece__fig :global(.chip--evap) { --l: 326; --t: 475; }
-  .despiece__fig :global(.chip--tablero) { --l: 577; --t: 410; }
+  .despiece__fig :global(.chip--tablero) { --l: 525; --t: 485; }
   .despiece__fig :global(.chip--agua) { --l: 681; --t: 582; }
 
   .despiece__fig :global(.chip) {
@@ -166,7 +166,8 @@ import { url } from '../../lib/url.js';
     font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); line-height: 1.2;
   }
   .despiece__fig :global(.chip)::before { content: ''; flex: none; width: 7px; height: 7px; background: var(--cyan); }
-  @media (max-width: 479px) { .despiece__fig :global(.chip) { font-size: 0.75rem; } }
+  /* móvil: letra menor y los rótulos largos del chiller en dos líneas (no salen del marco) */
+  @media (max-width: 479px) { .despiece__fig :global(.chip) { font-size: 0.75rem; white-space: normal; max-width: 10.5em; text-wrap: balance; } }
 
   /* ---------- despiece: escena (rango contain de la pista = mientras el sticky está fijo) ---------- */
   @keyframes despiece {
@@ -258,10 +259,10 @@ import { url } from '../../lib/url.js';
       /* chiller separado: cada rótulo en el hueco que deja su pieza (el del tablero, a su izquierda; el de los compresores, encima) */
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--vent) { --l: 248; --t: 26; }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--tablero) { --l: 431; --t: 346; --ax: -100%; }
-      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--comp) { --l: 237; --t: 222; --ay: -100%; }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--comp) { --l: 269; --t: 218; --ay: -100%; }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--cond) { --l: 236; --t: 343; }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--evap) { --l: 357; --t: 469; --ay: 0; }
-      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--agua) { --l: 620; --t: 590; --ax: -60%; --ay: 0; }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--agua) { --l: 600; --t: 590; --ax: -75%; --ay: 0; }
     }
   }
 

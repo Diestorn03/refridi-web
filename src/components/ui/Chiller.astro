@@ -11,7 +11,7 @@
     cond     lado largo: serpentín de condensación (aletas, horquillas) y panel de servicio con persianas
     tablero  módulo del extremo: tablero de control (pantalla, seccionador) y panel inferior con los pasamuros del agua
     comp     2 compresores scroll en tándem sobre su riel: colectores de succión (aislado) y descarga, igualación de aceite
-    evap     evaporador de casco y tubo aislado, cabezales y las tomas de agua hasta el extremo
+    evap     evaporador de casco y tubo aislado, cajas de agua y las tomas de agua hasta el extremo
     agua     tubería de agua helada (entrada y salida, aislada, con acople ranurado y manómetro) hacia fuera del marco
   Marco de 800 unidades (las del dibujo) en una caja de 800×800, con dos encuadres (variables en línea de .ch-marco): "armado" (por
   defecto, la versión estática: más grande y centrado) y "despiece" (Servicios.astro lo pone en la escena: a .64 y desplazado para que
@@ -112,7 +112,8 @@ const tomas = [130, 70]; // z de las tomas de agua (la del fondo primero)
         {['a', 'b', 'c'].map((k) => <path class={`ch__suc-${k}`} d={linea([128, 182, 72], [128, 182, 58], [250, 182, 58]) + linea([200, 182, 72], [200, 182, 58])} />)}
       </g>
     </svg>{rotulos.comp && <span class="chip chip--comp">{rotulos.comp}</span>}</div>
-    <!-- evaporador de casco y tubo: cunas, cabezales, casco aislado con juntas, tomas de agua hasta el extremo, refrigerante arriba -->
+    <!-- evaporador de casco y tubo (inundado, 2 pasos: el agua por los tubos, con las dos tomas en la caja de agua del extremo; la succión
+         sale por arriba del casco): cunas, cajas de agua, casco aislado con juntas y tomas de agua hasta el testero -->
     <div {...capa('evap')}><svg {...lienzo('evap')}>
       {[286, 392].map((x) => <g transform={FRENTE(74)}><rect class="ch__base" x={x - 11} y="212" width="22" height="18" /></g>)}
       <path class="ch__acero" d={cabeza[0].cuerpo} />
@@ -124,8 +125,6 @@ const tomas = [130, 70]; // z de las tomas de agua (la del fondo primero)
       <g class="ch__tubos">
         {tomas.map((z) => ['a', 'b', 'c'].map((k) => <path class={`ch__suc-${k}`} d={linea([440, 192, z], [522, 192, z])} />))}
       </g>
-      <path class="ch__liq-a ch__fina" d={linea([244, 200, 100], [244, 200, 132], [244, 150, 132])} />
-      <path class="ch__liq-b ch__fina" d={linea([244, 200, 100], [244, 200, 132], [244, 150, 132])} />
       <g class="ch__tubos ch__tubos--s">{['a', 'b', 'c'].map((k) => <path class={`ch__suc-${k}`} d={linea([268, 160, 100], [268, 126, 100], [252, 126, 100])} />)}</g>
     </svg>{rotulos.evap && <span class="chip chip--evap">{rotulos.evap}</span>}</div>
     <!-- tablero: módulo del extremo (tapa, franja del frente, testero con el tablero de control y el panel de los pasamuros) -->
