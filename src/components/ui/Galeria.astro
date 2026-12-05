@@ -32,7 +32,8 @@ const frost = asset('img/frost.svg');
 ---
 <ul class="galeria" role="list" data-galeria>
   {piezas.map((p, i) => {
-    const srv = p.servicioData ? url(`/servicios/${p.servicio}/`) : undefined;
+    const srv = p.destino && url(p.destino.path);
+    const otro = srv && srv !== aqui; // en su propia ficha el rótulo sobra: ni en la miniatura ni como enlace en el visor
     const video = p.tipo === 'video';
     return (
       <li class="galeria__item" style={`--r:${p.r}`}>
@@ -44,13 +45,13 @@ const frost = asset('img/frost.svg');
           data-texto={p.texto}
           data-video={video ? asset(p.archivos.video) : undefined}
           data-poster={video ? asset(`${p.archivos.imagen}-${p.archivos.anchos.at(-1)}.avif`) : undefined}
-          data-srv={p.servicioData?.name}
-          data-srv-href={srv !== aqui ? srv : undefined}
+          data-srv={otro ? p.destino.name : undefined}
+          data-srv-href={otro ? srv : undefined}
         >
           {video && <span class="sr-only">Video de {Math.round(p.duracion)} segundos: </span>}
           <Picture img={p.img} sizes={sizes(p.r)} class="galeria__img" />
           <img class="galeria__frost" src={frost} alt="" aria-hidden="true" width="400" height="300" decoding="async" loading="lazy" />
-          {p.servicioData && <span class="galeria__srv label" aria-hidden="true">{p.servicioData.name}</span>}
+          {otro && <span class="galeria__srv label" aria-hidden="true">{p.destino.name}</span>}
           {video && <span class="galeria__dur label" aria-hidden="true"><Icon name="play" size={14} />{p.reloj}</span>}
           <span class="sr-only" data-sin-js> {nuevaPestana}</span>
         </a>
@@ -113,7 +114,6 @@ const frost = asset('img/frost.svg');
         const v = document.createElement('video');
         Object.assign(v, { src: d.video, poster: d.poster, controls: true, playsInline: true, muted: true, preload: 'none' });
         v.width = w; v.height = h;
-        v.style.aspectRatio = `${w} / ${h}`;
         v.setAttribute('aria-label', img.alt);
         media = v;
       } else {
@@ -125,6 +125,7 @@ const frost = asset('img/frost.svg');
         im.loading = 'eager'; im.className = 'visor__media';
       }
       escena.replaceChildren(media);
+      (media.querySelector('img') ?? media as HTMLElement).style.setProperty('--r', r.toFixed(4));
       if (media instanceof HTMLVideoElement) { media.className = 'visor__media'; if (!env.reduced) media.play().catch(() => {}); }
       cuenta.innerHTML = `<span aria-hidden="true"><b>${i + 1}</b> / ${n}</span><span class="sr-only">Pieza ${i + 1} de ${n}</span>`;
       texto.textContent = d.texto || '';
@@ -147,14 +148,13 @@ const frost = asset('img/frost.svg');
         getLenis()?.stop();
       });
     });
-    dlg.addEventListener('close', () => {
-      parar(); // la pieza se queda mientras el visor se funde; la próxima apertura la reemplaza
-      getLenis()?.start();
-      opener?.focus({ preventScroll: true });
-    });
+    // al cerrar: la pieza se queda (pausada) mientras el visor se funde; la próxima apertura la reemplaza. Síncrono, como el menú: el
+    // enlace al servicio (/#academia en el home) pasa después por el manejador de anclas del motor, que necesita Lenis andando.
+    const listo = () => { parar(); getLenis()?.start(); };
+    dlg.addEventListener('close', () => { listo(); opener?.focus({ preventScroll: true }); });
     dlg.addEventListener('click', (e) => {
       const t = e.target as Element;
-      if (t.closest('[data-cerrar]') || t === escena) dlg.close();
+      if (t.closest('[data-cerrar], [data-srv]') || t === escena) { listo(); dlg.close(); }
       const ir = t.closest<HTMLElement>('[data-ir]');
       if (ir) mostrar(i + +ir.dataset.ir!);
     });
@@ -185,11 +185,12 @@ const frost = asset('img/frost.svg');
   /* ---------- rejilla ---------- */
   .galeria { --fila: clamp(170px, 22vw, 330px); list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.1vw, 16px); }
   .galeria__item { position: relative; aspect-ratio: 4 / 5; }
-  .galeria__fin { grid-column: 1 / -1; aspect-ratio: auto; }
+  .galeria__fin { grid-column: 1 / -1; aspect-ratio: auto; container-type: inline-size; }
   @media (min-width: 600px) {
     .galeria { display: flex; flex-wrap: wrap; }
     .galeria__item { flex: var(--r) 1 calc(var(--r) * var(--fila)); aspect-ratio: var(--r); min-width: 0; }
-    .galeria__fin { flex: 999 1 calc(0.8 * var(--fila)); aspect-ratio: auto; min-height: var(--fila); }
+    /* sola en su fila (la última venía llena) queda en banda baja, no en un bloque del alto de una fila */
+    .galeria__fin { flex: 999 1 calc(0.55 * var(--fila)); aspect-ratio: auto; }
   }
 
   .galeria__link {
@@ -197,7 +198,9 @@ const frost = asset('img/frost.svg');
     background: color-mix(in srgb, var(--cyan) 11%, var(--paper)); box-shadow: inset 0 0 0 1px var(--line);
   }
   .galeria__link :global(.galeria__img) { width: 100%; height: 100%; object-fit: cover; transition: scale var(--d-2) var(--ease-brand); }
-  .galeria__frost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0.45; pointer-events: none; }
+  /* <600 px el póster del reel (9:16) se recorta a 4:5: desde arriba, así el subtítulo quemado del reel (a ~78 % del alto) queda fuera */
+  @media (max-width: 599px) { .galeria__link[data-video] :global(.galeria__img) { object-position: 50% 20%; } }
+  .galeria__frost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0.4; pointer-events: none; }
   /* velo navy abajo: el servicio se lee en blanco sobre cualquier foto */
   .galeria__link::after {
     content: ''; position: absolute; inset: auto 0 0; height: 42%; pointer-events: none;
@@ -231,6 +234,12 @@ const frost = asset('img/frost.svg');
   .galeria__mas :global(.galeria__mas-f) { position: absolute; top: clamp(18px, 2.2vw, 32px); right: clamp(18px, 2.2vw, 32px); color: var(--accent); transition: transform var(--d-1) var(--ease-brand); }
   @media (hover: hover) and (pointer: fine) { .galeria__mas:hover :global(.galeria__mas-f) { transform: translate(0.2rem, -0.2rem); } }
   .galeria__mas:focus-visible { outline-color: var(--accent-ink); }
+  /* a lo ancho (sola en su fila del home): banda baja, en una línea */
+  @container (min-width: 48rem) {
+    .galeria__mas { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 0; padding-right: 72px; }
+    .galeria__mas-txt { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 16px; }
+    .galeria__mas :global(.galeria__mas-f) { top: 50%; translate: 0 -50%; }
+  }
 
   /* ---------- visor ---------- */
   :global(html:has(#visor[open])) { overflow: hidden; }
@@ -243,11 +252,12 @@ const frost = asset('img/frost.svg');
   .visor::backdrop { background: var(--night); }
   .visor :focus-visible { outline-color: var(--accent); }
   .visor__escena {
-    display: grid; place-items: center; min-height: 0; padding: calc(var(--tap) + 20px) 16px 8px;
+    display: grid; place-items: center; min-height: 0; padding: calc(var(--tap) + 20px) 16px 8px; container-type: size;
     touch-action: pan-y pinch-zoom; /* el gesto horizontal llega como pointer events */
   }
+  /* la caja de la pieza es la de su imagen (sin franjas): tan ancha como quepa por el ancho y por el alto de la escena, con su r */
   .visor__escena :global(.visor__media) {
-    height: 100%; width: auto; max-width: 100%; min-height: 0; object-fit: contain; border-radius: var(--radius-lg);
+    width: min(100cqw, 100cqh * var(--r)); height: auto; aspect-ratio: var(--r); object-fit: contain; border-radius: var(--radius-lg);
     background: rgb(255 255 255 / 0.04);
   }
   .visor__pie {

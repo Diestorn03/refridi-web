@@ -96,7 +96,8 @@ test('galería del IG: archivos, alt, texto, enlace y servicio', () => {
     assert.ok(p.alt?.trim() && p.texto?.trim(), `${p.id}: alt y texto`);
     assert.ok(p.texto.length <= 140, `${p.id}: texto corto (${p.texto.length})`);
     assert.match(p.ig, /^https:\/\/www\.instagram\.com\/(p|reel)\/[\w-]+\/$/, `${p.id}: enlace al post`);
-    assert.ok(p.servicio === null || site.serviceBySlug(p.servicio), `${p.id}: servicio ${p.servicio}`);
+    assert.ok(p.servicio === null || p.servicio === 'academia' || site.serviceBySlug(p.servicio), `${p.id}: servicio ${p.servicio}`);
+    assert.equal(!!p.destino, p.servicio !== null, `${p.id}: destino`);
     assert.equal(p.archivos.anchos.at(-1), p.w, `${p.id}: el último ancho es el nativo`);
     for (const w of p.archivos.anchos) for (const ext of ['avif', 'webp', 'jpg']) assert.ok(existsSync(pub(`${p.archivos.imagen}-${w}.${ext}`)), `${p.archivos.imagen}-${w}.${ext}`);
     if (p.tipo === 'video') {

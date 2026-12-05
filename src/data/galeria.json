@@ -1,5 +1,5 @@
 {
-  "_fuente": "[cliente · IG @refridioficial_] Fotos y reels de su Instagram; Diego autorizó usarlos (2026-10-07 y 2026-12-05). Originales y recortes: insumos/ig.py e insumos/galeria.py (fuera del repo). alt, texto y servicio son [redactado] sobre el caption de cada post, sin copiarlo. POR CONFIRMAR Q21: casi todas muestran técnicos o participantes reconocibles. Las fotos de tablero, restauracion-integral, diagnostico-camara y azotea son recortes de flyers (sin su texto). academia-practica es un reel en colaboración con @arir_ve que sale en el perfil de Refridi. Orden = orden de la rejilla (mezclar fotos y videos).",
+  "_fuente": "[cliente · IG @refridioficial_] Fotos y reels de su Instagram; Diego autorizó usarlos (2026-10-07 y 2026-12-05). Originales y recortes: insumos/ig.py e insumos/galeria.py (fuera del repo). alt, texto y servicio son [redactado] sobre el caption de cada post, sin copiarlo; servicio = slug de site.js services, academia (Academia ARIR) o null. POR CONFIRMAR Q21: casi todas muestran técnicos o participantes reconocibles. Las fotos de tablero, restauracion-integral, diagnostico-camara y azotea son recortes de flyers (sin su texto). academia-practica es un reel en colaboración con @arir_ve que sale en el perfil de Refridi. Orden = orden de la rejilla (mezclar fotos y videos).",
   "piezas": [
     {
       "id": "cava-racks",
@@ -85,7 +85,7 @@
       "id": "cava-cuarto",
       "tipo": "video",
       "archivos": { "imagen": "img/ig/cava-cuarto", "anchos": [360], "video": "video/cava-cuarto.mp4" },
-      "duracion": 11.4,
+      "duracion": 7.7,
       "w": 360,
       "h": 640,
       "alt": "Cava cuarto con estanterías y un evaporador de tres ventiladores, en un recorrido por cavas y unidades condensadoras",
@@ -108,7 +108,7 @@
       "id": "planta",
       "tipo": "video",
       "archivos": { "imagen": "img/ig/planta", "anchos": [480, 720], "video": "video/planta.mp4" },
-      "duracion": 8.6,
+      "duracion": 7.8,
       "w": 720,
       "h": 1280,
       "alt": "Técnico de Refridi ajustando un compresor, en un recorrido por tuberías aisladas y filtros de una planta industrial",
@@ -125,7 +125,7 @@
       "alt": "Participante del curso de Buenas Prácticas de la Academia ARIR frente a un banco de pruebas de refrigeración",
       "texto": "Academia ARIR: Buenas Prácticas en Refrigeración, con práctica en equipos reales.",
       "ig": "https://www.instagram.com/p/DXp3QJuFMih/",
-      "servicio": null
+      "servicio": "academia"
     },
     {
       "id": "academia-practica",
@@ -137,7 +137,7 @@
       "alt": "Participante con casco azul preparando una tubería de cobre en la práctica de un curso con FONDOIN",
       "texto": "Formación con FONDOIN: teoría en el aula y práctica de soldadura en el taller.",
       "ig": "https://www.instagram.com/reel/DZdOFAigoQz/",
-      "servicio": null
+      "servicio": "academia"
     }
   ]
 }
