@@ -60,7 +60,6 @@ const escarchaPagina = escarcha(5, 14, 7);
 
 const vacio = leer({});
 const linea = lines.servicios;
-const nombreDe = (k) => pasos.find((p) => p.id === k).nombre;
 ---
 <Base title={pagina.title} description={pagina.description}>
   <section id="cotizador" class="section coti" data-theme="light" aria-labelledby="coti-title">
@@ -211,7 +210,7 @@ const nombreDe = (k) => pasos.find((p) => p.id === k).nombre;
                 <div class="resumen__fila">
                   <dt>{p.nombre}</dt>
                   <dd class="is-vacio" data-valor={p.id} data-vacio={i === 2 ? 'Opcionales' : 'Sin elegir'}>{i === 2 ? 'Opcionales' : 'Sin elegir'}</dd>
-                  <button class="resumen__cambiar" type="button" data-ir={i + 1}>Cambiar<span class="sr-only"> {nombreDe(p.id).toLowerCase()}</span></button>
+                  <button class="resumen__cambiar" type="button" data-ir={i + 1}>Cambiar<span class="sr-only"> {p.nombre.toLowerCase()}</span></button>
                 </div>
               ))}
             </dl>
