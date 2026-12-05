@@ -26,6 +26,9 @@ export const brand = {
 export const legal = {
   company: 'Refridi, C.A.', // [cliente · manual y brochure]
   rif: 'J-30634792-5',      // [cliente · brochure p1 y p12]
+  // POR CONFIRMAR: capital social suscrito y pagado, como en el Registro Mercantil (Código de Comercio, art. 225), p. ej.
+  // 'Capital social Bs. … (pagado Bs. …)'. null = el aviso legal lo marca pendiente en la vista previa y lo omite en producción.
+  capital: null,
 };
 
 /* ---------- WhatsApp y teléfonos por línea (POR CONFIRMAR Q3) ---------- */

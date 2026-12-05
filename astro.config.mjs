@@ -14,7 +14,8 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'always',
-  integrations: site && !demo ? [sitemap({ filter: (page) => !/\/404\/?$/.test(page) })] : [],
+  // fuera del sitemap: la 404 y las páginas de resultado del formulario sin JS (/contacto/recibido/, /contacto/no-enviado/)
+  integrations: site && !demo ? [sitemap({ filter: (page) => !/\/(404|contacto\/[^/]+)\/?$/.test(page) })] : [],
   build: { inlineStylesheets: 'auto' },
   devToolbar: { enabled: false },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },

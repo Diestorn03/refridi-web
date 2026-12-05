@@ -1,0 +1,75 @@
+---
+/*
+  /privacidad/ · qué datos trata el sitio (no guarda ninguno: el formulario de contacto llega por correo) y qué hace Refridi con lo que
+  recibe por el formulario, el correo, el teléfono o WhatsApp. Base legal: Constitución arts. 28 y 60 y sentencia SC-TSJ 1318/2011 (no hay
+  ley especial de datos). [redactado; revisión del cliente o de su abogado pendiente]
+  Mantenerla al día: si se agrega analítica, un mapa o un video embebido, cookies, o cambia el alojamiento, el destino del formulario
+  (CONTACTO_PARA en wrangler.jsonc: hoy un buzón de Gmail) o lo que guarda el navegador (Base.astro, engine.js, placa.js).
+*/
+import Legal from '../layouts/Legal.astro';
+import { legal, contact, lines, social, wa, formularioActivo } from '../data/site.js';
+import { url, nuevaPestana } from '../lib/url.js';
+
+// producción en Cloudflare, con el Worker que manda el formulario por correo; la vista previa en github.io, sin él (Contacto.astro, igual)
+const correo = formularioActivo(Astro.site);
+const ext = (href: string, t: string) => `<a class="link" href="${href}" target="_blank" rel="noopener noreferrer">${t}<span class="sr-only"> ${nuevaPestana}</span></a>`;
+const canales = `${ext(`mailto:${contact.email}`, contact.email)}, al teléfono <a class="link" href="${lines.servicios.tel}">${lines.servicios.display}</a> o por ${ext(wa('servicios'), 'WhatsApp')}`;
+
+const secciones = [
+  {
+    id: 'responsable', t: 'Responsable',
+    html: `<p>${legal.company}, RIF ${legal.rif}, con domicilio en ${contact.street}, ${contact.streetNote}, ${contact.city} ${contact.postalCode}, estado ${contact.region}, Venezuela.</p>
+      <p>Para cualquier asunto sobre sus datos, escríbanos a ${canales}.</p>`,
+  },
+  {
+    id: 'sitio', t: 'Lo que este sitio no hace',
+    html: `<p>No pide registro, no usa cookies ni herramientas de analítica o de publicidad y, al abrirse, no carga contenido de otros sitios: las fuentes, las fotos y los logos se sirven desde aquí. ${correo ? 'No guarda lo que usted escribe: el formulario de contacto nos llega por correo.' : 'El formulario de contacto de esta vista previa no envía ni guarda nada: al pulsar «Enviar» se lo indica y le ofrece WhatsApp.'}</p>`,
+  },
+  ...(correo ? [{
+    id: 'formulario', t: 'Cuando envía el formulario de contacto',
+    html: `<p>Su navegador manda a este sitio lo que usted escribió: nombre, teléfono, correo, empresa (si la indica) y el mensaje, junto con la constancia de que aceptó esta política. El sitio lo convierte en un correo, sin guardarlo, y Cloudflare lo reenvía a nuestro buzón de correo electrónico, alojado en Gmail (Google). Le respondemos por teléfono o a la dirección que nos dejó.</p>
+      <p>Si el envío falla, el formulario le ofrece enviar el mismo mensaje por WhatsApp; usted decide si lo hace.</p>`,
+  }] : []),
+  {
+    id: 'whatsapp', t: 'Cuando toca un botón de WhatsApp',
+    html: `<p>Se abre WhatsApp, un servicio de Meta, con un texto ya redactado. Ese texto viaja en la dirección del enlace: Meta lo recibe al abrirse, aunque usted no envíe el mensaje, y queda en el historial de su navegador. Nosotros solo lo recibimos si usted lo envía, junto con su número y su nombre de perfil.</p>`,
+  },
+  {
+    id: 'navegador', t: 'Lo que guarda su navegador',
+    html: `<p>Solo marcas técnicas en el almacenamiento de la sesión, para no repetir la pantalla de entrada ni algunas animaciones mientras navega; se borran al cerrar la pestaña. Si activa «Reducir movimiento» en el pie de página, el navegador recuerda esa preferencia hasta que la desactive. Nada de esto contiene datos personales ni se envía a ningún servidor.</p>`,
+  },
+  {
+    id: 'recibimos', t: 'Lo que recibimos si nos escribe',
+    html: `<p>Lo que usted incluya en su mensaje (por ejemplo, su nombre, su empresa, el equipo, la ubicación, la descripción de la falla o fotos) y lo que el medio que use nos muestre, como su número de teléfono, su correo o su nombre de perfil.</p>`,
+  },
+  {
+    id: 'uso', t: 'Para qué lo usamos',
+    html: `<p>Para responderle, preparar el presupuesto, coordinar y prestar el servicio que usted contrate. No vendemos ni cedemos sus datos a terceros, salvo por obligación legal u orden de una autoridad competente, y no le enviaremos publicidad sin su autorización.</p>`,
+  },
+  {
+    id: 'plazo', t: 'Cuánto tiempo lo conservamos',
+    html: `<p>Mientras dure la relación comercial y el tiempo que exijan nuestras obligaciones legales, fiscales y contables. Si su consulta no termina en un servicio, lo conservamos solo el tiempo necesario para responderle y darle seguimiento. Después lo eliminamos.${correo ? ' Vale también para los correos del formulario, que quedan en nuestro buzón.' : ''}</p>`,
+  },
+  {
+    id: 'terceros', t: 'Servicios de terceros',
+    html: `<p>WhatsApp, Instagram y Facebook son servicios de Meta, y TikTok, de TikTok Ltd.; cada uno trata sus datos según sus propias políticas. Google Maps solo se abre si usted pulsa el enlace.${social.mercadolibre ? ' La tienda en Mercado Libre se rige por las condiciones y la política de privacidad de Mercado Libre.' : ''} ${correo
+      ? 'Este sitio se aloja en Cloudflare (Cloudflare, Inc.), que trata la dirección IP de cada visita para entregar el sitio y protegerlo de ataques, y reenvía los mensajes del formulario a nuestro buzón de Gmail (Google), que los trata según sus propias políticas.'
+      : 'Esta vista previa se aloja en GitHub Pages (GitHub, Inc.), que registra la dirección IP de cada visita por motivos de seguridad.'}</p>`,
+  },
+  {
+    id: 'derechos', t: 'Sus derechos',
+    html: `<p>Puede pedirnos en cualquier momento que le digamos qué datos suyos tenemos y para qué los usamos, y que los actualicemos, corrijamos o eliminemos, como reconoce el artículo 28 de la Constitución de la República Bolivariana de Venezuela. Escríbanos a ${canales}; le responderemos por el mismo medio.</p>`,
+  },
+  {
+    id: 'cambios', t: 'Cambios',
+    html: `<p>Si cambiamos esta política, publicaremos aquí la nueva versión con su fecha. Vea también el <a class="link" href="${url('/aviso-legal/')}">aviso legal</a>.</p>`,
+  },
+];
+---
+<Legal
+  title="Política de privacidad"
+  description="Qué datos trata el sitio de Refridi y qué hacemos con lo que usted nos envía por el formulario, el correo, el teléfono o WhatsApp."
+  lead="Qué datos trata este sitio y qué hacemos con la información que usted nos envía."
+  updated="5 de diciembre de 2026"
+  secciones={secciones}
+/>

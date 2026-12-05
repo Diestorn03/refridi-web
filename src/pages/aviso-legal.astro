@@ -1,0 +1,64 @@
+---
+/*
+  /aviso-legal/ · titular (razón social, RIF y domicilio: el RIF es obligatorio en la publicidad digital, Providencia SNAT/2026/00080,
+  art. 10 e), alcance de lo publicado, cifras, logos y marcas de terceros, propiedad intelectual y enlaces a otros servicios.
+  Capital social (Código de Comercio, art. 225): legal.capital de site.js; POR CONFIRMAR → marcado en la vista previa, omitido en
+  producción. [redactado; revisión del cliente o de su abogado pendiente]
+*/
+import Legal from '../layouts/Legal.astro';
+import { legal, contact, lines, social, wa, demo, formularioActivo } from '../data/site.js';
+import { url, nuevaPestana } from '../lib/url.js';
+
+const correo = formularioActivo(Astro.site);
+const ext = (href: string, t: string) => `<a class="link" href="${href}" target="_blank" rel="noopener noreferrer">${t}<span class="sr-only"> ${nuevaPestana}</span></a>`;
+const capital = legal.capital ?? (demo ? '<span class="pendiente">Capital social: POR CONFIRMAR</span>' : '');
+const privacidad = `<a class="link" href="${url('/privacidad/')}">política de privacidad</a>`;
+
+const secciones = [
+  {
+    id: 'titular', t: 'Titular',
+    html: `<p>Este sitio es de <strong>${legal.company}</strong>, RIF ${legal.rif}${capital ? `. ${capital}` : ''}. Domicilio: ${contact.street}, ${contact.streetNote}, ${contact.city} ${contact.postalCode}, estado ${contact.region}, Venezuela.</p>
+      <p>Contacto: ${ext(`mailto:${contact.email}`, contact.email)} · teléfono <a class="link" href="${lines.servicios.tel}">${lines.servicios.display}</a> · ${ext(wa('servicios'), 'WhatsApp')}.</p>`,
+  },
+  {
+    id: 'sitio', t: 'Qué es este sitio',
+    html: `<p>Informa sobre los servicios de refrigeración industrial y comercial, los repuestos y la Academia ARIR de Refridi. No vende en línea ni recibe pagos. Lo publicado aquí no es una oferta vinculante: el alcance, el plazo y el precio de cada trabajo o pedido se fijan por escrito en el presupuesto.</p>`,
+  },
+  {
+    id: 'contenido', t: 'Cifras, fotos y clientes',
+    html: `<p>Las cifras de la empresa («+40 años», «+50 empresas gestionadas») y la lista de clientes provienen de nuestra presentación corporativa. Los nombres y logotipos de clientes identifican a empresas a las que hemos prestado servicios y pertenecen a sus titulares.</p>
+      <p>Las fotos, dibujos y animaciones acompañan la información; algunos son ilustrativos y no muestran una instalación concreta ni mediciones reales.</p>`,
+  },
+  {
+    id: 'marcas', t: 'Marcas de terceros',
+    html: `<p>Danfoss, Maneurop, Copeland, Tecumseh, Embraco y las demás marcas de equipos e insumos citadas pertenecen a sus titulares. Las nombramos para identificar los productos que comercializamos y los equipos que atendemos; salvo donde se indica (importadores directos de Danfoss Maneurop), eso no implica patrocinio ni aval de sus fabricantes. Las menciones a FONDOIN y a la Academia ARIR describen la acreditación de nuestro personal y nuestra condición de sede de la academia.</p>`,
+  },
+  {
+    id: 'propiedad', t: 'Propiedad intelectual',
+    html: `<p>Los textos, las fotos, el diseño y el logotipo de este sitio son de ${legal.company} o se usan con autorización de sus titulares. Puede enlazarlos o citarlos indicando la fuente; para cualquier otro uso, pida autorización por escrito. Las tipografías y el software de terceros se rigen por sus propias licencias.</p>`,
+  },
+  ...(correo ? [{
+    id: 'formulario', t: 'Formulario de contacto',
+    html: `<p>Lo que nos envía por el formulario nos llega por correo: pasa por Cloudflare, que aloja este sitio y reenvía el mensaje, hasta nuestro buzón de Gmail (Google). Qué datos son, para qué los usamos y cuánto los conservamos: ${privacidad}.</p>`,
+  }] : []),
+  {
+    id: 'enlaces', t: 'Enlaces a otros servicios',
+    html: `<p>El sitio enlaza a WhatsApp, Instagram, Facebook, TikTok y Google Maps${social.mercadolibre ? ', y a nuestra tienda en Mercado Libre, donde las compras se rigen por las condiciones de Mercado Libre' : ''}. Esos servicios tienen sus propias condiciones y políticas de privacidad; no los controlamos.</p>`,
+  },
+  {
+    id: 'accesibilidad', t: 'Accesibilidad',
+    html: `<p>Si tiene alguna dificultad para usar este sitio, escríbanos y le daremos la información por otro medio. En el pie de página puede reducir el movimiento de las animaciones.</p>`,
+  },
+  {
+    id: 'ley', t: 'Ley aplicable',
+    html: `<p>Este aviso se rige por las leyes de la República Bolivariana de Venezuela. Vea también la ${privacidad}.</p>`,
+  },
+];
+---
+<Legal
+  title="Aviso legal"
+  description={`Titular del sitio de ${legal.company} (RIF ${legal.rif}), alcance de la información publicada, marcas de terceros y propiedad intelectual.`}
+  lead="Quién publica este sitio, qué alcance tiene lo que dice y de quién son las marcas que menciona."
+  updated="5 de diciembre de 2026"
+  secciones={secciones}
+/>
