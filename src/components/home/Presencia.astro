@@ -92,7 +92,7 @@ const general = wa('servicios', presencia.waTextoGeneral);
       <label class="pres__campo">
         <span class="pres__etiqueta label">{presencia.etiqueta}</span>
         <select class="pres__select" data-select>
-          <option value="">{presencia.elegir}…</option>
+          <option value="" data-href={general} data-texto={presencia.ayuda}>{presencia.elegir}…</option>
           {con.map((e) => <option value={e.id} data-href={e.href} data-texto={e.atiende}>{e.nombre}</option>)}
         </select>
       </label>
@@ -113,8 +113,9 @@ const general = wa('servicios', presencia.waTextoGeneral);
   import '../../scripts/contrae.js';
   import { onPage, env, getLenis } from '../../scripts/engine.js';
 
-  // Elegir un estado (mapa o lista) llena la ficha: el select (que hace de título), la línea y el enlace de WhatsApp con "escribo desde {estado}". Los datos van en
-  // las <option> (los pone el build). En el mapa, el clic deja de navegar: sin JS, cada estado es su propio enlace de WhatsApp.
+  // Elegir un estado (mapa o lista) llena la ficha: el select (que hace de título), la línea y el enlace de WhatsApp con "escribo desde
+  // {estado}". Los datos van en las <option> (los pone el build; la primera, "Elija su estado…", vuelve a la ficha inicial). En el mapa, el
+  // clic deja de navegar: sin JS, cada estado es su propio enlace de WhatsApp.
   onPage(() => {
     const root = document.querySelector('#presencia');
     if (!root) return;
@@ -128,15 +129,16 @@ const general = wa('servicios', presencia.waTextoGeneral);
 
     const elegir = (id: string) => {
       const op = select.querySelector<HTMLOptionElement>(`option[value="${id}"]`);
-      if (!op || !id) return;
+      if (!op) return;
       select.value = id;
-      nombre.textContent = `${op.textContent}. `; // el select ya lo muestra; el anuncio (aria-live) lo necesita
+      nombre.textContent = id ? `${op.textContent}. ` : ''; // el select ya lo muestra; el anuncio (aria-live) lo necesita
       texto.textContent = op.dataset.texto!;
       boton.href = op.dataset.href!;
       actual?.classList.remove('is-elegido');
-      actual = root.querySelector(`[data-estado="${id}"]`);
+      actual = id ? root.querySelector(`[data-estado="${id}"]`) : null;
       actual?.classList.add('is-elegido');
-      elegido.setAttribute('href', `#pres-${id}`);
+      if (id) elegido.setAttribute('href', `#pres-${id}`);
+      else elegido.removeAttribute('href');
     };
 
     select.addEventListener('change', () => elegir(select.value));
