@@ -80,9 +80,9 @@ El workflow `deploy-cloudflare.yml` construye sin `PUBLIC_DEMO` y con `SITE_URL=
 | Q22 | Pin de Google Maps | Enlace de búsqueda por dirección |
 | Q25 | ¿Fotos reales o hechas con IA? Dos del brochure (portada y chillers) traen la marca de agua de Gemini | Recortadas sin la marca, en el hero, la ficha de proyectos y #calidad |
 | Q26 | Licencia web de Coolvetica y Euclid Circular A (las fuentes del manual) | Archivo y Figtree, libres, ajustadas al tono del manual |
-| Pro Max | Buzón que recibe el formulario de contacto | `refridionline@gmail.com` (el correo público), en `wrangler.jsonc` |
-| Pro Max | Capital social suscrito y pagado (aviso legal, Código de Comercio art. 225) | `legal.capital = null`: marcado en la vista previa, omitido en producción |
-| Pro Max | Tienda de Mercado Libre | `social.mercadolibre = null`: sin "Tienda" ni enlaces a Mercado Libre |
-| Pro Max | Revisión de /aviso-legal/ y /privacidad/ por el cliente o su abogado | Publicadas como `[redactado]` |
+| — | Buzón que recibe el formulario de contacto | `refridionline@gmail.com` (el correo público), en `wrangler.jsonc` |
+| — | Capital social suscrito y pagado (aviso legal, Código de Comercio art. 225) | `legal.capital = null`: marcado en la vista previa, omitido en producción |
+| — | Tienda de Mercado Libre | `social.mercadolibre = null`: sin "Tienda" ni enlaces a Mercado Libre |
+| — | Revisión de /aviso-legal/ y /privacidad/ por el cliente o su abogado | Publicadas como `[redactado]` |
 
 Respondidas con el manual y el brochure (2026-10-21): Q6 (sede oficial de la Academia ARIR), Q7 (logo en vector), Q9 (Refridi, C.A., RIF J-30634792-5), Q11 (mantenimiento 24/7, preventivo y correctivo), Q12 (alcance en todo el territorio nacional), Q14 (personal acreditado por FONDOIN) y, en parte, Q4, Q5, Q10 y Q13.
