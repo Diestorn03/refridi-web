@@ -270,7 +270,7 @@ const filas = [
   .form { display: grid; gap: clamp(20px, 2.5vw, 28px); }
   .form__titulo { font-size: var(--step-3); }
   .form__intro { margin-top: 0.5rem; color: var(--muted); }
-  .form__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+  .form__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; align-content: start; } /* si el pie crece (resultado), las filas no se estiran */
   /* ≥1100 px: título arriba y casilla con el botón abajo, en la columna de la izquierda; los campos a la derecha */
   @media (min-width: 1100px) {
     .form { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-areas: 'cab campos' 'pie campos'; column-gap: clamp(40px, 5vw, 72px); }

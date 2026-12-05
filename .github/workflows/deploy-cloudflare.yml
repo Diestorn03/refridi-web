@@ -1,0 +1,45 @@
+name: Deploy a Cloudflare (producción)
+
+# El sitio real en https://refridi.com.ve: Cloudflare Workers con static assets (dist/) y el Worker del formulario de contacto
+# (wrangler.jsonc, worker/index.js). Build de producción: sin PUBLIC_DEMO (indexable, canonical y sitemap) y sin PAGES_BASE (en la raíz).
+# Solo corre si la variable del repo CLOUDFLARE_DEPLOY vale "on" (Settings → Secrets and variables → Actions → Variables). Sin ella, el job
+# se salta (no falla) y queda solo la vista previa de GitHub Pages (deploy.yml).
+# Necesita los secretos CLOUDFLARE_API_TOKEN (token con la plantilla "Edit Cloudflare Workers", acotado a la cuenta y a la zona
+# refridi.com.ve) y CLOUDFLARE_ACCOUNT_ID. Pasos en Cloudflare: README, «Deploy a Cloudflare».
+# Acciones fijadas por SHA (las mismas de deploy.yml) y wrangler con versión exacta: los pasos de Cloudflare corren con su token.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare
+  cancel-in-progress: false # nunca cortar un `wrangler deploy` a medias
+
+jobs:
+  deploy:
+    if: vars.CLOUDFLARE_DEPLOY == 'on'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # si la validación del formulario o el Worker fallan, no se publica nada
+      - run: npm test
+      - run: npm run build
+        env:
+          SITE_URL: https://refridi.com.ve
+          PUBLIC_DEMO: ''
+      # presupuesto de JS por página (≤80 KB gz), contraste AA de los tokens y gate de higiene
+      - run: npm run check
+      - run: npx --yes wrangler@4.156.0 deploy --message "${GITHUB_SHA::7}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
