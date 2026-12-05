@@ -9,6 +9,9 @@
 // PUBLIC_DEMO=1 o true → staging: noindex y marca "Vista previa". '', 0, off o false → producción.
 export const normalizeDemo = (flag) => !!flag && !/^(0|off|false)$/i.test(String(flag).trim());
 export const demo = normalizeDemo(import.meta.env?.PUBLIC_DEMO ?? globalThis.process?.env?.PUBLIC_DEMO);
+// ¿El formulario de #contacto envía por correo? Solo en producción (Cloudflare, con worker/index.js). La vista previa (PUBLIC_DEMO o
+// github.io) no tiene Worker: el formulario se ve completo y al enviar lo dice y ofrece WhatsApp. `site` = Astro.site.
+export const formularioActivo = (site) => !demo && !site?.hostname.endsWith('github.io');
 
 /* ---------- marca ---------- */
 export const brand = {
@@ -84,6 +87,10 @@ export const social = {
   facebook: 'https://www.facebook.com/refridi',
   arir: 'https://www.instagram.com/arir_ve/',
   arirHandle: '@arir_ve',
+  // POR CONFIRMAR: tienda de Mercado Libre (no la encontramos; Diego se la pide al cliente). Con la URL de la tienda aparecen "Tienda" en
+  // el menú y el pie, el botón de #repuestos y "Ver en Mercado Libre" en cada familia (spares.families[].ml, opcional: una búsqueda
+  // dentro de la tienda; sin él, la tienda). null = no se pinta nada.
+  mercadolibre: null,
 };
 
 /* ---------- cifras [cliente · brochure]: placa del hero y #nosotros ---------- */
