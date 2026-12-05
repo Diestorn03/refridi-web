@@ -1,0 +1,212 @@
+{
+  "_fuente": "Mapa de presencia (#presencia, src/components/home/Presencia.astro). Textos [redactado], sin aprobar. Geometría: src/data/mapa-ve.js (tools/mapa.mjs). Cada estado: id (el de mapa-ve.js), nombre, presencia (true = se pinta con escarcha y se puede tocar), linea (servicios | repuestos | academia, las de site.js), nota (opcional: reemplaza la frase de la línea en la ficha).",
+  "eyebrow": "Presencia en Venezuela",
+  "titulo": "Desde Maracay, en todo el país",
+  "entradilla": "Toque su estado en el mapa y escríbanos por WhatsApp: le responde la línea que atiende su zona.",
+  "elegir": "Elija su estado",
+  "ayuda": "Toque su estado en el mapa o elíjalo en la lista.",
+  "atiende": "Le responde nuestra línea de {linea}.",
+  "boton": "Escribir por WhatsApp",
+  "waTexto": "Hola Refridi, escribo desde {estado}. Vi en la web su mapa de presencia y quiero ",
+  "waTextoGeneral": "Hola Refridi, vi en la web su mapa de presencia y quiero ",
+  "zona": "Zona en Reclamación",
+  "sede": {
+    "estado": "aragua",
+    "rotulo": "Maracay · sede",
+    "_fuente": "[cliente · brochure p12 y Google] Av. Sucre, Maracay, Aragua"
+  },
+  "estados": [
+    {
+      "id": "amazonas",
+      "nombre": "Amazonas",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "anzoategui",
+      "nombre": "Anzoátegui",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "apure",
+      "nombre": "Apure",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "aragua",
+      "nombre": "Aragua",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "Nuestra sede, en Maracay.",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "barinas",
+      "nombre": "Barinas",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "bolivar",
+      "nombre": "Bolívar",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "carabobo",
+      "nombre": "Carabobo",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "cojedes",
+      "nombre": "Cojedes",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "delta-amacuro",
+      "nombre": "Delta Amacuro",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "distrito-capital",
+      "nombre": "Distrito Capital",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "falcon",
+      "nombre": "Falcón",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "guarico",
+      "nombre": "Guárico",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "la-guaira",
+      "nombre": "La Guaira",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "lara",
+      "nombre": "Lara",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "merida",
+      "nombre": "Mérida",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "miranda",
+      "nombre": "Miranda",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "monagas",
+      "nombre": "Monagas",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "nueva-esparta",
+      "nombre": "Nueva Esparta",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "portuguesa",
+      "nombre": "Portuguesa",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "sucre",
+      "nombre": "Sucre",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "tachira",
+      "nombre": "Táchira",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "trujillo",
+      "nombre": "Trujillo",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "yaracuy",
+      "nombre": "Yaracuy",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    },
+    {
+      "id": "zulia",
+      "nombre": "Zulia",
+      "presencia": true,
+      "linea": "servicios",
+      "nota": "",
+      "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
+    }
+  ]
+}
