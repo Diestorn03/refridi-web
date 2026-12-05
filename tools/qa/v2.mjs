@@ -100,7 +100,7 @@ async function trace(fn) {
 /* ---------------- escenas ---------------- */
 const ESCENAS = {
   home: [['Azotea', '#inicio'], ['Nosotros (cabecera)', '#nosotros'], ['Apertura', '.apertura__pista'], ['Pilares', '.pilares'], ['Criterio (cabecera)', '#criterio'],
-    ['Pull-down', '.pull__pista'], ['Servicios (cabecera)', '#servicios'], ['Despiece', '.despiece__pista'], ['Vidrios', '.filas'], ['Cortina', '.cava__pista'],
+    ['Pull-down', '.pull__pista'], ['Servicios (cabecera)', '#servicios'], ['Despiece', '.despiece__pista'], ['Vidrios', '.filas'], ['Trabajos', '#trabajos'], ['Cortina', '.cava__pista'],
     ['Sectores', '.cava__sectores'], ['Clientes', '#clientes'], ['Relevo', '#calidad'], ['Anaquel', '#repuestos'], ['Marcas', '#repuestos .deriva'],
     ['Aula', '#academia'], ['Consigna', '#contacto'], ['Pie', 'body > footer']],
   ficha: [['Salida', '#servicio'], ['Alcance', '#alcance'], ['Clave', '#clave'], ['Relacionados', '#relacionados'], ['Consigna', '#contacto'], ['Pie', 'body > footer']],
