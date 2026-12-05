@@ -8,7 +8,8 @@
   no (restauración), va encima como antetítulo. Las filas de #relacionados también llevan [data-rotulo]: de ficha a ficha viaja igual.
   Sin data-reveal en el primer viewport (regla 13): #alcance puede asomar en él (390×844), así que tampoco lleva.
   Movimiento v2 (MOVIMIENTO-V2 §6), la gramática del home, todo CSS dentro de la puerta única (§4.1) salvo la contracción (contrae.js):
-    #servicio      salida en planos como el hero: texto [data-plano=medio], figura [data-plano=lento] con la imagen en Vidrio modo salida
+    #servicio      (Pro Max) junto al CTA, el enlace al cotizador con el servicio elegido (/cotizador/?servicio=slug).
+                   Salida en planos como el hero: texto [data-plano=medio], figura [data-plano=lento] con la imagen en Vidrio modo salida
                    (se acerca y se empaña; deshielo al cargar salvo llegada por VT). Con scrollY = 0 nada está trasladado: el rótulo
                    aterriza sin salto. En instalación, el Equipo (ventiladores quietos: QA v2).
     #alcance       ≥900 px: "Qué incluye" sticky mientras corre la lista. El check cristaliza y la regla inferior se tiende; el texto nunca se
@@ -23,6 +24,7 @@ import Contacto from '../../components/home/Contacto.astro';
 import Vidrio from '../../components/ui/Vidrio.astro';
 import Equipo from '../../components/ui/Equipo.astro';
 import { paginas } from '../../data/servicios.js';
+import { pagina } from '../../data/cotizador.js';
 import { wa } from '../../data/site.js';
 import { fotos, sizesFicha } from '../../data/fotos.js';
 import { url } from '../../lib/url.js';
@@ -89,7 +91,10 @@ const foto = fotos[s.slug];
             </>
           )}
           <p class="lead">{s.intro}</p>
-          <div class="btn-row"><Button href={wa('servicios', s.waText)} size="lg" icon="whatsapp" iconPosition="start">{s.cta}</Button></div>
+          <div class="btn-row">
+            <Button href={wa('servicios', s.waText)} size="lg" icon="whatsapp" iconPosition="start">{s.cta}</Button>
+            <a class="link ficha__coti" href={url(`/cotizador/?servicio=${s.slug}`)}>{pagina.entradaFicha}</a>
+          </div>
         </div>
         <div class:list={['ficha__fig', foto && 'ficha__fig--foto']} data-plano="lento">
           {foto ? (
@@ -190,6 +195,8 @@ const foto = fotos[s.slug];
   }
   .ficha-sec { padding-block: clamp(40px, 5vw, 80px); }
   .ficha .lead { margin-block: 1.5rem 2rem; }
+  /* enlace secundario al cotizador con este servicio elegido (?servicio=slug): al lado del botón, o debajo si no cabe */
+  .ficha__coti { display: inline-flex; align-items: center; min-height: var(--tap); font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; }
 
   .migas { margin-bottom: clamp(12px, 2vw, 28px); }
   .migas ol { list-style: none; display: flex; flex-wrap: wrap; align-items: center; font-size: var(--step--1); color: var(--muted); }

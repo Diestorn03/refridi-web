@@ -97,6 +97,7 @@ export const claims = {
 
 /* ---------- navegación ---------- */
 // La propuesta es el home + las páginas de servicio: el menú apunta a las secciones del home. nav[0] es Servicios (el desplegable).
+// Las anclas del home empiezan por '/#'; lo demás son páginas (Cotizar: /cotizador/, Pro Max, va al final y destacado).
 export const nav = [
   { path: '/#servicios', label: 'Servicios' },
   { path: '/#nosotros', label: 'Nosotros' },
@@ -104,6 +105,7 @@ export const nav = [
   { path: '/#repuestos', label: 'Repuestos' },
   { path: '/#academia', label: 'Academia' },
   { path: '/#contacto', label: 'Contacto' },
+  { path: '/cotizador/', label: 'Cotizar', destacado: true },
 ];
 
 /* ---------- páginas ---------- */

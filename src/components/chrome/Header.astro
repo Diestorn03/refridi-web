@@ -4,7 +4,8 @@
   (banda de 2 px a media altura, IntersectionObserver: src/scripts/chrome.js), sin transición: el cambio de tema es un corte recto.
   Se oculta al bajar y vuelve al subir (solo transform); con foco de teclado dentro vuelve a mostrarse.
   Logo oficial (isotipo + "Refridi, C.A.", Logo.astro): sus colores siguen el tema de la cabecera (--logo-* de tokens.css).
-  ≥1100 px: anclas del home + desplegable <details> con las páginas de servicio. <1100 px: menú en <dialog> modal (fundido y 1rem).
+  ≥1100 px: anclas del home + desplegable <details> con las páginas de servicio + "Cotizar" (nav destacado: /cotizador/, con su filete
+  cian bajo el texto, sin ancho extra: a 1100 px quedan ~4 px libres). <1100 px: menú en <dialog> modal (fundido y 1rem).
   Un solo CTA: WhatsApp de servicios, con el waText de la página (MAPA §2b). <1100 px queda en icono (44×44, nombre para lectores de
   pantalla): así el CTA del hero es el único botón con texto del primer viewport (CONCEPTO §4).
   Contrato que NO cambia: primer `body > header` (transitions.css le da view-transition-name: cabecera), fijo, alto var(--header-h),
@@ -38,7 +39,7 @@ const current = (href: string) => (href === here ? 'page' : undefined);
             </ul>
           </details>
         </li>
-        {anchors.map((n) => <li><a href={url(n.path)}>{n.label}</a></li>)}
+        {anchors.map((n) => <li><a class:list={[n.destacado && 'is-destacado']} href={url(n.path)} aria-current={current(url(n.path))}>{n.label}</a></li>)}
       </ul>
     </nav>
 
@@ -61,7 +62,7 @@ const current = (href: string) => (href === here ? 'page' : undefined);
             {pages.map((p) => <li><a href={p.href} aria-current={current(p.href)}>{p.label}</a></li>)}
           </ul>
         </li>
-        {anchors.map((n) => <li><a href={url(n.path)}>{n.label}</a></li>)}
+        {anchors.map((n) => <li><a class:list={[n.destacado && 'is-destacado']} href={url(n.path)} aria-current={current(url(n.path))}>{n.label}</a></li>)}
       </ul>
     </nav>
     <div class="container menu__foot">
@@ -96,6 +97,12 @@ const current = (href: string) => (href === here ? 'page' : undefined);
   @media (hover: hover) and (pointer: fine) {
     .cabecera__nav a:hover, .srv summary:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
   }
+  /* Cotizar: azul de enlace y un filete cian de 2 px bajo el texto (la raya de los antetítulos), sin ancho extra; al pasar, el filete se
+     vuelve del color del texto (sin el subrayado de los demás) */
+  .cabecera__nav a.is-destacado { position: relative; color: var(--link); font-weight: 600; }
+  .cabecera__nav a.is-destacado::after { content: ''; position: absolute; inset: auto 10px 9px; height: 2px; background: var(--cyan); transition: background-color var(--d-1) var(--ease-brand); }
+  .cabecera__nav a.is-destacado:is(:hover, [aria-current]) { text-decoration: none; }
+  .cabecera__nav a.is-destacado:is(:hover, [aria-current])::after { background: currentColor; }
   .srv { position: relative; }
   .srv summary { list-style: none; }
   .srv summary::-webkit-details-marker { display: none; }
@@ -151,6 +158,8 @@ const current = (href: string) => (href === here ? 'page' : undefined);
   .menu__sub { list-style: none; margin: -4px 0 12px; }
   .menu__sub a { display: flex; align-items: center; min-height: var(--tap); font-family: var(--font-display); font-stretch: 100%; font-weight: 600; color: var(--muted); }
   .menu__list a[aria-current] { color: var(--link); text-decoration: underline; text-underline-offset: 0.25em; }
+  .menu__list > li > a.is-destacado { gap: 0.6em; color: var(--link); }
+  .menu__list > li > a.is-destacado::before { content: ''; flex: none; width: 28px; height: 3px; background: var(--cyan); }
   .menu__foot { margin-top: auto; padding-top: 24px; }
   .menu__foot :global(.btn) { width: 100%; }
 </style>

@@ -21,11 +21,14 @@
 
    VIDRIOS: cada fila gana su foto en Vidrio (paso) [cliente · brochure e IG, fotos.js]; un servicio sin foto llevaría el equipo de cerca
    (Equipo encuadre "frente", ventiladores quietos: QA v2, §5.2 aceptación 4). li.fila da el timeline --fila:
-   los trabajos se asientan uno tras otro y la flecha entra desde la izquierda (span interno: la .fila__flecha conserva su hover). */
+   los trabajos se asientan uno tras otro y la flecha entra desde la izquierda (span interno: la .fila__flecha conserva su hover).
+
+   COTIZADOR (Pro Max): bajo las filas, un enlace secundario a /cotizador/ (texto de cotizador.json). Estático: sin escena ni reveal. */
 import Icon from '../ui/Icon.astro';
 import Vidrio from '../ui/Vidrio.astro';
 import Equipo from '../ui/Equipo.astro';
 import { services, solutions } from '../../data/site.js';
+import { pagina } from '../../data/cotizador.js';
 import { fotos } from '../../data/fotos.js';
 import { url } from '../../lib/url.js';
 
@@ -73,6 +76,10 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
         </li>
       ))}
     </ul>
+    <a class="coti-link" href={url('/cotizador/')}>
+      <span class="coti-link__txt">{pagina.entrada}</span>
+      <span class="coti-link__go">Abrir el cotizador<Icon name="arrow-right" size={20} class="coti-link__icon" /></span>
+    </a>
   </div>
 </section>
 
@@ -239,6 +246,17 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
     }
     .fila__media { aspect-ratio: 4 / 3; margin-block: 0; }
   }
+
+  /* ---------- enlace al cotizador: secundario, a la altura de las filas (filete cian a la izquierda, la flecha avanza al pasar) ---------- */
+  .coti-link {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; min-height: var(--tap);
+    margin-top: clamp(24px, 3vw, 40px); padding: 14px 0 14px 18px; border-left: 3px solid var(--cyan); color: var(--fg);
+  }
+  .coti-link__txt { font-size: var(--step-1); line-height: 1.35; max-width: 46ch; }
+  .coti-link__go { display: inline-flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+  .coti-link :global(.coti-link__icon) { transition: transform var(--d-1) var(--ease-brand); }
+  @media (hover: hover) and (pointer: fine) { .coti-link:hover :global(.coti-link__icon) { transform: translateX(0.3rem); } }
+  .coti-link:focus-visible :global(.coti-link__icon) { transform: translateX(0.3rem); }
 
   /* ---------- filas: escena (§5.2) ---------- */
   @keyframes fila-flecha { from { opacity: 0; translate: -1.25rem 0; } }
