@@ -1,0 +1,275 @@
+---
+/*
+  Dibujo propio de un chiller enfriado por aire (scroll) en la MISMA axonométrica y lenguaje que Equipo.astro (trazos, rellenos por
+  tokens, aletas con patrón, tubería aislada con juntas). Un punto (x largo, y alto hacia abajo, z fondo) cae en P(x, y, z); cada cara se
+  dibuja plana y una matriz la lleva a su plano: FRENTE(z) (lado largo, x→(.866,.5)), LADO(x) (extremo, z→(.866,−.5)), PLANTA(y) (ambas).
+  Gabinete de 520 de largo (452 de serpentines y ventiladores + 68 del módulo del tablero), 200 de fondo y 230 de alto, sobre su bancada.
+  CAPAS (como Equipo): cada pieza que se mueve es un div con su <svg> (va al compositor); la base, fija, un <svg>. Orden de pintado = orden
+  de montaje: base (bancada, piso, serpentín del fondo, testero) < comp < evap < tablero < agua < cond < vent. Lo de dentro (compresores,
+  evaporador y el tramo interior de la tubería) queda tapado por las piezas de fuera mientras está armado.
+    vent     tapa con 3 ventiladores axiales (virola, rejilla, buje cian; aspas en .ch__helice, en el plano de la tapa)
+    cond     lado largo: serpentín de condensación (aletas, horquillas) y panel de servicio con persianas
+    tablero  módulo del extremo: tablero de control (pantalla, seccionador) y panel inferior con los pasamuros del agua
+    comp     2 compresores scroll en tándem sobre su riel: colectores de succión (aislado) y descarga, igualación de aceite
+    evap     evaporador de casco y tubo aislado, cabezales y las tomas de agua hasta el extremo
+    agua     tubería de agua helada (entrada y salida, aislada, con acople ranurado y manómetro) hacia fuera del marco
+  Marco de 800 unidades (las del dibujo) en una caja de 800×800, con dos encuadres (variables en línea de .ch-marco): "armado" (por
+  defecto, la versión estática: más grande y centrado) y "despiece" (Servicios.astro lo pone en la escena: a .64 y desplazado para que
+  quepan las piezas separadas, que mueve en unidades de esta caja). rotulos = { pieza: texto }: un span.chip DENTRO del div de su pieza, con
+  la caja de la pieza en --bx --by --bw --bh (unidades del dibujo) para anclarlo, igual que en Equipo. Decorativo (aria-hidden).
+*/
+interface Props { rotulos?: Record<string, string> }
+const { rotulos = {} } = Astro.props;
+// dónde cae el marco de 800 en la caja de 800×800, por encuadre: tx, ty, escala
+const ENCUADRES: Record<string, number[]> = { armado: [86, 112, 0.86], despiece: [180, 240, 0.64] };
+const r3 = (n: number) => +n.toFixed(3);
+const marco = Object.entries(ENCUADRES).map(([k, [tx, ty, s]]) => `--${k}-l:${r3(tx / 8)}%;--${k}-t:${r3(ty / 8)}%;--${k}-s:${r3(s * 100)}%`).join(';');
+const aletas = 'chiller-aletas';
+// axonometría: esquina frontal superior izquierda del gabinete en (40, 120)
+const P = (x: number, y: number, z: number) => [r3(40 + 0.866 * (x + z)), r3(120 + 0.5 * (x - z) + y)];
+const pt = (x: number, y: number, z: number) => P(x, y, z).join(' ');
+const FRENTE = (z: number) => `matrix(.866 .5 0 1 ${pt(0, 0, z)})`; // local (x, y) en el plano z
+const LADO = (x: number) => `matrix(.866 -.5 0 1 ${pt(x, 0, 0)})`; // local (z, y) en el plano x
+const PLANTA = (y: number) => `matrix(.866 .5 .866 -.5 ${pt(0, y, 0)})`; // local (x, z) en el plano y
+const poli = (...ps: number[][]) => ps.map((p) => P(p[0], p[1], p[2]).join(',')).join(' ');
+const linea = (...ps: number[][]) => 'M' + ps.map((p) => pt(p[0], p[1], p[2])).join('L');
+// cilindros: vertical (eje y) → elipse de planta rx 1.2247r, ry .7071r; horizontal (eje x) → la misma elipse girada −60°
+const cilV = (x: number, z: number, y0: number, y1: number, r: number) => {
+  const [a, b] = P(x, y1, z); const [, c] = P(x, y0, z); const [rx, ry] = [r3(1.2247 * r), r3(0.7071 * r)];
+  return { cuerpo: `M${r3(a - rx)} ${b}V${c}A${rx} ${ry} 0 0 0 ${r3(a + rx)} ${c}V${b}Z`, cx: a, cy: b, rx, ry };
+};
+const cilX = (x0: number, x1: number, y: number, z: number, r: number) => {
+  const [rx, ry, u, v] = [r3(1.2247 * r), r3(0.7071 * r), 0.6124 * r, 1.0607 * r];
+  const [a, b] = P(x0, y, z); const [c, d] = P(x1, y, z);
+  const f = (px: number, py: number) => `${r3(px)} ${r3(py)}`;
+  return {
+    cuerpo: `M${f(a + u, b - v)}L${f(c + u, d - v)}A${rx} ${ry} -60 0 1 ${f(c - u, d + v)}L${f(a - u, b + v)}A${rx} ${ry} -60 0 1 ${f(a + u, b - v)}Z`,
+    // junta del aislante en x: la mitad que se ve (la que mira al extremo de x mayor)
+    junta: (x: number) => { const [p, q] = P(x, y, z); return `M${f(p - u, q + v)}A${rx} ${ry} -60 0 0 ${f(p + u, q - v)}`; },
+    tapa: { cx: c, cy: d, rx, ry },
+  };
+};
+// caja de cada capa (x y w h en unidades del dibujo, con margen para el trazo; el agua sale del marco)
+const CAJAS: Record<string, number[]> = {
+  base: [22, 14, 660, 628], vent: [34, 12, 578, 348], cond: [34, 114, 416, 468], tablero: [425, 240, 244, 376],
+  comp: [170, 216, 200, 228], evap: [290, 310, 330, 245], agua: [520, 400, 1040, 760],
+};
+const pc = (n: number) => r3(n / 8); // unidades del marco de 800 → %
+const situar = (n: string) => { const [x, y, w, h] = CAJAS[n]; return `left:${pc(x)}%;top:${pc(y)}%;width:${pc(w)}%;height:${pc(h)}%;--bx:${x};--by:${y};--bw:${w};--bh:${h}`; };
+const lienzo = (n: string) => ({ class: 'ch', viewBox: CAJAS[n].join(' '), focusable: 'false', 'aria-hidden': 'true' });
+const capa = (n: string) => ({ class: `ch ch__p ch__p--${n}`, 'aria-hidden': 'true', style: situar(n) });
+// ventiladores: centros en x (fondo 100), virola de r 66 y 14 de alto; las aspas en un plano de 120 (alcance 53 < hueco 58)
+const fans = [76, 226, 376];
+const ASPA = 'M-5-11C-20-28-24-48-11-62C3-68 20-61 24-50C17-34 10-21 6-11Z';
+const plano = (cx: number) => {
+  const [x, y, w, h] = CAJAS.vent; const [a, b] = P(cx, -14, 100);
+  return `left:${r3((100 * (a - 60 - x)) / w)}%;top:${r3((100 * (b - 60 - y)) / h)}%;width:${r3(12000 / w)}%;height:${r3(12000 / h)}%`;
+};
+const comps = [128, 200]; // compresores: x del eje (fondo 100), r 30, cuerpo de 224 a 122 y domo de 16
+const evap = cilX(250, 424, 190, 100, 34);
+const cabeza = [cilX(236, 250, 190, 100, 37), cilX(424, 440, 190, 100, 37)];
+const tomas = [130, 70]; // z de las tomas de agua (la del fondo primero)
+---
+<div class="ch-caja" style={`--aletas:url(#${aletas})`} aria-hidden="true">
+  <div class="ch-marco" style={marco}>
+    <!-- base (fija): bancada, piso, testero izquierdo y serpentín del fondo por dentro; la silueta, DEBAJO de las piezas -->
+    <svg {...lienzo('base')} style={situar('base')}>
+      <defs><pattern id={aletas} width="5" height="8" patternUnits="userSpaceOnUse"><path class="ch__aleta" d="M2.5 0V8" /></pattern></defs>
+      <polygon class="ch__losa-top" points={poli([-8, 230, -8], [528, 230, -8], [528, 230, 208], [-8, 230, 208])} />
+      <g transform={FRENTE(-8)}>
+        <rect class="ch__base" x="-8" y="230" width="536" height="18" />
+        <path class="ch__fino" d="M-8 234H528M-8 244H528" />
+        {[36, 252, 468].map((x) => <rect class="ch__hueco" x={x} y="236" width="24" height="6" rx="3" />)}
+      </g>
+      <g transform={LADO(528)}><rect class="ch__losa-b" x="-8" y="230" width="216" height="18" /></g>
+      <polygon class="ch__interior" points={poli([0, 230, 0], [520, 230, 0], [520, 230, 200], [0, 230, 200])} />
+      <g transform={LADO(0)}><rect class="ch__testero" width="200" height="230" /></g>
+      <g transform={FRENTE(200)}>
+        <rect class="ch__interior" width="520" height="230" />
+        <rect class="ch__hueco" x="10" y="16" width="432" height="152" />
+        <rect class="ch__aletas" x="10" y="16" width="432" height="152" />
+      </g>
+      <path class="ch__silueta" d={linea([0, 0, 0], [0, 0, 200], [520, 0, 200], [520, 230, 200], [520, 230, 0], [0, 230, 0]) + 'Z'} />
+    </svg>
+    <!-- compresores scroll en tándem: riel, cuerpos con domo y caja de bornes, descarga (arriba), succión aislada (delante), aceite -->
+    <div {...capa('comp')}><svg {...lienzo('comp')}>
+      <polygon class="ch__losa-top" points={poli([92, 224, 66], [236, 224, 66], [236, 224, 134], [92, 224, 134])} />
+      <g transform={FRENTE(66)}><rect class="ch__base" x="92" y="224" width="144" height="6" /></g>
+      <g transform={LADO(236)}><rect class="ch__losa-b" x="66" y="224" width="68" height="6" /></g>
+      {comps.map((x) => { const c = cilV(x, 100, 224, 122, 30); return (
+        <g>
+          <path class="ch__comp" d={c.cuerpo} />
+          <path class="ch__comp-top" d={`M${r3(c.cx - c.rx)} ${c.cy}A${c.rx} ${r3(Math.hypot(c.ry, 16))} 0 0 1 ${r3(c.cx + c.rx)} ${c.cy}Z`} />
+          <path class="ch__fino" d={`M${r3(c.cx - c.rx)} ${c.cy}A${c.rx} ${c.ry} 0 0 0 ${r3(c.cx + c.rx)} ${c.cy}`} />
+          <g transform={FRENTE(70)}><rect class="ch__cara" x={x - 10} y="146" width="20" height="26" /><path class="ch__fino" d={`M${x - 6} 152h12M${x - 6} 157h12`} /></g>
+        </g>
+      ); })}
+      <path class="ch__liq-a" d={linea([128, 106, 100], [128, 90, 100], [200, 90, 100], [200, 106, 100]) + linea([164, 90, 100], [164, 76, 100])} />
+      <path class="ch__liq-b" d={linea([128, 106, 100], [128, 90, 100], [200, 90, 100], [200, 106, 100]) + linea([164, 90, 100], [164, 76, 100])} />
+      <path class="ch__liq-a ch__fina" d={linea([128, 214, 70], [200, 214, 70])} />
+      <path class="ch__liq-b ch__fina" d={linea([128, 214, 70], [200, 214, 70])} />
+      <g class="ch__tubos ch__tubos--s">
+        {['a', 'b', 'c'].map((k) => <path class={`ch__suc-${k}`} d={linea([128, 182, 72], [128, 182, 58], [250, 182, 58]) + linea([200, 182, 72], [200, 182, 58])} />)}
+      </g>
+    </svg>{rotulos.comp && <span class="chip chip--comp">{rotulos.comp}</span>}</div>
+    <!-- evaporador de casco y tubo: cunas, cabezales, casco aislado con juntas, tomas de agua hasta el extremo, refrigerante arriba -->
+    <div {...capa('evap')}><svg {...lienzo('evap')}>
+      {[286, 392].map((x) => <g transform={FRENTE(74)}><rect class="ch__base" x={x - 11} y="212" width="22" height="18" /></g>)}
+      <path class="ch__acero" d={cabeza[0].cuerpo} />
+      <path class="ch__casco" d={evap.cuerpo} />
+      {[278, 306, 334, 362, 390].map((x) => <path class="ch__junta" d={evap.junta(x)} />)}
+      <path class="ch__acero" d={cabeza[1].cuerpo} />
+      <ellipse class="ch__acero-tapa" cx={cabeza[1].tapa.cx} cy={cabeza[1].tapa.cy} rx={cabeza[1].tapa.rx} ry={cabeza[1].tapa.ry} transform={`rotate(-60 ${cabeza[1].tapa.cx} ${cabeza[1].tapa.cy})`} />
+      <g transform={`${LADO(440)} translate(100 190)`}>{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <circle class="ch__tornillo" cx={r3(31 * Math.cos((a * Math.PI) / 180))} cy={r3(31 * Math.sin((a * Math.PI) / 180))} r="1.8" />)}</g>
+      <g class="ch__tubos">
+        {tomas.map((z) => ['a', 'b', 'c'].map((k) => <path class={`ch__suc-${k}`} d={linea([440, 192, z], [522, 192, z])} />))}
+      </g>
+      <path class="ch__liq-a ch__fina" d={linea([244, 200, 100], [244, 200, 132], [244, 150, 132])} />
+      <path class="ch__liq-b ch__fina" d={linea([244, 200, 100], [244, 200, 132], [244, 150, 132])} />
+      <g class="ch__tubos ch__tubos--s">{['a', 'b', 'c'].map((k) => <path class={`ch__suc-${k}`} d={linea([268, 160, 100], [268, 126, 100], [252, 126, 100])} />)}</g>
+    </svg>{rotulos.evap && <span class="chip chip--evap">{rotulos.evap}</span>}</div>
+    <!-- tablero: módulo del extremo (tapa, franja del frente, testero con el tablero de control y el panel de los pasamuros) -->
+    <div {...capa('tablero')}><svg {...lienzo('tablero')}>
+      <g transform={PLANTA(0)}><rect class="ch__tapa" x="452" width="68" height="200" /></g>
+      <g transform={FRENTE(0)}>
+        <rect class="ch__cara" x="452" width="68" height="230" />
+        <rect class="ch__base" x="452" y="214" width="68" height="16" />
+        <path class="ch__fino" d="M462 150h48M462 176h48M462 182h48M462 188h48M462 194h48" />
+      </g>
+      <g transform={LADO(520)}>
+        <rect class="ch__lado" width="200" height="230" />
+        <rect class="ch__base" y="214" width="200" height="16" />
+        <rect class="ch__cara" x="14" y="12" width="172" height="140" />
+        <path class="ch__fino" d="M100 12V152M18 30h4M18 40h4M18 116h4M18 126h4" />
+        <rect class="ch__pantalla" x="28" y="30" width="54" height="32" />
+        <path class="ch__traza" d="M33 54l9-7 8 4 9-11 8 5 10-6" />
+        <rect class="ch__cara" x="122" y="26" width="48" height="48" />
+        <circle class="ch__perilla" cx="146" cy="50" r="13" />
+        <rect class="ch__manija" x="141" y="32" width="10" height="36" rx="2" />
+        <rect class="ch__fino" x="28" y="108" width="54" height="20" />
+        <path class="ch__fino" d="M34 114h40M34 120h28M92 80h6M102 80h6M120 132h50M120 138h50M120 144h50" />
+        <path class="ch__fino" d="M14 168h172M14 176h172M14 184h172M14 192h172M14 200h172M14 208h172" />
+        {tomas.map((z) => <g><circle class="ch__hueco" cx={z} cy="192" r="17" /><circle class="ch__fino" cx={z} cy="192" r="20" /></g>)}
+      </g>
+    </svg>{rotulos.tablero && <span class="chip chip--tablero">{rotulos.tablero}</span>}</div>
+    <!-- agua helada: entrada y salida aisladas (juntas del aislante), acople ranurado al salir y manómetro; salen del marco -->
+    <div {...capa('agua')}><svg {...lienzo('agua')}>
+      <g class="ch__tubos">
+        {tomas.map((z) => (
+          <g>
+            {['a', 'b', 'c'].map((k) => <path class={`ch__suc-${k}`} d={linea([519, 192, z], [1500, 192, z])} />)}
+            <path class="ch__acople-a" d={linea([530, 192, z], [540, 192, z])} />
+            <path class="ch__acople-b" d={linea([530, 192, z], [540, 192, z])} />
+          </g>
+        ))}
+      </g>
+      <path class="ch__liq-a ch__fina" d={linea([600, 180, 130], [600, 150, 130])} />
+      <g transform={`${FRENTE(130)} translate(600 136)`}><circle class="ch__aro" r="15" /><circle class="ch__cara" r="11.5" /><path class="ch__fino" d="M0 0 6-7M-7 5h2M5 5h2" /></g>
+    </svg>{rotulos.agua && <span class="chip chip--agua">{rotulos.agua}</span>}</div>
+    <!-- lado largo: serpentín de condensación (placa con horquillas y aletas) y panel de servicio con persianas -->
+    <div {...capa('cond')}><svg {...lienzo('cond')}>
+      <g transform={PLANTA(8)}><rect class="ch__tapa" width="452" height="16" /></g>
+      <g transform={FRENTE(0)}>
+        <rect class="ch__cara" y="8" width="452" height="222" />
+        <rect class="ch__base" y="214" width="452" height="16" />
+        <rect class="ch__cara" x="8" y="18" width="26" height="150" />
+        {[28, 48, 68, 88, 108, 128, 148].map((t) => <path class="ch__fino" d={`M34 ${t - 7}h-12a7 7 0 0 0 0 14h12`} />)}
+        <rect class="ch__aletas" x="38" y="18" width="406" height="150" />
+        <rect class="ch__lado" x="8" y="174" width="436" height="36" />
+        <path class="ch__fino" d="M14 180H438M14 186H438M14 192H438M14 198H438M14 204H438" />
+        {[[4, 12], [448, 12], [4, 210], [448, 210]].map(([x, y]) => <circle class="ch__tornillo" cx={x} cy={y} r="2" />)}
+      </g>
+    </svg>{rotulos.cond && <span class="chip chip--cond">{rotulos.cond}</span>}</div>
+    <!-- tapa con los ventiladores: virolas y huecos (debajo), aspas (giran en el plano de la tapa) y rejillas con buje (encima) -->
+    <div {...capa('vent')}>
+      <svg {...lienzo('vent')}>
+        <g transform={PLANTA(0)}>
+          <rect class="ch__tapa" width="452" height="200" />
+          <rect class="ch__fino" x="8" y="8" width="436" height="184" />
+        </g>
+        <g transform={FRENTE(0)}><rect class="ch__cara" width="452" height="8" /></g>
+        {fans.map((x) => { const v = cilV(x, 100, 0, -14, 66); const h = cilV(x, 100, 0, -14, 58); return (
+          <g>
+            <path class="ch__cara" d={v.cuerpo} />
+            <ellipse class="ch__aro" cx={v.cx} cy={v.cy} rx={v.rx} ry={v.ry} />
+            <ellipse class="ch__hueco" cx={h.cx} cy={h.cy} rx={h.rx} ry={h.ry} />
+            <ellipse class="ch__aletas" cx={h.cx} cy={h.cy} rx={h.rx} ry={h.ry} />
+          </g>
+        ); })}
+      </svg>
+      {fans.map((x) => (
+        <div class="ch__plano" style={plano(x)}>
+          <div class="ch__helice"><svg viewBox="-70 -70 140 140" aria-hidden="true" focusable="false">{[0, 72, 144, 216, 288].map((a) => <path class="ch__aspa" transform={`rotate(${a})`} d={ASPA} />)}</svg></div>
+        </div>
+      ))}
+      <svg {...lienzo('vent')}>
+        {fans.map((x) => (
+          <g transform={`${PLANTA(-14)} translate(${x} 100)`}>
+            <path class="ch__rejilla" d="M-58 0H58M0-58V58" />
+            {[58, 47, 36, 25].map((r) => <circle class="ch__rejilla" r={r} />)}
+            <circle class="ch__buje" r="11" /><circle class="ch__cara" r="4" />
+          </g>
+        ))}
+      </svg>
+      {rotulos.vent && <span class="chip chip--vent">{rotulos.vent}</span>}
+    </div>
+  </div>
+</div>
+
+<style>
+  /* caja del encuadre: llena el alto del padre y se centra (como .uc-caja de Equipo) */
+  .ch-caja { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1; translate: -50% 0; }
+  .ch-marco { position: absolute; left: var(--armado-l); top: var(--armado-t); width: var(--armado-s); height: var(--armado-s); }
+  .ch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  /* aspas: planas, en el plano de la tapa por la matriz (estática) del div; la hélice gira sobre su centro */
+  .ch__plano { position: absolute; transform: matrix(0.866, 0.5, -0.866, 0.5, 0, 0); }
+  .ch__helice { position: absolute; inset: 0; }
+  .ch__helice svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* los mismos rellenos que Equipo.astro (tokens con color-mix) */
+  .ch-caja { --l: color-mix(in srgb, var(--ink) 78%, transparent); }
+  .ch-caja :is(rect, circle, ellipse, polygon, path) { stroke: var(--l); stroke-width: 1.1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .ch__cara { fill: var(--surface); }
+  .ch__lado { fill: color-mix(in srgb, var(--ink) 9%, var(--surface)); }
+  .ch__tapa { fill: color-mix(in srgb, var(--cyan) 6%, var(--surface)); }
+  .ch__base { fill: color-mix(in srgb, var(--ink) 16%, var(--surface)); }
+  .ch__hueco { fill: color-mix(in srgb, var(--ink) 20%, var(--surface)); }
+  .ch__interior { fill: color-mix(in srgb, var(--ink) 24%, var(--surface)); }
+  .ch__testero { fill: color-mix(in srgb, var(--ink) 30%, var(--surface)); }
+  .ch__comp { fill: color-mix(in srgb, var(--brand) 34%, var(--surface)); }
+  .ch__comp-top { fill: color-mix(in srgb, var(--brand) 14%, var(--surface)); }
+  .ch__acero { fill: color-mix(in srgb, var(--ink) 16%, var(--surface)); }
+  .ch__acero-tapa { fill: color-mix(in srgb, var(--ink) 7%, var(--surface)); }
+  .ch__aletas { fill: var(--aletas); }
+  .ch-caja .ch__aleta { stroke: color-mix(in srgb, var(--ink) 34%, transparent); stroke-width: 0.9; vector-effect: none; }
+  .ch__aro { fill: color-mix(in srgb, var(--ink) 6%, var(--surface)); }
+  .ch__aspa { fill: color-mix(in srgb, var(--ink) 34%, var(--surface)); }
+  .ch__buje { fill: var(--cyan); }
+  .ch-caja .ch__rejilla { fill: none; stroke-width: 0.75; stroke: color-mix(in srgb, var(--ink) 62%, transparent); }
+  .ch-caja .ch__fino { fill: none; stroke-width: 0.8; }
+  .ch__tornillo { fill: color-mix(in srgb, var(--ink) 30%, var(--surface)); }
+  .ch-caja .ch__silueta { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  .ch__losa-top { fill: color-mix(in srgb, var(--ink) 4%, var(--surface)); }
+  .ch__losa-b { fill: color-mix(in srgb, var(--ink) 18%, var(--surface)); }
+  .ch__pantalla { fill: color-mix(in srgb, var(--ink) 82%, var(--surface)); }
+  .ch-caja .ch__traza { fill: none; stroke: var(--cyan); stroke-width: 1.4; }
+  .ch__perilla { fill: color-mix(in srgb, var(--ink) 12%, var(--surface)); }
+  .ch__manija { fill: var(--red); }
+  /* tuberías: trazo que escala con el dibujo (no non-scaling): contorno + relleno + juntas del aislante (como los tubos de Equipo) */
+  .ch-caja :is(.ch__tubos path, .ch__liq-a, .ch__liq-b, .ch__acople-a, .ch__acople-b) { fill: none; vector-effect: none; stroke-linejoin: round; }
+  .ch-caja .ch__liq-a { stroke: var(--l); stroke-width: 8; }
+  .ch-caja .ch__liq-b { stroke: var(--surface); stroke-width: 5; }
+  .ch-caja .ch__fina.ch__liq-a { stroke-width: 5; }
+  .ch-caja .ch__fina.ch__liq-b { stroke-width: 2.6; }
+  .ch-caja .ch__suc-a { stroke: var(--l); stroke-width: 22; }
+  .ch-caja .ch__suc-b { stroke: color-mix(in srgb, var(--cyan) 30%, var(--surface)); stroke-width: 19.5; }
+  .ch-caja .ch__suc-c { stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 19.5; stroke-dasharray: 1.4 34; }
+  .ch-caja .ch__tubos--s .ch__suc-a { stroke-width: 13; }
+  .ch-caja .ch__tubos--s :is(.ch__suc-b, .ch__suc-c) { stroke-width: 10.5; }
+  .ch-caja .ch__tubos--s .ch__suc-c { stroke-dasharray: 1.2 22; }
+  /* el casco del evaporador: el mismo aislante, como relleno, con juntas en arco */
+  .ch__casco { fill: color-mix(in srgb, var(--cyan) 30%, var(--surface)); }
+  .ch-caja .ch__junta { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 1; }
+  .ch-caja .ch__acople-a { stroke: var(--l); stroke-width: 27; }
+  .ch-caja .ch__acople-b { stroke: color-mix(in srgb, var(--ink) 16%, var(--surface)); stroke-width: 24; }
+</style>

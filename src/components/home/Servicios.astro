@@ -6,18 +6,26 @@
    La fila entera es clicable (enlace estirado); el nombre del enlace es solo el del servicio. Hover (solo puntero fino) y :focus-visible:
    la flecha avanza .4rem y aparece un ::before hielo. :active = "Asiento" de base.css (.fila).
 
-   DESPIECE (escena fijada, antes de las filas; mismo patrón que Pull-down y Cortina): .despiece__pista (alto --alto: 200svh; 160svh con
+   DESPIECE (escena fijada, antes de las filas; mismo patrón que Pull-down y Cortina): .despiece__pista (alto --alto: 340svh; 272svh con
    pointer: coarse; view-timeline --despiece, inset 0) > .despiece__sticky (sticky, 100svh). Banda OSCURA (data-theme="dark" en la pista: el
    header cambia de tema encima; ritmo claro → oscuro → claro, revisión final de v2, POR APROBAR por Diego: quitar el atributo la devuelve a
-   papel). La unidad condensadora (Equipo encuadre "despiece", a .76 dentro del marco para dejar sitio) se despieza y se vuelve a armar:
-   tapa arriba (con un giro de −4°), ventiladores arriba a la izquierda girando, panel del serpentín y tubería aislada hacia afuera a la
-   derecha, losa abajo. Cada pieza va en su rango contain [a, 100 − a] (a = 0, 5 … 25: salen de una en una): sale en el primer 22 %, deriva
-   un 10 % más mientras se lee y vuelve en el último 22 %; la primera en salir es la última en volver. Los rótulos (chips HTML) van DENTRO
-   del div de su pieza (Equipo, rotulos): viajan con ella y solo animan opacity. La figura entra (10vh, .92) mientras el sticky sube,
-   EMPAÑADA (.despiece__vaho, el velo del Vidrio: verbo DESEMPAÑAR de §3): se despeja al fijarse (contain 0 → 14 %) y se vuelve a empañar
-   al soltarse (contain 86 → 100 %, hasta .7).
-   Solo translate / rotate / scale / opacity, 0 JS. Puerta: no-preference + min-height 600px + view() + sin calm ni lite. Fuera (y por
-   defecto): equipo armado, estático, rótulos visibles, figura a su ancho (el tope por alto de ventana solo vale dentro de la puerta).
+   papel). DOS ACTOS en el mismo sticky (textos en src/data/despiece.json, uno por equipo), cada uno su .despiece__acto (figura + texto):
+     1. la unidad condensadora (Equipo encuadre "despiece", a .76 dentro del marco para dejar sitio) se despieza y se vuelve a armar: tapa
+        arriba (con un giro de −4°), ventiladores arriba a la izquierda girando, panel del serpentín y tubería aislada hacia afuera a la
+        derecha, losa abajo;
+     2. pasada por el vaho: la unidad se empaña y se achica (sale) y entra el chiller (Chiller.astro), que se despieza igual: tapa con los
+        ventiladores arriba (girando), tablero a la derecha, serpentín de condensación abajo a la izquierda, compresores en tándem hacia
+        arriba, evaporador y agua helada por el extremo.
+   Cada acto ocupa su tramo de contain: --ini (empieza) y --len (largo), en %. Cada pieza va en [ini + a·len, ini + len − a·len] (a = --a
+   en %, 0, 5 … 25: salen de una en una): sale en el primer 22 % de su tramo, deriva un 10 % más mientras se lee y vuelve en el último 22 %;
+   la primera en salir es la última en volver. Los rótulos (chips HTML) van DENTRO del div de su pieza (Equipo, Chiller: rotulos): viajan
+   con ella y solo animan opacity. La figura entra (10vh, .92) mientras el sticky sube, EMPAÑADA (.despiece__vaho, el velo del Vidrio: verbo
+   DESEMPAÑAR de §3, en la figura de arriba): se despeja al fijarse, se empaña en el cambio de equipo y otra vez al soltarse (hasta .7).
+   Coste: solo un equipo tiene capas vivas a la vez. El que no está en escena pasa a content-visibility: hidden (y visibility: hidden): sus
+   capas salen del árbol de pintado y sus animaciones no se recalculan. Los textos solo cambian de opacidad (siguen en el árbol accesible).
+   Solo translate / rotate / scale / opacity (más el interruptor discreto de visibilidad), 0 JS. Puerta: no-preference + min-height 600px +
+   view() + sin calm ni lite. Fuera (y por defecto): los dos equipos armados, uno tras otro (el chiller con el texto a la izquierda desde
+   900 px), estáticos, rótulos visibles, figura a su ancho (el tope por alto de ventana solo vale dentro de la puerta).
 
    VIDRIOS: cada fila gana su foto en Vidrio (paso) [cliente · brochure e IG, fotos.js]; un servicio sin foto llevaría el equipo de cerca
    (Equipo encuadre "frente", ventiladores quietos: QA v2, §5.2 aceptación 4). li.fila da el timeline --fila:
@@ -25,12 +33,12 @@
 import Icon from '../ui/Icon.astro';
 import Vidrio from '../ui/Vidrio.astro';
 import Equipo from '../ui/Equipo.astro';
+import Chiller from '../ui/Chiller.astro';
+import despiece from '../../data/despiece.json';
 import { services, solutions } from '../../data/site.js';
 import { fotos } from '../../data/fotos.js';
 import { url } from '../../lib/url.js';
-
-// Rótulos del despiece: pieza que los lleva y texto. Ancla y desplazamiento, en el CSS (.chip--<pieza>), junto a los de la pieza.
-const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tubos: 'Tubería aislada' };
+// Rótulos del despiece: en despiece.json (pieza → texto). Ancla y desplazamiento, en el CSS (.chip--<pieza>), junto a los de la pieza.
 ---
 <section id="servicios" class="section servicios" data-theme="light" aria-labelledby="servicios-title">
   <div class="container">
@@ -44,14 +52,19 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
   <div class="despiece__pista" data-theme="dark">
     <div class="despiece__sticky">
       <div class="container despiece__rejilla">
-        <div class="despiece__fig" role="img" aria-label="Unidad condensadora despiezada: gabinete, ventiladores, serpentín y tubería aislada">
-          <Equipo encuadre="despiece" rotulos={rotulos} />
-          <span class="despiece__vaho" aria-hidden="true"></span>
-        </div>
-        <div class="despiece__txt">
-          <p class="eyebrow despiece__lema">Diagnóstico avanzado</p>{/* [cliente · brochure p5] */}
-          <h3 class="despiece__titulo"><span class="despiece__pre">Así trabajamos:</span> cada pieza, revisada.</h3>{/* [redactado] */}
-        </div>
+        {despiece.actos.map((a) => (
+          <div class={`despiece__acto despiece__acto--${a.equipo}`}>
+            <div class="despiece__fig" role="img" aria-label={a.aria}>
+              {a.equipo === 'chiller' ? <Chiller rotulos={a.rotulos} /> : <Equipo encuadre="despiece" rotulos={a.rotulos} />}
+              {a.equipo === 'chiller' && <span class="despiece__vaho" aria-hidden="true"></span>}
+            </div>
+            <div class="despiece__txt">
+              <p class="eyebrow despiece__lema">{a.lema}</p>
+              <h3 class="despiece__titulo"><span class="despiece__pre">{a.pre}</span> {a.titulo}</h3>
+              <p class="despiece__p">{a.texto}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   </div>
@@ -81,15 +94,18 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
 </script>
 
 <style>
-  .servicios { --alto: 200svh; }
-  @media (pointer: coarse) { .servicios { --alto: 160svh; } }
+  .servicios { --alto: 340svh; }
+  @media (pointer: coarse) { .servicios { --alto: 272svh; } }
 
-  /* ---------- despiece: estático (por defecto) = equipo armado con sus rótulos, sobre la banda oscura ---------- */
+  /* ---------- despiece: estático (por defecto) = los dos equipos armados con sus rótulos, uno tras otro, sobre la banda oscura ---------- */
   .despiece__pista { background: var(--bg-img) var(--bg); color: var(--fg); }
   .despiece__sticky { padding-block: clamp(48px, 7vw, 112px); }
-  .despiece__rejilla { display: grid; gap: clamp(24px, 3svh, 40px); align-items: center; }
+  .despiece__rejilla { display: grid; gap: clamp(56px, 9vw, 128px); }
+  .despiece__acto { display: grid; gap: clamp(24px, 3svh, 40px); align-items: center; }
   @media (min-width: 900px) {
-    .despiece__rejilla { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(40px, 6vw, 96px); }
+    .despiece__acto { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(40px, 6vw, 96px); }
+    .despiece__acto--chiller { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .despiece__acto--chiller .despiece__txt { order: -1; }
   }
   /* marco: un panel algo más claro que la banda; cuadrado, alto por aspect-ratio (CLS 0). El dibujo, en blanco y cian (--surface claro
      solo aquí dentro). container: los rótulos se miden en su ancho */
@@ -108,11 +124,14 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
   .despiece__lema { font-size: var(--step-1); }
   .despiece__titulo { font-size: var(--step-3); line-height: 1.04; }
   .despiece__pre { display: block; }
+  .despiece__p { margin-top: 1.1rem; max-width: 34ch; color: var(--muted); font-size: var(--step-0); line-height: 1.5; }
 
-  /* piezas (cada una, su capa: Equipo encuadre "despiece") y rótulos. Pieza: --x --y = desplazamiento con la pieza separada (unidades de
-     la caja de 800), --r = giro, --a = arranque en % de contain (la vuelta, simétrica). Rótulo (dentro de su pieza, hereda --a):
-     --l --t = ancla en unidades del dibujo (Equipo da la caja de la pieza en --bx --by --bw --bh), --ax --ay = qué punto del rótulo cae en
-     el ancla. Armado (estático) y separado (escena) llevan anclas distintas: cada uno donde no pisa a otro rótulo. */
+  /* piezas (cada una, su capa: Equipo encuadre "despiece" y Chiller) y rótulos. Pieza: --x --y = desplazamiento con la pieza separada
+     (unidades de la caja de 800), --r = giro, --a = arranque en % del tramo de su acto (la vuelta, simétrica). Rótulo (dentro de su pieza,
+     hereda --a): --l --t = ancla en unidades del dibujo (la pieza da su caja en --bx --by --bw --bh), --ax --ay = qué punto del rótulo cae
+     en el ancla. Armado (estático) y separado (escena) llevan anclas distintas: cada uno donde no pisa a otro rótulo. */
+  .despiece__acto--unidad { --ini: 0; --len: 38; }
+  .despiece__acto--chiller { --ini: 54; --len: 46; }
   .despiece__fig :global(.uc__p--tapa) { --x: 60; --y: -205; --r: -4deg; --a: 0; }
   .despiece__fig :global(.uc__p--fan0) { --x: -140; --y: -205; --a: 5; }
   .despiece__fig :global(.uc__p--fan1) { --x: -135; --y: -265; --a: 10; }
@@ -123,6 +142,18 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
   .despiece__fig :global(.chip--fan0) { --l: 147; --t: 386; --ay: 0; }
   .despiece__fig :global(.chip--serp) { --l: 520; --t: 480; }
   .despiece__fig :global(.chip--tubos) { --l: 570; --t: 40; --ax: -100%; }
+  /* chiller: el agua sale con el evaporador (mismo --a: no se despegan) */
+  .despiece__fig :global(.ch__p--vent) { --x: 0; --y: -205; --a: 0; }
+  .despiece__fig :global(.ch__p--tablero) { --x: 135; --y: -95; --a: 5; }
+  .despiece__fig :global(.ch__p--cond) { --x: -150; --y: 90; --a: 10; }
+  .despiece__fig :global(.ch__p--comp) { --x: -100; --y: -60; --a: 15; }
+  .despiece__fig :global(:is(.ch__p--evap, .ch__p--agua)) { --x: 150; --y: 87; --a: 20; }
+  .despiece__fig :global(.chip--vent) { --l: 409; --t: 43; --ay: -100%; }
+  .despiece__fig :global(.chip--cond) { --l: 230; --t: 270; }
+  .despiece__fig :global(.chip--comp) { --l: 179; --t: 395; }
+  .despiece__fig :global(.chip--evap) { --l: 326; --t: 475; }
+  .despiece__fig :global(.chip--tablero) { --l: 577; --t: 410; }
+  .despiece__fig :global(.chip--agua) { --l: 681; --t: 582; }
 
   .despiece__fig :global(.chip) {
     position: absolute; z-index: 1;
@@ -148,11 +179,30 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
   @keyframes despiece-giro { to { rotate: 720deg; } }
   @keyframes despiece-txt { from { opacity: 0; translate: 0 3rem; } }
   @keyframes despiece-entrar { from { translate: 0 10vh; scale: 0.92; } }
-  /* keyframes por rango del timeline (cover entero): empañado al subir, despejado mientras está fijo, empañado al irse */
+  /* keyframes por rango del timeline (cover entero). Vaho: empañado al subir, despejado en cada acto, empañado en el cambio y al irse */
   @keyframes despiece-vaho {
     entry 0%, contain 0% { opacity: 1; }
-    contain 14%, contain 86% { opacity: 0; }
+    contain 6%, contain 39% { opacity: 0; }
+    contain 46%, contain 47% { opacity: 1; }
+    contain 54%, contain 94% { opacity: 0; }
     contain 100%, exit 100% { opacity: 0.7; }
+  }
+  /* cambio de equipo: la unidad se achica y se apaga en el vaho; el chiller entra desde más cerca. Fuera de su acto, cada uno oculto */
+  @keyframes despiece-sale { entry 0%, contain 39% { opacity: 1; scale: 1; } contain 46%, exit 100% { opacity: 0; scale: 0.84; } }
+  @keyframes despiece-entra { entry 0%, contain 46% { opacity: 0; scale: 1.08; } contain 54%, exit 100% { opacity: 1; scale: 1; } }
+  @keyframes despiece-tras {
+    entry 0%, contain 46.5% { visibility: visible; content-visibility: visible; }
+    contain 47%, exit 100% { visibility: hidden; content-visibility: hidden; }
+  }
+  @keyframes despiece-antes {
+    entry 0%, contain 44% { visibility: hidden; content-visibility: hidden; }
+    contain 44.5%, exit 100% { visibility: visible; content-visibility: visible; }
+  }
+  /* texto del acto 1: entra con la figura y se va (sube) en el cambio de equipo */
+  @keyframes despiece-txt-sale {
+    entry 0%, entry 30% { opacity: 0; translate: 0 3rem; }
+    entry 100%, contain 38% { opacity: 1; translate: 0 0; }
+    contain 44%, exit 100% { opacity: 0; translate: 0 -2rem; }
   }
 
   @media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
@@ -163,34 +213,55 @@ const rotulos = { tapa: 'Gabinete', fan0: 'Ventiladores', serp: 'Serpentín', tu
         position: sticky; top: 0; height: 100svh; display: grid; align-content: center; overflow: clip;
         padding-block: calc(var(--header-h) + 3svh) 3svh;
       }
+      /* los dos actos, en la misma celda: misma rejilla, las figuras una sobre otra (la de arriba, sin panel: se ve el de abajo) */
+      :global(:root:not(.calm):not(.is-lite)) .despiece__acto { grid-area: 1 / 1; }
+      @media (min-width: 900px) {
+        :global(:root:not(.calm):not(.is-lite)) .despiece__acto--chiller { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+        :global(:root:not(.calm):not(.is-lite)) .despiece__acto--chiller .despiece__txt { order: 0; }
+      }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__acto--chiller .despiece__fig { background: none; box-shadow: none; }
+      /* el chiller, en su encuadre de despiece (Chiller.astro): más pequeño y desplazado, con sitio para las piezas separadas */
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.ch-marco) { left: var(--despiece-l); top: var(--despiece-t); width: var(--despiece-s); height: var(--despiece-s); }
       /* dentro de la escena la figura cabe en el alto de la ventana (svh: no cambia tras la carga) */
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig { width: min(100%, 40rem, calc(100svh - var(--header-h) - 15rem)); }
       @media (min-width: 900px) {
         :global(:root:not(.calm):not(.is-lite)) .despiece__fig { width: min(100%, 44rem, calc(100svh - var(--header-h) - 12svh)); }
       }
-      /* texto y figura llegan mientras el sticky sube y terminan justo al fijarse (entry 100 % = contain 0 %) */
+      /* texto y figura llegan mientras el sticky sube y terminan justo al fijarse (entry 100 % = contain 0 %); el texto del chiller,
+         en el cambio de equipo */
       :global(:root:not(.calm):not(.is-lite)) .despiece__txt, :global(:root:not(.calm):not(.is-lite)) .despiece__fig {
         animation: despiece-txt var(--ease-brand) both; animation-duration: auto; animation-timeline: --despiece; animation-range: entry 30% entry 100%;
       }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig { animation-name: despiece-entrar; }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__acto--unidad .despiece__txt { animation-name: despiece-txt-sale; animation-timing-function: linear; animation-range: normal; }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__acto--chiller .despiece__txt { animation-range: contain 47% contain 54%; }
       :global(:root:not(.calm):not(.is-lite)) .despiece__vaho {
         animation: despiece-vaho linear both; animation-duration: auto; animation-timeline: --despiece; animation-range: normal;
       }
-      /* el shorthand animation reinicia animation-timeline: timeline y rango van después */
-      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.uc__p), :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip) {
+      :global(:root:not(.calm):not(.is-lite)) .despiece__acto--unidad :global(.uc-caja),
+      :global(:root:not(.calm):not(.is-lite)) .despiece__acto--chiller :global(.ch-caja) {
+        animation: despiece-sale linear both, despiece-tras linear both; animation-duration: auto; animation-timeline: --despiece; animation-range: normal;
+      }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__acto--chiller :global(.ch-caja) { animation-name: despiece-entra, despiece-antes; }
+      /* el shorthand animation reinicia animation-timeline: timeline y rango van después. Tramo de cada pieza dentro del de su acto */
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(:is(.uc__p, .ch__p, .chip, .uc__helice, .ch__helice)) {
         animation: despiece linear both; animation-duration: auto; animation-timeline: --despiece;
-        animation-range: contain calc(var(--a) * 1%) contain calc(100% - var(--a) * 1%);
+        animation-range: contain calc((var(--ini) + var(--a) * var(--len) / 100) * 1%) contain calc((var(--ini) + var(--len) - var(--a) * var(--len) / 100) * 1%);
       }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip) { animation-name: despiece-chip; }
+      /* aspas: plano dentro de la matriz de su cara (Equipo: frente; Chiller: tapa): giro elíptico en el compositor, con el tramo de su pieza */
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(:is(.uc__helice, .ch__helice)) { animation-name: despiece-giro; }
       /* separados: "Ventiladores" encima de los ventiladores (armado, debajo), "Gabinete" en el centro de la tapa, "Serpentín" más adentro */
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--fan0) { --l: 80; --t: 214; --ax: 0; --ay: -100%; }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--tapa) { --l: 330; --t: 185; }
       :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--serp) { --l: 470; --t: 470; } /* lejos de la tubería, que pinta encima */
-      /* aspas: plano dentro de la matriz del frente (Equipo): giro elíptico en el compositor, con el rango de su ventilador (--a) */
-      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.uc__helice) {
-        animation: despiece-giro linear both; animation-duration: auto; animation-timeline: --despiece;
-        animation-range: contain calc(var(--a) * 1%) contain calc(100% - var(--a) * 1%);
-      }
+      /* chiller separado: cada rótulo en el hueco que deja su pieza (el del tablero, a su izquierda; el de los compresores, encima) */
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--vent) { --l: 248; --t: 26; }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--tablero) { --l: 431; --t: 346; --ax: -100%; }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--comp) { --l: 237; --t: 222; --ay: -100%; }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--cond) { --l: 236; --t: 343; }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--evap) { --l: 357; --t: 469; --ay: 0; }
+      :global(:root:not(.calm):not(.is-lite)) .despiece__fig :global(.chip--agua) { --l: 620; --t: 590; --ax: -60%; --ay: 0; }
     }
   }
 
