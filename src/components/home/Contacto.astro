@@ -2,18 +2,37 @@
 /* #contacto (brand): banda del CTA final (CONCEPTO §4 Cierre · MAPA §3 #8). La usan el home y las fichas de servicio, cada una con su CTA
    y su waText (props). tel: y mailto: solo aquí y en el pie. Sin embed de mapa (Q22: enlace de búsqueda).
    La valoración de Google va como una línea (las citas de reseñas siguen fuera: Q20).
+   Composición: ≥900 px, la de siempre (llamado a la izquierda, con WhatsApp como CTA principal; datos a la derecha) y debajo, a todo el
+   ancho, la placa clara del formulario (≥1100 px: título, casilla y botón a la izquierda; campos a la derecha). <900 px: llamado,
+   formulario y datos.
+   Formulario (src/data/contacto.js: campos y validación, las mismas del Worker): POST a /api/contacto (worker/index.js → correo).
+   · Con JS: valida antes de enviar, manda Accept: application/json y muestra enviando / recibido / error con WhatsApp (el mismo mensaje).
+   · Sin JS: POST normal con la validación nativa; el Worker responde 303 a /contacto/recibido/ o /contacto/no-enviado/.
+   · Vista previa (formularioActivo de site.js: PUBLIC_DEMO o github.io, sin Worker): se ve completo; al enviar dice que se activa al
+     publicar y ofrece WhatsApp con el mensaje. Sin JS, la nota va fija y el botón no envía (type="button": nada llega a GitHub Pages).
+   · Spam: campo trampa (sitio_web) y tiempo mínimo (t, segundos desde que se abrió la página; lo pone el JS). Los dos los mira el Worker.
+   La placa NO lleva data-theme (sería zona del header, como la placa del hero): repone a mano los alias del tema light.
    Movimiento v2 "Consigna mantenida" (MOVIMIENTO-V2 §5.7), CSS dentro de la puerta única (§4.1): el campo azul (.contacto__campo, capa
    propia detrás del contenido) se abre de .94 a borde completo al entrar; dos masas de vaho (1 bajo 768 px) cruzan la banda en sentidos
-   contrarios; el H2 se contrae (contrae.js); entradilla, botón y valoración se asientan; las filas de datos se asientan y su regla se
-   tiende. Fuera de la puerta: banda estática, campo completo y sin vaho. */
+   contrarios; el H2 se contrae (contrae.js); entradilla, botón, valoración y la placa se asientan; las celdas de datos se asientan y su
+   regla se tiende. Fuera de la puerta: banda estática, campo completo y sin vaho. */
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import { home, contact, lines, wa, waText } from '../../data/site.js';
-import { ext, nuevaPestana as newTab } from '../../lib/url.js';
+import { home, contact, lines, wa, waText, formularioActivo } from '../../data/site.js';
+import { campos } from '../../data/contacto.js';
+import { url, ext, nuevaPestana as newTab } from '../../lib/url.js';
 
 interface Props { cta?: string; waText?: string }
 const { cta = home.cta, waText: text = home.waText } = Astro.props;
 const [ratingNum, ratingRest] = contact.rating.text.split('★');
+const activo = formularioActivo(Astro.site);
+// [redactado] los marcadores; etiquetas, obligatorios y límites en src/data/contacto.js
+const filas = [
+  { n: 'nombre', type: 'text', ac: 'name' },
+  { n: 'telefono', type: 'tel', ac: 'tel', ph: 'Con el código de área', pattern: '[+0-9 \\(\\)\\.\\-]{7,30}' },
+  { n: 'correo', type: 'email', ac: 'email' },
+  { n: 'empresa', type: 'text', ac: 'organization' },
+] as const;
 ---
 <section id="contacto" class="section contacto" data-theme="brand" aria-labelledby="contacto-title">
   <div class="contacto__campo" aria-hidden="true"></div>
@@ -22,7 +41,8 @@ const [ratingNum, ratingRest] = contact.rating.text.split('★');
     <div class="contacto__cta">
       <p class="eyebrow">Contacto</p>
       <h2 id="contacto-title" data-contrae>{home.closing}</h2>
-      <p class="lead" data-reveal>Escríbanos por WhatsApp qué equipo tiene y qué está pasando. Si lo prefiere, llame o envíe un correo.</p>
+      {/* [redactado] */}
+      <p class="lead" data-reveal>Escríbanos por WhatsApp qué equipo tiene y qué está pasando, o déjenos su mensaje en el formulario.</p>
       <div class="btn-row" data-reveal style="--i:1"><Button href={wa('servicios', text)} size="lg" icon="whatsapp" iconPosition="start">{cta}</Button></div>
       <p class="contacto__rating" data-reveal style="--i:2">
         <a class="contacto__a" href={contact.rating.url} {...ext}>
@@ -30,6 +50,75 @@ const [ratingNum, ratingRest] = contact.rating.text.split('★');
         </a>
       </p>
     </div>
+
+    <form
+      class="form"
+      method="post"
+      action={activo ? url('/api/contacto') : undefined}
+      data-form={activo ? 'api' : 'vista'}
+      data-reveal
+      aria-labelledby="form-title"
+    >
+      <div class="form__cab">
+        <h3 id="form-title" class="form__titulo">Déjenos su mensaje</h3>
+        <p class="form__intro">Le respondemos por teléfono o por correo.</p>
+      </div>
+
+      <div class="form__campos">
+        {filas.map((f) => {
+          const c = campos[f.n];
+          return (
+            <div class="form__campo">
+              <label for={`f-${f.n}`}>{c.l}{!c.req && <span class="form__opc"> (opcional)</span>}</label>
+              <input
+                id={`f-${f.n}`} name={f.n} type={f.type} autocomplete={f.ac} maxlength={c.max} required={c.req}
+                placeholder={f.ph} pattern={f.pattern} aria-describedby={c.err ? `f-${f.n}-err` : undefined}
+              />
+              {c.err && <p class="form__err" id={`f-${f.n}-err`} data-err={f.n}></p>}
+            </div>
+          );
+        })}
+        <div class="form__campo form__campo--ancho">
+          <label for="f-mensaje">{campos.mensaje.l}</label>
+          <textarea id="f-mensaje" name="mensaje" rows="4" minlength="5" maxlength={campos.mensaje.max} required placeholder="Qué equipo tiene, dónde está y qué está pasando" aria-describedby="f-mensaje-err"></textarea>
+          <p class="form__err" id="f-mensaje-err" data-err="mensaje"></p>
+        </div>
+        {/* trampa para programas: fuera de la vista, del teclado y de los lectores de pantalla; si llega llena, el Worker no envía nada */}
+        <div class="form__trampa" aria-hidden="true">
+          <label for="f-sitio">No llene este campo</label>
+          <input id="f-sitio" name="sitio_web" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <input type="hidden" name="t" />
+      </div>
+
+      <div class="form__pie">
+        <div class="form__acepta">
+          <input id="f-acepta" name="acepta" type="checkbox" value="si" required aria-describedby="f-acepta-err" />
+          <label for="f-acepta">He leído la <a class="link" href={url('/privacidad/')} {...ext}>política de privacidad<span class="sr-only"> {newTab}</span></a> y acepto que Refridi use estos datos para responder mi mensaje.</label>
+        </div>
+        <p class="form__err" id="f-acepta-err" data-err="acepta"></p>
+        <div class="form__acciones">
+          <Button type={activo ? 'submit' : 'button'} icon="arrow-right">Enviar mensaje</Button>
+          <p class="form__estado label" role="status" data-estado></p>
+        </div>
+
+        {/* el resultado (uno a la vez). Los botones de WhatsApp llevan el mismo mensaje (el JS les pone el texto) */}
+        <div class="form__resultados" aria-live="polite">
+          <div class="form__r form__r--ok" data-r="ok" hidden>
+            <Icon name="check" size={22} />
+            <p><strong>Recibimos su mensaje.</strong> Le responderemos por teléfono o por correo. Si es urgente, <a class="link" href={wa('servicios', text)} {...ext}>escríbanos por WhatsApp<span class="sr-only"> {newTab}</span></a>.</p>
+          </div>
+          <div class="form__r form__r--error" data-r="error" hidden>
+            <p><strong>No pudimos enviar su mensaje.</strong> <span data-r-error></span> Puede enviarlo por WhatsApp, ya redactado:</p>
+            <Button href={wa('servicios', text)} size="sm" icon="whatsapp" iconPosition="start" data-r-wa>Enviar por WhatsApp</Button>
+          </div>
+          <div class="form__r form__r--vista" data-r="vista" hidden>
+            <p><strong>Vista previa:</strong> el formulario se activa al publicar en refridi.com.ve. Mientras tanto, envíenos su mensaje por WhatsApp:</p>
+            <Button href={wa('servicios', text)} size="sm" icon="whatsapp" iconPosition="start" data-r-wa>Enviar por WhatsApp</Button>
+          </div>
+        </div>
+      </div>
+    </form>
 
     <dl class="contacto__datos" data-stagger>
       <div>
@@ -66,6 +155,66 @@ const [ratingNum, ratingRest] = contact.rating.text.split('★');
 
 <script>
   import '../../scripts/contrae.js';
+  import { onPage } from '../../scripts/engine.js';
+  import { wa } from '../../data/site.js';
+  import { revisar, mensajeWa } from '../../data/contacto.js';
+
+  // Formulario: valida con las reglas del Worker, envía con fetch y muestra el resultado. Sin data-form="api" (vista previa) no envía nada.
+  onPage(() => {
+    const form = document.querySelector<HTMLFormElement>('#contacto form[data-form]');
+    if (!form) return;
+    const api = form.dataset.form === 'api';
+    const boton = form.querySelector<HTMLButtonElement>('.form__acciones button')!;
+    const estado = form.querySelector<HTMLElement>('[data-estado]')!;
+    const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    const leer = () => revisar(Object.fromEntries(new FormData(form))) as { datos: Record<string, string>; errores: Record<string, string> };
+    let intentado = false, ocupado = false;
+
+    form.noValidate = true; // con JS avisa el formulario, con los textos de contacto.js; sin JS, la validación nativa
+    boton.type = 'submit'; // en la vista previa es type="button" para que sin JS no envíe nada
+
+    const marcar = (errores: Record<string, string>) => {
+      form.querySelectorAll<HTMLElement>('[data-err]').forEach((p) => {
+        const k = p.dataset.err!;
+        p.textContent = errores[k] ?? '';
+        el(k).setAttribute('aria-invalid', String(!!errores[k]));
+      });
+    };
+    const mostrar = (r: string, datos?: Record<string, string>, error = '') => {
+      form.querySelectorAll<HTMLElement>('[data-r]').forEach((p) => (p.hidden = p.dataset.r !== r));
+      if (datos) form.querySelectorAll<HTMLAnchorElement>('[data-r-wa]').forEach((a) => (a.href = wa('servicios', mensajeWa(datos))));
+      form.querySelector('[data-r-error]')!.textContent = error;
+    };
+    // tras el primer intento, los avisos se corrigen mientras escribe
+    form.addEventListener('input', () => intentado && marcar(leer().errores));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (ocupado) return;
+      intentado = true;
+      const { datos, errores } = leer();
+      marcar(errores);
+      const malos = Object.keys(errores);
+      if (malos.length) { mostrar(''); el(malos[0]).focus(); return; }
+      if (!api) return mostrar('vista', datos);
+      // aria-disabled y no disabled: el botón no pierde el foco mientras espera
+      ocupado = true;
+      boton.setAttribute('aria-disabled', 'true');
+      estado.textContent = 'Enviando…';
+      el('t').value = String(Math.floor(performance.now() / 1000));
+      let r: Response | undefined, j: { ok?: boolean; error?: string } | null = null;
+      try {
+        r = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new URLSearchParams(new FormData(form) as unknown as Record<string, string>) });
+        if (r.headers.get('content-type')?.includes('json')) j = await r.json();
+      } catch {}
+      ocupado = false;
+      boton.removeAttribute('aria-disabled');
+      estado.textContent = '';
+      if (j?.ok) { form.reset(); intentado = false; mostrar('ok'); }
+      // 4xx con motivo (datos que el servidor no aceptó) o sin red, sin el Worker o si el correo no salió: WhatsApp con el mismo mensaje
+      else mostrar('error', datos, j && r!.status < 500 ? j.error ?? '' : '');
+    });
+  });
 </script>
 
 <style>
@@ -73,9 +222,6 @@ const [ratingNum, ratingRest] = contact.rating.text.split('★');
   .contacto { background: transparent; overflow: clip; }
   .contacto__campo { position: absolute; inset: 0; z-index: -1; background: var(--bg); }
   .contacto__grid { display: grid; gap: clamp(36px, 5vw, 64px); }
-  @media (min-width: 900px) {
-    .contacto__grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: clamp(48px, 7vw, 112px); align-items: start; }
-  }
   .contacto__cta .lead { margin-block: 1.25rem 2rem; }
 
   .contacto__datos { margin: 0; border-top: 1px solid var(--line); }
@@ -102,9 +248,89 @@ const [ratingNum, ratingRest] = contact.rating.text.split('★');
     .contacto__datos > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .contacto__datos dt { min-height: 0; }
   }
+  /* ≥900 px: llamado | datos (la composición de siempre) y la placa debajo, a todo el ancho */
+  @media (min-width: 900px) {
+    .contacto__grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: clamp(48px, 7vw, 112px); align-items: start; }
+    .contacto__datos { grid-column: 2; grid-row: 1; }
+    .form { grid-column: 1 / -1; grid-row: 2; }
+  }
 
   .contacto__rating { margin-top: 1.5rem; }
   .contacto__star { color: var(--stroke); }
+
+  /* ---------- la placa del formulario: papel claro sobre el azul, con la raya cian arriba (la del antetítulo) ----------
+     Alias del tema light a mano (sin data-theme: sería zona del header). Bordes de campo en --muted (graphite: 8,1:1, tools/contrast.mjs). */
+  .form {
+    --bg: var(--paper); --fg: var(--ink); --heading: var(--brand); --muted: var(--graphite); --stroke: var(--accent-ink); --link: var(--brand);
+    --btn-bg: var(--brand); --btn-fg: var(--white); --line: color-mix(in srgb, var(--ink) 14%, transparent); --surface: var(--mist); --danger: var(--red-ink);
+    color-scheme: light;
+    padding: clamp(22px, 3.2vw, 44px); border-radius: var(--radius-lg);
+    background: var(--bg); color: var(--fg); box-shadow: inset 0 4px 0 var(--cyan), 0 40px 80px -48px rgb(1 26 70 / 0.75);
+  }
+  .form { display: grid; gap: clamp(20px, 2.5vw, 28px); }
+  .form__titulo { font-size: var(--step-3); }
+  .form__intro { margin-top: 0.5rem; color: var(--muted); }
+  .form__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
+  /* ≥1100 px: título arriba y casilla con el botón abajo, en la columna de la izquierda; los campos a la derecha */
+  @media (min-width: 1100px) {
+    .form { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-areas: 'cab campos' 'pie campos'; column-gap: clamp(40px, 5vw, 72px); }
+    .form__cab { grid-area: cab; }
+    .form__campos { grid-area: campos; }
+    .form__pie { grid-area: pie; align-self: end; }
+  }
+  .form__campo { display: grid; gap: 6px; align-content: start; min-width: 0; }
+  .form__campo--ancho { grid-column: 1 / -1; }
+  .form__campo > label { font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); line-height: 1.3; }
+  .form__opc { font-weight: 500; color: var(--muted); }
+  .form__campo :is(input, textarea) {
+    width: 100%; min-height: 48px; padding: 11px 14px; border: 1px solid var(--muted); border-radius: var(--radius);
+    background: var(--bg); color: var(--fg); line-height: 1.4;
+    transition: border-color var(--d-1) var(--ease-brand), box-shadow var(--d-1) var(--ease-brand);
+  }
+  .form__campo textarea { min-height: 132px; resize: vertical; }
+  .form__campo ::placeholder { color: var(--muted); opacity: 0.85; }
+  @media (hover: hover) and (pointer: fine) { .form__campo :is(input, textarea):hover { border-color: var(--fg); } }
+  .form__campo :is(input, textarea):focus { border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
+  .form__campo :is(input, textarea)[aria-invalid='true'] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+  .form__err { font-size: var(--step--1); font-weight: 600; line-height: 1.35; color: var(--danger); }
+  .form__err:empty { display: none; }
+  /* casilla: 22 px dentro de una fila de ≥44 px (la etiqueta entera es el objetivo) */
+  .form__acepta { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+  /* casilla propia (la nativa no toma el borde de error): caja de campo y visto blanco sobre el azul */
+  .form__acepta input {
+    appearance: none; display: grid; place-content: center; width: 22px; height: 22px; margin: 1px 0 0; cursor: pointer;
+    border: 1px solid var(--muted); border-radius: var(--radius); background: var(--bg);
+  }
+  .form__acepta input::before { content: ''; width: 12px; height: 7px; margin-top: -3px; border: solid var(--btn-fg); border-width: 0 0 2px 2px; rotate: -45deg; opacity: 0; }
+  .form__acepta input:checked { background: var(--link); border-color: var(--link); }
+  .form__acepta input:checked::before { opacity: 1; }
+  .form__acepta input[aria-invalid='true'] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+  .form__acepta label { font-size: var(--step--1); line-height: 1.5; color: var(--muted); cursor: pointer; }
+  .form__acepta .link { color: var(--link); }
+  .form__trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .form__pie > .form__err { margin-top: 6px; }
+  .form__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 20px; }
+  .form__estado { font-size: var(--step--1); color: var(--muted); }
+  .form__estado:empty { display: none; }
+
+  /* resultados: banda con filete a la izquierda; verde no hay en la marca: recibido en azul, error en rojo */
+  .form__r { display: grid; justify-items: start; gap: 12px; margin-top: 20px; padding: 14px 16px; border-radius: var(--radius); background: var(--surface); box-shadow: inset 3px 0 0 var(--link); }
+  .form__r p { font-size: var(--step--1); line-height: 1.5; }
+  .form__r strong { color: var(--fg); }
+  .form__r[hidden] { display: none; }
+  .form__r--ok { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .form__r--ok :global(.icon) { color: var(--link); }
+  .form__r--error { box-shadow: inset 3px 0 0 var(--danger); }
+  .form__r--error strong { color: var(--danger); }
+  .form__r--vista { box-shadow: inset 3px 0 0 var(--cyan); }
+  /* vista previa sin JS: el botón no envía (type="button"); la nota va fija */
+  :global(html:not(.js)) .form[data-form='vista'] .form__r--vista { display: grid; }
+  :global(html:not(.js)) .form[data-form='vista'] .form__acciones { display: none; }
+
+  @media (max-width: 559px) {
+    .form__campos { grid-template-columns: minmax(0, 1fr); }
+    .form__acciones :global(.btn) { width: 100%; }
+  }
 
   /* ---------- movimiento (MOVIMIENTO-V2 §5.7) ----------
      Campo: scale .94 .92 → 1 en entry 0-70 % de la sección (brand). A .94 de ancho sigue cubriendo el contenedor de 320 a 2560 px (el
