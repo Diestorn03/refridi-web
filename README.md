@@ -24,6 +24,7 @@ Fotos y logos: Diego autorizó el 2026-10-07 usar las fotos del IG del cliente y
 
 - `src/data/site.js`: todo lo que el sitio dice (NAP, RIF, WhatsApp por línea, cifras, servicios, sectores, promesa, calidad, repuestos, academia). Cada dato pendiente lleva `POR CONFIRMAR Qn`.
 - `src/data/logos.js`: los logos del brochure (35 clientes, 26 marcas, FONDOIN y ARIR).
+- `src/data/despiece.json`: textos y rótulos de la escena Despiece del home, un acto por equipo (unidad condensadora y chiller; dibujos en `src/components/ui/Equipo.astro` y `Chiller.astro`).
 - `src/styles/tokens.css`: la paleta del manual, los temas (`light` / `brand` / `dark`), tipo, espacio y la curva `brand`.
 - `src/components/chrome/Logo.astro`: el logo oficial en vector (trazados del PDF del manual, sin redibujar).
 - `src/scripts/engine.js`: motor de movimiento. Las escenas ligadas al scroll son CSS (`animation-timeline`), cada una en su componente.
