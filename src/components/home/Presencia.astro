@@ -1,0 +1,299 @@
+---
+/*
+  #presencia (dark: el navy del boceto que vio el cliente, "Así se vería · Presencia nacional") · Mapa de presencia en Venezuela (Pro Max).
+  Contrato: hijo directo de <main>, id="presencia", encabezado #presencia-title.
+  Lugar en el home: entre #repuestos (light, cierra con "Envíos a nivel nacional" y las marcas) y #academia (light). Responde "¿llegan a mi
+  estado?" justo después de los envíos y antes del cierre (academia → contacto). Ritmo de temas: calidad (dark) · repuestos (light) ·
+  PRESENCIA (dark) · academia (light) · contacto (brand) · pie (dark): ninguna banda oscura pegada a otra. Junto a #clientes (+50 empresas)
+  habría quedado pegada a #calidad, y junto a #sectores o #contacto, el azul de marca contra el navy.
+  Datos: src/data/presencia.json (textos [redactado]; estados POR CONFIRMAR: hoy todos, por "Alcance en todo el territorio nacional"
+  [cliente · brochure p5]) y la geometría de src/data/mapa-ve.js (tools/mapa.mjs, Natural Earth). Línea de cada estado: wa() de site.js.
+  Mapa: capas a sangre en .pres__mapa con el mismo viewBox (alto por aspect-ratio: CLS 0), de atrás adelante:
+    .pres__escarcha  <svg> con la escarcha de triángulos (un path por tono, generada en tools/mapa.mjs) recortada por #pres-clip: el build
+                     pone ahí solo los estados con presencia. Más clara cerca de Maracay.
+    .pres__svg       Zona en Reclamación (rayada, sin interacción), Dependencias Federales (islas, sin interacción), un <a> por estado con
+                     presencia (sin JS: enlace directo de WhatsApp; con JS abre la ficha) y el contorno blanco de la costa. El estado
+                     elegido se repite encima (<use>) con el filete cian.
+    .pres__ondas     3 anillos (HTML, no hijos del SVG: así van al compositor) centrados en Maracay
+    .pres__sede      el isotipo oficial (chrome/Logo.astro, colores del manual sobre su disco blanco) + "Maracay · sede"
+  Ficha: <select> "Elija su estado" (con JS; los estados chicos se tocan mal en un teléfono) o <details> con los enlaces directos (sin JS),
+  y debajo el estado, la línea que lo atiende y "Escribir por WhatsApp". aria-live: el cambio se anuncia.
+  Movimiento "Ondas de frío" (puerta única de base.css, ligado al scroll con el timeline --pres del mapa, linear): los anillos salen del
+  isotipo y se abren uno tras otro, el isotipo gira y se asienta (el aspa que arranca) y la escarcha cubre el país desde Maracay (clip-path
+  circle que crece). Por defecto, el estado final: anillos abiertos, isotipo quieto y escarcha completa (reduced, calm, lite, sin view(), sin JS).
+  Nada corre por tiempo: con la página quieta, 0 animaciones.
+*/
+import Logo from '../chrome/Logo.astro';
+import Button from '../ui/Button.astro';
+import presencia from '../../data/presencia.json';
+import { MAPA, SEDE, ESTADOS, CONTORNO, DEPENDENCIAS, ESEQUIBO, ESEQUIBO_CENTRO, ESCARCHA } from '../../data/mapa-ve.js';
+import { lines, wa } from '../../data/site.js';
+import { ext, nuevaPestana } from '../../lib/url.js';
+
+const { w, h } = MAPA;
+const vb = `0 0 ${w} ${h}`;
+const pct = (v, total) => `${((v / total) * 100).toFixed(2)}%`;
+// un estado sin geometría o con una línea desconocida es error de build (wa() lanza con la línea)
+const estados = presencia.estados.map((e) => {
+  if (!ESTADOS[e.id]) throw new Error(`presencia.json: el estado "${e.id}" no está en mapa-ve.js`);
+  return {
+    ...e,
+    d: ESTADOS[e.id],
+    href: wa(e.linea, presencia.waTexto.replace('{estado}', e.nombre)),
+    atiende: e.nota || presencia.atiende.replace('{linea}', lines[e.linea].label).replace('{numero}', lines[e.linea].display.replaceAll(' ', '\u00a0')),
+  };
+});
+const con = estados.filter((e) => e.presencia);
+const sin = estados.filter((e) => !e.presencia);
+const general = wa('servicios', presencia.waTextoGeneral);
+---
+<section id="presencia" class="section presencia" data-theme="dark" aria-labelledby="presencia-title">
+  <div class="container pres__in">
+    <header class="pres__head">
+      <p class="eyebrow">{presencia.eyebrow}</p>
+      <h2 id="presencia-title" data-contrae>{presencia.titulo}</h2>
+      <p class="lead" data-reveal>{presencia.entradilla}</p>
+    </header>
+
+    <div class="pres__mapa" style={`--ar:${w}/${h};--sx:${pct(SEDE.x, w)};--sy:${pct(SEDE.y, h)};--zx:${pct(ESEQUIBO_CENTRO[0], w)};--zy:${pct(ESEQUIBO_CENTRO[1], h)}`}>
+      <div class="pres__escarcha" aria-hidden="true">
+        <svg viewBox={vb} focusable="false">
+          <g clip-path="url(#pres-clip)">
+            <rect class="t0" width={w} height={h} />
+            {ESCARCHA.map((d, i) => <path class={`t${i + 1}`} d={d} />)}
+          </g>
+        </svg>
+      </div>
+      <svg class="pres__svg" viewBox={vb} role="group" aria-label="Mapa de Venezuela por estados">
+        <defs>
+          <clipPath id="pres-clip">{con.map((e) => <use href={`#pres-${e.id}`} />)}</clipPath>
+          <pattern id="pres-rayas" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v7" /></pattern>
+        </defs>
+        <path class="pres__zona" d={ESEQUIBO} />
+        <path class="pres__islas" d={DEPENDENCIAS} />
+        {sin.map((e) => <path class="pres__estado pres__estado--sin" d={e.d} />)}
+        {con.map((e) => (
+          <a class="pres__estado" href={e.href} data-estado={e.id} aria-label={e.nombre} {...ext}>
+            <path id={`pres-${e.id}`} d={e.d} />
+          </a>
+        ))}
+        <path class="pres__contorno" d={CONTORNO} />
+        <use class="pres__elegido" data-elegido />
+      </svg>
+      <span class="pres__zona-rotulo" aria-hidden="true">{presencia.zona}</span>
+      <div class="pres__ondas" aria-hidden="true"><span></span><span></span><span></span><span class="pres__frente"></span></div>
+      <div class="pres__sede">
+        <span class="pres__iso"><Logo name={false} size={40} /></span>
+        <span class="pres__rotulo label">{presencia.sede.rotulo}</span>
+      </div>
+    </div>
+
+    <div class="pres__ficha">
+      <label class="pres__campo">
+        <span class="pres__etiqueta label">{presencia.etiqueta}</span>
+        <select class="pres__select" data-select>
+          <option value="" data-href={general} data-texto={presencia.ayuda}>{presencia.elegir}…</option>
+          {con.map((e) => <option value={e.id} data-href={e.href} data-texto={e.atiende}>{e.nombre}</option>)}
+        </select>
+      </label>
+      {/* sin JS: la misma lista, como enlaces directos */}
+      <details class="pres__lista">
+        <summary class="pres__resumen label">{presencia.elegir}</summary>
+        <ul role="list">
+          {con.map((e) => <li><a class="link" href={e.href} {...ext}>{e.nombre}<span class="sr-only"> por WhatsApp {nuevaPestana}</span></a></li>)}
+        </ul>
+      </details>
+      <p class="pres__texto" aria-live="polite"><span class="sr-only" data-nombre></span><span data-texto>{presencia.ayuda}</span></p>
+      <Button href={general} icon="whatsapp" iconPosition="start" class="pres__btn" data-boton>{presencia.boton}</Button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/contrae.js';
+  import { onPage, env, getLenis } from '../../scripts/engine.js';
+
+  // Elegir un estado (mapa o lista) llena la ficha: el select (que hace de título), la línea y el enlace de WhatsApp con "escribo desde
+  // {estado}". Los datos van en las <option> (los pone el build; la primera, "Elija su estado…", vuelve a la ficha inicial). En el mapa, el
+  // clic deja de navegar: sin JS, cada estado es su propio enlace de WhatsApp.
+  onPage(() => {
+    const root = document.querySelector('#presencia');
+    if (!root) return;
+    const select = root.querySelector<HTMLSelectElement>('[data-select]')!;
+    const nombre = root.querySelector<HTMLElement>('p [data-nombre]')!;
+    const texto = root.querySelector<HTMLElement>('p [data-texto]')!;
+    const boton = root.querySelector<HTMLAnchorElement>('[data-boton]')!;
+    const elegido = root.querySelector<SVGUseElement>('[data-elegido]')!;
+    const ficha = root.querySelector<HTMLElement>('.pres__ficha')!;
+    let actual: Element | null = null;
+
+    const elegir = (id: string) => {
+      const op = select.querySelector<HTMLOptionElement>(`option[value="${id}"]`);
+      if (!op) return;
+      select.value = id;
+      nombre.textContent = id ? `${op.textContent}. ` : ''; // el select ya lo muestra; el anuncio (aria-live) lo necesita
+      texto.textContent = op.dataset.texto!;
+      boton.href = op.dataset.href!;
+      actual?.classList.remove('is-elegido');
+      actual = id ? root.querySelector(`[data-estado="${id}"]`) : null;
+      actual?.classList.add('is-elegido');
+      if (id) elegido.setAttribute('href', `#pres-${id}`);
+      else elegido.removeAttribute('href');
+    };
+
+    select.addEventListener('change', () => elegir(select.value));
+    root.querySelector('.pres__svg')!.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<SVGAElement>('[data-estado]');
+      if (!a) return;
+      e.preventDefault();
+      elegir(a.dataset.estado!);
+      // con teclado (clic sin puntero, detail 0) el foco pasa al botón; en el teléfono la ficha va debajo del mapa: que se vea entera
+      if ((e as MouseEvent).detail === 0) boton.focus();
+      else if (!getLenis()) ficha.scrollIntoView({ block: 'nearest', behavior: env.reduced ? 'auto' : 'smooth' });
+    });
+  });
+</script>
+
+<style>
+  /* ---------- maquetación: <1024 px un bloque (cabecera, mapa, ficha); desde 1024 px, cabecera y ficha a la izquierda y el mapa a la derecha ---------- */
+  .pres__in { display: grid; grid-template-areas: 'head' 'mapa' 'ficha'; gap: clamp(24px, 4vw, 40px); }
+  /* cabecera y ficha por encima del mapa: el frente de la ola pasa por detrás del texto */
+  .pres__head, .pres__ficha { position: relative; z-index: 1; }
+  .pres__head { grid-area: head; }
+  .pres__head .lead { margin-top: 1.25rem; }
+  .pres__mapa { grid-area: mapa; }
+  .pres__ficha { grid-area: ficha; }
+  @media (min-width: 1024px) {
+    .pres__in { grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr); grid-template-rows: auto 1fr; grid-template-areas: 'head mapa' 'ficha mapa'; column-gap: clamp(40px, 5vw, 72px); row-gap: 36px; }
+    .pres__mapa { align-self: center; }
+    .pres__ficha { align-self: start; }
+  }
+
+  /* ---------- mapa ---------- */
+  .presencia { overflow: clip; } /* el frente de la ola pasa de la caja del mapa: se corta en el borde de la banda, no en el mapa */
+  .pres__mapa {
+    --onda: rgb(125 221 243 / 0.6); /* --accent con alfa */
+    position: relative; aspect-ratio: var(--ar); isolation: isolate;
+  }
+  .pres__escarcha, .pres__svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pres__escarcha svg { width: 100%; height: 100%; }
+  .pres__escarcha { pointer-events: none; }
+  /* tonos de la escarcha (manual: navy, azul, azul medio, cian y el cian claro), del fondo al más claro */
+  .t0 { fill: #14275d; }
+  .t1 { fill: #1a3b7c; }
+  .t2 { fill: #1c5596; }
+  .t3 { fill: #0f76ab; }
+  .t4 { fill: #109fc6; }
+  .t5 { fill: #6fcbe3; }
+
+  .pres__zona { fill: url(#pres-rayas); stroke: rgb(125 221 243 / 0.45); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  #pres-rayas path { stroke: rgb(125 221 243 / 0.4); stroke-width: 1.4; }
+  .pres__islas { fill: rgb(255 255 255 / 0.55); }
+  .pres__contorno { fill: none; stroke: var(--white); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .pres__estado path { fill: transparent; stroke: rgb(255 255 255 / 0.22); stroke-width: 0.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill var(--d-1) var(--ease-brand); }
+  .pres__estado--sin { fill: rgb(255 255 255 / 0.04); stroke: rgb(255 255 255 / 0.18); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+  .pres__estado { cursor: pointer; }
+  .pres__estado:focus { outline: none; }
+  /* hover, foco y elegido: velo cian (la escarcha se aclara, no se agrisa) */
+  .pres__estado.is-elegido path { fill: rgb(125 221 243 / 0.3); }
+  .pres__estado:focus-visible path { fill: rgb(125 221 243 / 0.3); stroke: var(--accent); stroke-width: 3; }
+  @media (hover: hover) and (pointer: fine) {
+    .pres__estado:hover path { fill: rgb(125 221 243 / 0.22); }
+  }
+  .pres__elegido { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .pres__elegido:not([href]) { display: none; }
+
+  .pres__zona-rotulo {
+    position: absolute; left: var(--zx); top: var(--zy); translate: -50% -50%; max-width: 6.5em; pointer-events: none;
+    font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: clamp(0.6rem, 0.5rem + 0.35vw, 0.78rem);
+    line-height: 1.2; text-align: center; color: var(--muted);
+  }
+
+  /* ondas: anillos concéntricos en Maracay (diámetro en % del ancho del mapa; aspect-ratio los deja redondos) */
+  .pres__ondas { position: absolute; inset: 0; pointer-events: none; }
+  /* resplandor frío alrededor de la sede (estático y muy suave, encima de la escarcha) */
+  .pres__ondas::before {
+    content: ''; position: absolute; left: var(--sx); top: var(--sy); width: 70%; aspect-ratio: 1; translate: -50% -50%;
+    background: radial-gradient(closest-side, rgb(125 221 243 / 0.14), rgb(125 221 243 / 0.05) 55%, transparent);
+  }
+  .pres__ondas span {
+    position: absolute; left: var(--sx); top: var(--sy); width: var(--d); aspect-ratio: 1; translate: -50% -50%;
+    border: 1px solid var(--onda); border-radius: 50%; opacity: var(--o);
+  }
+  .pres__ondas span:nth-child(1) { --d: 15%; --o: 0.9; --i: 0; background: radial-gradient(closest-side, rgb(125 221 243 / 0.16), transparent); }
+  .pres__ondas span:nth-child(2) { --d: 27%; --o: 0.6; --i: 1; }
+  .pres__ondas span:nth-child(3) { --d: 40%; --o: 0.35; --i: 2; }
+  /* frente de la ola: viaja con el borde de la escarcha mientras cubre el país (diámetro = el del círculo final del clip-path, 110 % de
+     √((w²+h²)/2) → 1,1 · 0,8805 · 2 = 193,7 % del ancho con el viewBox de 1000×742) y se apaga al llegar: en reposo no se ve */
+  .pres__ondas .pres__frente { --d: 193.7%; --o: 0; border-width: 2px; border-color: rgb(125 221 243 / 0.7); }
+
+  /* sede: disco blanco con el isotipo en los colores del manual (sobre blanco, como en el boceto) y el rótulo encima de la costa */
+  .pres__sede { position: absolute; left: var(--sx); top: var(--sy); width: 0; height: 0; pointer-events: none; } /* el toque pasa a los estados de debajo (Aragua, Carabobo, La Guaira, Distrito Capital) */
+  .pres__iso {
+    position: absolute; left: 0; top: 0; translate: -50% -50%; display: grid; place-items: center;
+    width: clamp(34px, 4.4vw, 56px); aspect-ratio: 1; border-radius: 50%; background: var(--white);
+    box-shadow: 0 0 0 4px rgb(255 255 255 / 0.16), 0 6px 18px rgb(1 26 70 / 0.45);
+    --logo-aspa: var(--cyan); --logo-noche: #2a244a;
+  }
+  .pres__iso :global(.logo) { width: 74%; height: auto; }
+  .pres__rotulo {
+    position: absolute; left: clamp(20px, 2.6vw, 34px); bottom: clamp(10px, 1.4vw, 18px); white-space: nowrap;
+    padding: 0.2em 0.6em; border-radius: var(--radius); background: rgb(1 26 70 / 0.78);
+    font-size: clamp(0.72rem, 0.62rem + 0.4vw, 0.95rem); color: var(--white);
+  }
+
+  /* ---------- ficha ---------- */
+  .pres__ficha {
+    display: grid; gap: 16px; padding: clamp(18px, 2.4vw, 28px);
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  }
+  .pres__campo { position: relative; display: none; gap: 8px; }
+  :global(html.js) .pres__campo { display: grid; }
+  :global(html.js) .pres__lista { display: none; }
+  .pres__etiqueta { font-size: var(--step--1); color: var(--muted); }
+  .pres__campo::after { /* flecha del select */
+    content: ''; position: absolute; right: 20px; bottom: 25px; width: 10px; height: 10px; pointer-events: none;
+    border: solid var(--accent); border-width: 0 2px 2px 0; rotate: 45deg;
+  }
+  /* el select hace de título de la ficha: el estado elegido se lee grande */
+  .pres__select {
+    appearance: none; width: 100%; min-height: 60px; padding: 0 52px 0 16px; cursor: pointer;
+    background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.3); border-radius: var(--radius);
+    font-family: var(--font-display); font-stretch: 100%; font-weight: 700; font-size: var(--step-2); letter-spacing: -0.01em; color: var(--heading);
+  }
+  .pres__select option { font-size: 1rem; font-weight: 500; background: var(--ink); color: var(--white); }
+  @media (hover: hover) and (pointer: fine) {
+    .pres__select:hover { border-color: var(--accent); }
+  }
+  .pres__resumen { display: flex; align-items: center; min-height: var(--tap); cursor: pointer; color: var(--link); }
+  .pres__lista ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; margin-top: 8px; }
+  .pres__lista a { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .pres__texto { min-height: 3.2em; color: var(--muted); }
+  .pres__ficha :global(.pres__btn) { justify-self: start; }
+  @media (max-width: 479px) {
+    .pres__ficha :global(.pres__btn) { justify-self: stretch; }
+  }
+
+  /* ---------- "Ondas de frío" (puerta única; por defecto, el estado final) ---------- */
+  @keyframes pres-onda { from { scale: 0.12; opacity: 0; } 30% { opacity: 1; } }
+  @keyframes pres-frente { from { scale: 0.027; opacity: 0; } 8% { opacity: 1; } 70% { opacity: 0.7; } to { opacity: 0; } }
+  @keyframes pres-giro { from { rotate: -160deg; scale: 0.55; } }
+  @keyframes pres-cubrir { from { clip-path: circle(3% at var(--sx) var(--sy)); } to { clip-path: circle(110% at var(--sx) var(--sy)); } }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      :global(:root:not(.calm):not(.is-lite)) .pres__mapa { view-timeline: --pres block; }
+      :global(:root:not(.calm):not(.is-lite)) .pres__ondas span {
+        animation: pres-onda linear both; animation-duration: auto; animation-timeline: --pres;
+        animation-range: cover calc(2% + var(--i) * 5%) cover calc(18% + var(--i) * 5%);
+      }
+      /* el frente y la escarcha comparten curva (linear) y rango: el anillo va justo en el borde del círculo */
+      :global(:root:not(.calm):not(.is-lite)) .pres__ondas .pres__frente { animation-name: pres-frente; animation-range: cover 15% cover 40%; }
+      :global(:root:not(.calm):not(.is-lite)) .pres__iso {
+        animation: pres-giro linear both; animation-duration: auto; animation-timeline: --pres; animation-range: entry 0% cover 22%;
+      }
+      :global(:root:not(.calm):not(.is-lite)) .pres__escarcha {
+        animation: pres-cubrir linear both; animation-duration: auto; animation-timeline: --pres; animation-range: cover 15% cover 40%;
+      }
+    }
+  }
+</style>

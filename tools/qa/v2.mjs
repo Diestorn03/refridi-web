@@ -102,7 +102,7 @@ const ESCENAS = {
   home: [['Azotea', '#inicio'], ['Nosotros (cabecera)', '#nosotros'], ['Apertura', '.apertura__pista'], ['Pilares', '.pilares'], ['Criterio (cabecera)', '#criterio'],
     ['Pull-down', '.pull__pista'], ['Servicios (cabecera)', '#servicios'], ['Despiece', '.despiece__pista'], ['Vidrios', '.filas'], ['Cortina', '.cava__pista'],
     ['Sectores', '.cava__sectores'], ['Clientes', '#clientes'], ['Relevo', '#calidad'], ['Anaquel', '#repuestos'], ['Marcas', '#repuestos .deriva'],
-    ['Aula', '#academia'], ['Consigna', '#contacto'], ['Pie', 'body > footer']],
+    ['Presencia', '#presencia'], ['Aula', '#academia'], ['Consigna', '#contacto'], ['Pie', 'body > footer']],
   ficha: [['Salida', '#servicio'], ['Alcance', '#alcance'], ['Clave', '#clave'], ['Relacionados', '#relacionados'], ['Consigna', '#contacto'], ['Pie', 'body > footer']],
 };
 const tops = (lista) => js(`(${JSON.stringify(lista)}).map(([n, s]) => { const el = document.querySelector(s); return el ? [n, Math.round(el.getBoundingClientRect().top + scrollY)] : null; }).filter(Boolean).sort((a, b) => a[1] - b[1])`);

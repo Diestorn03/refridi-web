@@ -24,6 +24,7 @@ Fotos y logos: Diego autorizó el 2026-10-07 usar las fotos del IG del cliente y
 
 - `src/data/site.js`: todo lo que el sitio dice (NAP, RIF, WhatsApp por línea, cifras, servicios, sectores, promesa, calidad, repuestos, academia). Cada dato pendiente lleva `POR CONFIRMAR Qn`.
 - `src/data/logos.js`: los logos del brochure (35 clientes, 26 marcas, FONDOIN y ARIR).
+- `src/data/presencia.json`: el mapa de presencia del home (#presencia): textos, sede y, por estado, si tiene presencia y a qué línea de WhatsApp escribe. La geometría (`src/data/mapa-ve.js`, Natural Earth) y la escarcha se regeneran con `node tools/mapa.mjs` (la cabecera dice cómo bajar los insumos).
 - `src/styles/tokens.css`: la paleta del manual, los temas (`light` / `brand` / `dark`), tipo, espacio y la curva `brand`.
 - `src/components/chrome/Logo.astro`: el logo oficial en vector (trazados del PDF del manual, sin redibujar).
 - `src/scripts/engine.js`: motor de movimiento. Las escenas ligadas al scroll son CSS (`animation-timeline`), cada una en su componente.
@@ -46,5 +47,6 @@ Fotos y logos: Diego autorizó el 2026-10-07 usar las fotos del IG del cliente y
 | Q22 | Pin de Google Maps | Enlace de búsqueda por dirección |
 | Q25 | ¿Fotos reales o hechas con IA? Dos del brochure (portada y chillers) traen la marca de agua de Gemini | Recortadas sin la marca, en el hero, la ficha de proyectos y #calidad |
 | Q26 | Licencia web de Coolvetica y Euclid Circular A (las fuentes del manual) | Archivo y Figtree, libres, ajustadas al tono del manual |
+| — | Estados donde trabajan y la línea de cada uno (mapa de presencia) | Los 24 con presencia y la línea de Servicios (brochure p5: "Alcance en todo el territorio nacional"), en `src/data/presencia.json` |
 
 Respondidas con el manual y el brochure (2026-10-21): Q6 (sede oficial de la Academia ARIR), Q7 (logo en vector), Q9 (Refridi, C.A., RIF J-30634792-5), Q11 (mantenimiento 24/7, preventivo y correctivo), Q12 (alcance en todo el territorio nacional), Q14 (personal acreditado por FONDOIN) y, en parte, Q4, Q5, Q10 y Q13.
