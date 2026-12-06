@@ -15,6 +15,7 @@ import Icon from '../ui/Icon.astro';
 import { brand, contact, lines, wa, waText, legal, social, services, nav, demo } from '../../data/site.js';
 import { url, ext, nuevaPestana } from '../../lib/url.js';
 import { waPagina } from './wa-pagina.js';
+import { pagina } from '../../data/cotizador.js';
 
 const nueva = ` ${nuevaPestana}`;
 const whats = [
@@ -23,7 +24,8 @@ const whats = [
   { line: lines.academia, href: wa('academia', waText.academia) },
 ];
 const pages = services.map((s) => ({ href: url(`/servicios/${s.slug}/`), label: s.name }));
-const anclas = nav.slice(1, -1).map((n) => ({ href: url(n.path), label: n.label })); // Nosotros, Clientes, Repuestos, Academia
+const anclas = nav.filter((n) => n.path.startsWith('/#')).slice(1, -1).map((n) => ({ href: url(n.path), label: n.label })); // Nosotros, Clientes, Repuestos, Academia
+const cotizar = nav.find((n) => n.destacado); // va al final de la columna de servicios, con el nombre de la herramienta
 const redes = [
   { href: social.instagram, icon: 'instagram', label: 'Instagram', handle: social.instagramHandle },
   { href: social.tiktok, icon: 'tiktok', label: 'TikTok', handle: '@refridi' },
@@ -68,6 +70,7 @@ const redes = [
         <h2 class="pie__h">Servicios</h2>
         <ul class="pie__list">
           {pages.map((p) => <li><a href={p.href}>{p.label}</a></li>)}
+          {cotizar && <li><a class="pie__coti" href={url(cotizar.path)}>{pagina.eyebrow}</a></li>}
         </ul>
         <h2 class="pie__h pie__h--2">Refridi</h2>
         <ul class="pie__list">
@@ -119,6 +122,7 @@ const redes = [
   .pie__dos { display: grid; line-height: 1.25; }
   .pie__num { font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-variant-numeric: tabular-nums; font-size: var(--step--1); color: var(--muted); }
   .pie__dato { color: var(--fg); overflow-wrap: anywhere; }
+  .pie__list a.pie__coti { color: var(--link); font-weight: 600; }
   @media (hover: hover) and (pointer: fine) {
     .pie__list a:hover > span:not(.pie__dos), .pie__list a:hover .pie__dos > :first-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
   }

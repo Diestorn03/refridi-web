@@ -1,0 +1,555 @@
+---
+/*
+  /cotizador/ (Pro Max): "El cliente elige su equipo y lo que necesita, ve el servicio recomendado y se lo envía ya armado por WhatsApp".
+  Datos y textos: src/data/cotizador.json (lo edita el cliente); reglas y mensaje: src/data/cotizador.js (probado en tests/cotizador.test.mjs).
+  Un solo <form> con 3 <fieldset> (equipo → necesidad → detalles) y, a la derecha (≥1024 px) o debajo, el resumen vivo (dark): servicio
+  recomendado, su porqué, la ficha y "Enviar por WhatsApp" (wa() de la línea que atiende el caso: servicios o repuestos).
+  · Tarjetas: <label> con un radio REAL dentro (el indicador de la esquina es el propio input, foco y flechas nativos); ≥44 px.
+  · Estado en la URL (?equipo=&necesidad=&…&paso=): un enlace compartido abre igual. Lo restaura el script en línea que sigue al form, antes
+    del primer pintado. Nombre y empresa NO van a la URL (un enlace compartido no lleva datos personales). ?servicio=slug llega desde las
+    fichas: vale como recomendación hasta que se elige la necesidad.
+  · Sin JS: los 3 pasos a la vez y el resumen se queda en un enlace de WhatsApp genérico de servicios.
+  · Movimiento: el paso nuevo entra con opacity + translate (adelante desde la derecha, atrás desde la izquierda), solo dentro de la puerta
+    (no-preference, sin calm ni lite); el estado final es el por defecto. Nada ligado al scroll, nada en el primer pintado, 0 rAF en reposo.
+*/
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { pagina, pasos, equipos, necesidades, urgencias, estados, sectores, campos, enlace, mensaje, leer } from '../../data/cotizador.js';
+import { lines } from '../../data/site.js';
+import { ext, nuevaPestana } from '../../lib/url.js';
+
+// Íconos de equipo y de necesidad: 48×48, trazo, currentColor, decorativos. Dibujo propio en la línea de los de #repuestos (vista lateral).
+const glyph = {
+  cava: '<rect x="6" y="9" width="36" height="31" rx="1.5"/><path d="M3 40h42"/><rect x="25" y="17" width="12" height="23"/><path d="M34 26v5"/><rect x="10" y="14" width="11" height="6" rx="1"/><path d="M12.5 24v3M15.5 24v4M18.5 24v3"/>',
+  tunel: '<rect x="11" y="8" width="26" height="24" rx="1.5"/><path d="M16 32V19h16v13M19.5 19v6M22.5 19v6M25.5 19v6M28.5 19v6M24 11v5.5M21.6 12.4l4.8 2.7M21.6 15.1l4.8-2.7M2 32h44"/><rect x="3" y="26" width="6" height="6" rx=".5"/><rect x="39" y="26" width="6" height="6" rx=".5"/><circle cx="7" cy="36" r="2"/><circle cx="17.5" cy="36" r="2"/><circle cx="30.5" cy="36" r="2"/><circle cx="41" cy="36" r="2"/>',
+  chiller: '<rect x="4" y="18" width="40" height="18" rx="1.5"/><path d="M8 18v-6h12v6M28 18v-6h12v6M10 15h8M30 15h8"/><path d="M8 22v10M11 22v10M14 22v10M17 22v10M20 22v10"/><rect x="27" y="22" width="13" height="10" rx="1"/><path d="M30 27h7M8 36v4M40 36v4"/>',
+  rack: '<path d="M5 11h38M12 11v10M24 11v10M36 11v10"/><path d="M7 35v-9a5 5 0 0 1 10 0v9M19 35v-9a5 5 0 0 1 10 0v9M31 35v-9a5 5 0 0 1 10 0v9"/><path d="M4 35h40M4 40h40M7 35v5M24 35v5M41 35v5"/>',
+  unidad: '<rect x="5" y="8" width="38" height="30" rx="1.5"/><circle cx="19" cy="23" r="10"/><circle cx="19" cy="23" r="1.8"/><path d="M19 21.2c.4-3.6 2.3-6 5.3-6.6M20.6 23.9c2.9 2.1 4 4.9 3.1 7.8M17.4 23.9c-3.3 1.5-6.3 1.1-8.4-1"/><path d="M34 13v20M37.5 13v20"/><path d="M9 38v3M39 38v3"/>',
+  glicol: '<path d="M8 11a7 3 0 0 1 14 0v25a7 3 0 0 1-14 0Z"/><path d="M8 11a7 3 0 0 0 14 0"/><path d="M22 19h20v9"/><path d="M28 15.5v7l8-7v7ZM32 19v-6M29 13h6"/><path d="M42 33c-1.8 2.6-2.8 4.2-2.8 5.6a2.8 2.8 0 0 0 5.6 0c0-1.4-1-3-2.8-5.6Z"/>',
+  climatizacion: '<path d="M4 41V19L24 8l20 11v22"/><rect x="15" y="27" width="18" height="14"/><path d="M15 31.5h18M15 36h18M2 41h44"/><path d="M15 21c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0"/>',
+  comercial: '<rect x="11" y="4" width="26" height="38" rx="1.5"/><path d="M11 10h26"/><rect x="15" y="14" width="18" height="24" rx=".5"/><path d="M15 22h18M15 30h18M18 22v-4M21 22v-3M24 22v-4M19 30v-4M22.5 30v-3M30 18v8M14 42v3M34 42v3"/>',
+  otro: '<rect x="8" y="8" width="32" height="32" rx="2" stroke-dasharray="3.2 3.2"/><path d="M24 17v14M17 24h14"/>',
+  // necesidades
+  proyecto: '<rect x="5" y="4" width="31" height="28" rx="1"/><path d="M5 14h31M17 14v18M17 23h19"/><path d="M5 40h31M5 37v6M36 37v6M43 4v28M40 4h6M40 32h6"/>',
+  falla: '<path d="M24 6 44 40H4Z"/><path d="M24 18v11M24 34v.5"/>',
+  mantenimiento: '<rect x="6" y="9" width="36" height="33" rx="1.5"/><path d="M6 18h36M15 5v8M33 5v8"/><path d="m17 30 5 5 9-10"/>',
+  diagnostico: '<path d="M8 34a16 16 0 0 1 32 0"/><path d="M8 34h3M37 34h3M24 18v3M12.7 22.7l2.1 2.1M35.3 22.7l-2.1 2.1"/><circle cx="24" cy="34" r="2.2"/><path d="m25.5 32.4 7-8.4M5 41h38"/>',
+  restauracion: '<path d="M24 5 9 10v11c0 9.5 6.4 17.6 15 20 8.6-2.4 15-10.5 15-20V10Z"/><path d="M17 15h13a2.5 2.5 0 0 1 0 5H18a2.5 2.5 0 0 0 0 5h12a2.5 2.5 0 0 1 0 5H18"/>',
+  repuestos: '<path d="M24 6 40 14v20L24 42 8 34V14ZM8 14l16 8 16-8M24 22v20M16 10l16 8v6"/>',
+};
+const svg = (id) => `<svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">${glyph[id] ?? glyph.otro}</svg>`;
+
+// Escarcha de triángulos (manual p17, la de los cristales de #nosotros): celdas partidas por la diagonal, densas en la esquina superior
+// derecha y ralas hacia dentro, en los tonos del manual. Semilla fija: el mismo dibujo en cada build.
+const TONOS = ['#00a7c9', '#7dddf3', '#40a5c7', '#0072a3', '#124e92', '#b8eaf5'];
+function escarcha(semilla, cols, filas, C = 24) {
+  const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+  const tris = [];
+  for (let f = 0; f < filas; f++) for (let c = 0; c < cols; c++) {
+    const d = Math.hypot((cols - 1 - c) / cols, f / filas) / Math.SQRT2 * 1.5; // 0 en la esquina, ~1 en la diagonal opuesta
+    const [x0, y0, x1, y1] = [c * C, f * C, c * C + C, f * C + C];
+    const mitades = (c + f) % 2
+      ? [`${x0},${y0} ${x1},${y0} ${x0},${y1}`, `${x1},${y0} ${x1},${y1} ${x0},${y1}`]
+      : [`${x0},${y0} ${x1},${y0} ${x1},${y1}`, `${x0},${y0} ${x1},${y1} ${x0},${y1}`];
+    for (const p of mitades) if (azar() > d) tris.push({ p, t: TONOS[Math.floor(azar() * TONOS.length)], o: (Math.max(0.15, 1 - d) * (0.45 + azar() * 0.55)).toFixed(2) });
+  }
+  return { tris, vb: `0 0 ${cols * C} ${filas * C}` };
+}
+const escarchaResumen = escarcha(23, 10, 6);
+const escarchaPagina = escarcha(5, 14, 7);
+
+const vacio = leer({});
+const linea = lines.servicios;
+---
+<Base title={pagina.title} description={pagina.description}>
+  <section id="cotizador" class="section coti" data-theme="light" aria-labelledby="coti-title">
+    <svg class="coti__escarcha" viewBox={escarchaPagina.vb} aria-hidden="true" focusable="false">{escarchaPagina.tris.map((t) => <polygon points={t.p} fill={t.t} opacity={t.o} />)}</svg>
+    <div class="container">
+      <header class="section__head coti__head">
+        <p class="eyebrow">{pagina.eyebrow}</p>
+        <h1 id="coti-title">{pagina.h1}</h1>
+        <p class="lead">{pagina.lead}</p>
+      </header>
+
+      <div class="coti__grid">
+        <div class="coti__main" id="coti-pasos">
+          <ol class="pasos" role="list" aria-label="Pasos" data-pasos>
+            {pasos.map((p, i) => (
+              <li class="pasos__item">
+                <a class="pasos__btn" href={`#paso-${p.id}`} data-ir={i + 1} aria-current={i === 0 ? 'step' : undefined}>
+                  <span class="pasos__num" aria-hidden="true"><span class="pasos__n">{i + 1}</span><Icon name="check" size={16} stroke={2.2} class="pasos__check" /></span>
+                  <span class="pasos__txt">
+                    <span class="pasos__nombre"><span class="sr-only">Paso {i + 1}: </span>{p.nombre}</span>
+                    <span class="pasos__valor" data-valor={p.id} data-vacio={i === 2 ? 'Opcionales' : 'Sin elegir'}>{i === 2 ? 'Opcionales' : 'Sin elegir'}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+
+          <form class="coti__form" data-coti action="#resumen" novalidate>
+            <input type="hidden" name="servicio" />
+
+            <fieldset class="paso" id="paso-equipo" data-paso="1">
+              <legend class="paso__legend"><span class="paso__de">Paso 1 de 3</span><h2 class="paso__q" tabindex="-1">{pasos[0].pregunta}</h2></legend>
+              <p class="paso__ayuda">{pasos[0].ayuda}</p>
+              <div class="cartas cartas--equipo">
+                {equipos.map((e) => (
+                  <label class="carta">
+                    <input class="carta__radio" type="radio" name="equipo" value={e.id} aria-labelledby={`eq-${e.id}`} aria-describedby={`eq-${e.id}-d`} />
+                    <span class="carta__icono" aria-hidden="true" set:html={svg(e.id)} />
+                    <span class="carta__nombre" id={`eq-${e.id}`}>{e.nombre}</span>
+                    <span class="carta__detalle" id={`eq-${e.id}-d`}>{e.detalle}</span>
+                  </label>
+                ))}
+              </div>
+              <div class="paso__nav">
+                <button class="btn btn--solid paso__sig" type="button" data-ir="2">Continuar<Icon name="arrow-right" size={20} class="btn__icon" /></button>
+              </div>
+            </fieldset>
+
+            <fieldset class="paso" id="paso-necesidad" data-paso="2">
+              <legend class="paso__legend"><span class="paso__de">Paso 2 de 3</span><h2 class="paso__q" tabindex="-1">{pasos[1].pregunta}</h2></legend>
+              <p class="paso__ayuda">{pasos[1].ayuda}</p>
+              <div class="cartas cartas--necesidad">
+                {necesidades.map((n) => (
+                  <label class:list={['carta', 'carta--fila', `carta--${n.id}`]}>
+                    <input class="carta__radio" type="radio" name="necesidad" value={n.id} aria-labelledby={`ne-${n.id}`} aria-describedby={`ne-${n.id}-d`} />
+                    <span class="carta__icono" aria-hidden="true" set:html={svg(n.id)} />
+                    <span class="carta__nombre" id={`ne-${n.id}`}>{n.nombre}</span>
+                    <span class="carta__detalle" id={`ne-${n.id}-d`}>{n.detalle}</span>
+                  </label>
+                ))}
+              </div>
+              <div class="paso__nav">
+                <button class="paso__atras" type="button" data-ir="1"><Icon name="arrow-right" size={20} class="paso__atras-icon" />Atrás</button>
+                <button class="btn btn--solid paso__sig" type="button" data-ir="3">Continuar<Icon name="arrow-right" size={20} class="btn__icon" /></button>
+              </div>
+            </fieldset>
+
+            <fieldset class="paso" id="paso-detalles" data-paso="3">
+              <legend class="paso__legend"><span class="paso__de">Paso 3 de 3</span><h2 class="paso__q" tabindex="-1">{pasos[2].pregunta}</h2></legend>
+              <p class="paso__ayuda">{pasos[2].ayuda}</p>
+              <div class="campos">
+                <fieldset class="grupo">
+                  <legend class="campo__label">{campos.urgencia.etiqueta}</legend>
+                  <div class="pildoras">
+                    {urgencias.map((u) => <label class="pildora"><input type="radio" name="urgencia" value={u.id} /><span>{u.nombre}</span></label>)}
+                  </div>
+                </fieldset>
+                <fieldset class="grupo">
+                  <legend class="campo__label">{campos.sector.etiqueta}</legend>
+                  <div class="pildoras">
+                    {sectores.map((s) => <label class="pildora"><input type="radio" name="sector" value={s.id} /><span>{s.nombre}</span></label>)}
+                  </div>
+                </fieldset>
+                <div class="campo">
+                  <label class="campo__label" for="c-estado">{campos.estado.etiqueta}</label>
+                  <select class="campo__input campo__select" id="c-estado" name="estado">
+                    <option value="">{campos.estado.vacio}</option>
+                    {estados.map((e) => <option>{e}</option>)}
+                  </select>
+                </div>
+                <div class="campo">
+                  <label class="campo__label" for="c-capacidad">{campos.capacidad.etiqueta}</label>
+                  <input class="campo__input" id="c-capacidad" name="capacidad" type="text" maxlength={campos.capacidad.max} placeholder={campos.capacidad.ejemplo} autocomplete="off" />
+                </div>
+                <div class="campo">
+                  <label class="campo__label" for="c-nombre">{campos.nombre.etiqueta}</label>
+                  <input class="campo__input" id="c-nombre" name="nombre" type="text" maxlength={campos.nombre.max} autocomplete="name" />
+                </div>
+                <div class="campo">
+                  <label class="campo__label" for="c-empresa">{campos.empresa.etiqueta}</label>
+                  <input class="campo__input" id="c-empresa" name="empresa" type="text" maxlength={campos.empresa.max} autocomplete="organization" />
+                </div>
+              </div>
+              <div class="paso__nav">
+                <button class="paso__atras" type="button" data-ir="2"><Icon name="arrow-right" size={20} class="paso__atras-icon" />Atrás</button>
+                <a class="btn btn--solid paso__sig paso__revisar" href="#resumen">Revisar y enviar<Icon name="arrow-right" size={20} class="btn__icon" /></a>
+              </div>
+            </fieldset>
+          </form>
+          {/* Antes del primer pintado: la URL vuelve a poner el estado (namedItem: un nombre raro como "length" no toca nada) y el paso. */}
+          <script is:inline>
+            (function () {
+              var f = document.querySelector('[data-coti]'), q = new URLSearchParams(location.search), p = q.get('paso');
+              q.forEach(function (v, k) { var el = k !== 'paso' && f.elements.namedItem(k); if (el) el.value = v; });
+              f.dataset.paso = /^[123]$/.test(p) ? p : '1';
+              f.querySelectorAll('.paso').forEach(function (s) { s.hidden = s.dataset.paso !== f.dataset.paso; });
+            })();
+          </script>
+        </div>
+
+        <aside id="resumen" class="resumen" data-theme="dark" aria-label="Resumen de su solicitud" data-resumen>
+          <svg class="resumen__escarcha" viewBox={escarchaResumen.vb} aria-hidden="true" focusable="false">{escarchaResumen.tris.map((t) => <polygon points={t.p} fill={t.t} opacity={t.o} />)}</svg>
+
+          {/* primero la respuesta (servicio, porqué y el botón), después lo elegido: así el botón queda a la vista sin bajar */}
+          <div class="resumen__rec solo-js" aria-live="polite" data-rec>
+            <h2 class="resumen__titulo">Le recomendamos</h2>
+            <p class="resumen__servicio" data-rec-titulo data-vacio="Elija su equipo y lo que necesita">Elija su equipo y lo que necesita</p>
+            <p class="resumen__porque" data-rec-porque data-vacio="Con esas dos respuestas le decimos qué servicio le corresponde y qué línea lo atiende.">Con esas dos respuestas le decimos qué servicio le corresponde y qué línea lo atiende.</p>
+            <a class="resumen__ficha" href="#" data-rec-href hidden><span data-rec-enlace>Ver el servicio</span><Icon name="arrow-right" size={18} class="resumen__ficha-icon" /></a>
+          </div>
+          <div class="resumen__rec resumen__sinjs">
+            <h2 class="resumen__titulo">Cotice por WhatsApp</h2>
+            <p class="resumen__porque">Elija su equipo y lo que necesita, y escríbanos: le respondemos con el servicio que le corresponde.</p>
+          </div>
+
+          <div class="resumen__accion">
+            <a class="btn btn--solid btn--lg resumen__wa" href={enlace(vacio)} data-wa {...ext}>
+              <Icon name="whatsapp" size={22} class="btn__icon" />
+              <span class="btn__label">Enviar por WhatsApp<span class="sr-only"> {nuevaPestana}</span></span>
+            </a>
+            <p class="resumen__nota">Se abre WhatsApp con el mensaje listo para la línea de <span data-linea>{linea.label}</span> (<span class="num" data-linea-num>{linea.display}</span>). Usted lo revisa antes de enviarlo.</p>
+          </div>
+
+          <div class="resumen__sol solo-js">
+            <h3 class="resumen__sub">Su solicitud</h3>
+            <dl class="resumen__lista">
+              {pasos.map((p, i) => (
+                <div class="resumen__fila">
+                  <dt>{p.nombre}</dt>
+                  <dd class="is-vacio" data-valor={p.id} data-vacio={i === 2 ? 'Opcionales' : 'Sin elegir'}>{i === 2 ? 'Opcionales' : 'Sin elegir'}</dd>
+                  <button class="resumen__cambiar" type="button" data-ir={i + 1}>Cambiar<span class="sr-only"> {p.nombre.toLowerCase()}</span></button>
+                </div>
+              ))}
+            </dl>
+            <details class="resumen__msg">
+              <summary>Ver el mensaje</summary>
+              <p class="resumen__burbuja" data-msg>{mensaje(vacio)}</p>
+            </details>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { onPage } from '../../scripts/engine.js';
+  import { leer, recomendar, mensaje, enlace, equipos, necesidades, urgencias, sectores } from '../../data/cotizador.js';
+  import { lines } from '../../data/site.js';
+  import { url } from '../../lib/url.js';
+
+  onPage(({ env, scrollToTarget }) => {
+    const form = document.querySelector<HTMLFormElement>('[data-coti]');
+    const res = document.querySelector<HTMLElement>('[data-resumen]');
+    if (!form || !res) return;
+    const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
+    const secciones = [...form.querySelectorAll<HTMLElement>('.paso')];
+    const items = [...document.querySelectorAll<HTMLElement>('.pasos__item')];
+    const nombre = (lista: { id: string; nombre: string }[], id: string) => lista.find((x) => x.id === id)?.nombre ?? '';
+    const quieto = () => env.reduced || env.lite;
+    let paso = +(form.dataset.paso ?? 1);
+
+    // URL: solo en 'change' y al cambiar de paso (Safari limita replaceState a ~100 cada 30 s: nunca por tecla). Sin nombre ni empresa.
+    const guardar = () => {
+      const sel = leer(new FormData(form));
+      const q = new URLSearchParams();
+      for (const k of ['servicio', 'equipo', 'necesidad', 'urgencia', 'sector', 'estado', 'capacidad'] as const) if (sel[k]) q.set(k, sel[k]);
+      if (paso > 1) q.set('paso', String(paso));
+      const s = q.toString();
+      history.replaceState(history.state, '', `${location.pathname}${s ? `?${s}` : ''}`);
+    };
+
+    let ultimo = '';
+    const pintar = () => {
+      const sel = leer(new FormData(form));
+      const rec = recomendar(sel);
+      const valores: Record<string, string> = {
+        equipo: nombre(equipos, sel.equipo),
+        necesidad: nombre(necesidades, sel.necesidad),
+        detalles: [nombre(urgencias, sel.urgencia), sel.estado, sel.capacidad, nombre(sectores, sel.sector)].filter(Boolean).join(' · '),
+      };
+      document.querySelectorAll<HTMLElement>('[data-valor]').forEach((el) => {
+        el.textContent = valores[el.dataset.valor!] || el.dataset.vacio!;
+        el.classList.toggle('is-vacio', !valores[el.dataset.valor!]);
+      });
+      items.forEach((li, i) => li.classList.toggle('is-hecho', !!valores[['equipo', 'necesidad', 'detalles'][i]]));
+
+      // recomendación: el título cambia con un asentado corto (WAAPI, una vez; nada con reduced / calm / lite)
+      const titulo = $('[data-rec-titulo]');
+      const nuevo = rec?.titulo ?? titulo.dataset.vacio!;
+      res.classList.toggle('is-vacio', !rec);
+      if (nuevo !== ultimo) {
+        titulo.textContent = nuevo;
+        if (ultimo && !quieto()) titulo.animate([{ opacity: 0, transform: 'translateY(0.5rem)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(0.18, 0.05, 0.24, 1)' });
+        ultimo = nuevo;
+      }
+      const porque = $('[data-rec-porque]');
+      porque.textContent = rec?.porque ?? porque.dataset.vacio!;
+      const ficha = $<HTMLAnchorElement>('[data-rec-href]');
+      ficha.hidden = !rec;
+      if (rec) {
+        ficha.href = url(rec.href);
+        $('[data-rec-enlace]').textContent = rec.servicio ? 'Ver el servicio' : 'Ver los repuestos';
+      }
+      const linea = lines[(rec?.linea ?? 'servicios') as keyof typeof lines];
+      $('[data-linea]').textContent = linea.label;
+      $('[data-linea-num]').textContent = linea.display;
+      $<HTMLAnchorElement>('[data-wa]').href = enlace(sel);
+      $('[data-msg]').textContent = mensaje(sel);
+    };
+
+    // Pasos: el que se ve, el progreso (aria-current) y el foco en la pregunta. Al cambiar de paso, una entrada nueva en el historial: el
+    // botón Atrás del teléfono vuelve al paso anterior en vez de salir del cotizador.
+    const mostrar = (n: number) => {
+      paso = n;
+      form.dataset.paso = String(n);
+      secciones.forEach((s) => { s.hidden = s.dataset.paso !== String(n); });
+      items.forEach((li, i) => { const a = li.firstElementChild!; if (i + 1 === n) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+    };
+    const irA = (n: number, { historial = true } = {}) => {
+      n = Math.min(3, Math.max(1, n));
+      if (n === paso) return;
+      form.dataset.dir = n > paso ? 'adelante' : 'atras'; // solo con data-dir hay transición (el primer pintado no anima)
+      if (historial) history.pushState(history.state, '', location.href);
+      mostrar(n);
+      guardar();
+      const sec = secciones[n - 1];
+      $('.paso__q', sec).focus({ preventScroll: true });
+      // si la parte de arriba del cotizador quedó por encima de la ventana (móvil, o desde el resumen), se vuelve a ella
+      const top = document.getElementById('coti-pasos')!;
+      if (top.getBoundingClientRect().top < 0 || top.getBoundingClientRect().top > innerHeight * 0.6) scrollToTarget(top);
+    };
+    addEventListener('popstate', () => irA(+(new URLSearchParams(location.search).get('paso') ?? 1) || 1, { historial: false }));
+
+    // en captura: llega antes que el manejador de anclas del motor (los tramos del progreso son <a href="#paso-…"> para el modo sin JS)
+    let avance = 0;
+    document.addEventListener('click', (e) => {
+      const ir = (e.target as Element).closest<HTMLElement>('[data-ir]');
+      if (ir) { e.preventDefault(); irA(+ir.dataset.ir!); return; }
+      // con el ratón o el dedo, elegir una tarjeta de los pasos 1 y 2 avanza solo (con el teclado no: las flechas cambian la selección).
+      // Un clic en el <label> llega dos veces (label + radio): un solo avance.
+      if (!(e.target as Element).closest('.carta') || e.detail < 1 || paso > 2) return;
+      const destino = paso + 1;
+      clearTimeout(avance);
+      avance = window.setTimeout(() => irA(destino), quieto() ? 0 : 260);
+    }, true);
+    form.addEventListener('input', pintar);
+    form.addEventListener('change', guardar);
+    form.addEventListener('submit', (e) => e.preventDefault()); // Enter en un campo de texto no recarga la página
+
+    mostrar(paso);
+    pintar();
+  });
+</script>
+
+<style>
+  /* ---------- página ---------- */
+  .coti { padding-top: calc(var(--header-h) + clamp(24px, 3.5vw, 48px)); overflow: clip; }
+  .coti__head { margin-bottom: clamp(28px, 3.6vw, 48px); }
+  .coti__head h1 { font-size: var(--step-4); }
+  /* pantallas bajas (1366×640, 1280×800): cabecera compacta, así la recomendación y su botón entran en el primer viewport */
+  @media (min-width: 768px) and (max-height: 820px) {
+    .coti { padding-top: calc(var(--header-h) + 20px); }
+    .coti__head { margin-bottom: 24px; }
+    .coti__head h1 { font-size: var(--step-3); }
+    .coti__head .eyebrow { margin-bottom: 0.6rem; }
+    .coti__head .lead { font-size: var(--step-0); }
+  }
+  /* escarcha de la página: esquina superior derecha, tenue, detrás de todo */
+  .coti__escarcha { position: absolute; top: var(--header-h); right: 0; z-index: -1; width: min(52vw, 560px); height: auto; opacity: 0.22; pointer-events: none;
+    -webkit-mask-image: linear-gradient(200deg, #000 30%, transparent 75%); mask-image: linear-gradient(200deg, #000 30%, transparent 75%); }
+
+  .coti__grid { display: grid; gap: clamp(32px, 4vw, 56px); align-items: start; }
+  @media (min-width: 1024px) { .coti__grid { grid-template-columns: minmax(0, 1fr) clamp(320px, 30vw, 400px); } }
+  .coti__main { container-type: inline-size; min-width: 0; }
+
+  /* ---------- progreso: 3 tramos con barra; el actual en azul, los hechos en cian con su elección debajo ---------- */
+  .pasos { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 16px); margin-bottom: clamp(24px, 3vw, 36px); }
+  .pasos__btn { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; min-height: var(--tap); padding-top: 16px; color: var(--fg); border-radius: var(--radius); }
+  .pasos__btn::before, .pasos__btn::after { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--line); }
+  .pasos__btn::after { background: var(--cyan); transform-origin: left; scale: 0 1; transition: scale var(--d-2) var(--ease-brand), background-color var(--d-1) var(--ease-brand); }
+  .is-hecho .pasos__btn::after { scale: 1 1; }
+  .pasos__btn[aria-current]::after { scale: 1 1; background: var(--link); }
+  .pasos__num {
+    position: relative; display: grid; place-items: center; width: 30px; height: 30px; border: 1.5px solid color-mix(in srgb, var(--ink) 45%, var(--paper)); border-radius: var(--radius);
+    font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); font-variant-numeric: tabular-nums;
+    transition: background-color var(--d-1) var(--ease-brand), border-color var(--d-1) var(--ease-brand), color var(--d-1) var(--ease-brand);
+  }
+  .pasos__num :global(.pasos__check) { position: absolute; opacity: 0; }
+  .is-hecho .pasos__num { background: var(--cyan); border-color: var(--cyan); color: var(--ink); }
+  .is-hecho .pasos__n { opacity: 0; }
+  .is-hecho .pasos__num :global(.pasos__check) { opacity: 1; }
+  .pasos__btn[aria-current] .pasos__num { background: var(--link); border-color: var(--link); color: var(--white); }
+  .pasos__btn[aria-current] .pasos__n { opacity: 1; }
+  .pasos__btn[aria-current] .pasos__num :global(.pasos__check) { opacity: 0; }
+  .pasos__txt { display: grid; min-width: 0; line-height: 1.25; }
+  .pasos__nombre { font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); }
+  .pasos__valor { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--step--1); color: var(--muted); }
+  .is-hecho .pasos__valor { color: var(--fg); }
+  @media (hover: hover) and (pointer: fine) { .pasos__btn:hover .pasos__nombre { text-decoration: underline; text-underline-offset: 0.25em; } }
+  @media (max-width: 479px) {
+    .pasos__btn { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-top: 12px; }
+    .pasos__num { width: 26px; height: 26px; }
+  }
+
+  /* ---------- pasos ---------- */
+  .coti__form { margin: 0; }
+  .paso { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .paso[hidden] { display: none; }
+  .paso + .paso { margin-top: clamp(48px, 6vw, 80px); } /* sin JS: los 3 a la vez */
+  :global(html.js) .paso + .paso { margin-top: 0; }
+  .paso__legend { float: left; width: 100%; padding: 0; margin-bottom: 0.6rem; }
+  .paso__legend + * { clear: both; }
+  .paso__de { display: block; margin-bottom: 0.4rem; font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); color: var(--stroke); font-variant-numeric: tabular-nums; }
+  .paso__q { font-size: var(--step-2); max-width: 26ch; }
+  .paso__q:focus { outline: none; }
+  .paso__ayuda { margin-bottom: clamp(20px, 2.4vw, 28px); color: var(--muted); max-width: 52ch; }
+
+  .paso__nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 24px; margin-top: clamp(20px, 2.6vw, 32px); }
+  :global(html:not(.js)) .paso__nav { display: none; }
+  .paso__atras {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tap); margin-right: auto; padding: 0 4px; border-radius: var(--radius);
+    font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; color: var(--link);
+  }
+  .paso__atras :global(.paso__atras-icon) { rotate: 180deg; transition: translate var(--d-1) var(--ease-brand); }
+  @media (hover: hover) and (pointer: fine) { .paso__atras:hover :global(.paso__atras-icon) { translate: -0.25rem 0; } }
+  /* "Revisar y enviar": el resumen está debajo (<1024 px); a la derecha ya se ve */
+  @media (min-width: 1024px) { .paso__revisar { display: none; } }
+
+  /* ---------- tarjetas: label + radio real (el indicador de la esquina ES el input) ---------- */
+  .cartas { display: grid; gap: clamp(10px, 1.4vw, 16px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cartas--necesidad { grid-template-columns: minmax(0, 1fr); }
+  @container (min-width: 600px) {
+    .cartas--equipo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cartas--necesidad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .carta {
+    position: relative; isolation: isolate; overflow: clip; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem;
+    min-height: var(--tap); padding: clamp(14px, 1.6vw, 20px); padding-right: 46px; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    transition: background-color var(--d-1) var(--ease-brand), border-color var(--d-1) var(--ease-brand), box-shadow var(--d-1) var(--ease-brand), transform var(--d-1) var(--ease-brand);
+  }
+  /* esquina de escarcha: un triángulo cian que asoma al elegir (solo opacity + scale) y sobre el que queda el visto */
+  .carta::after {
+    content: ''; position: absolute; top: 0; right: 0; z-index: -1; width: 60px; height: 60px;
+    background: linear-gradient(225deg, var(--cyan) 50%, transparent 50.5%); transform-origin: top right; opacity: 0; scale: 0.4;
+    transition: opacity var(--d-1) var(--ease-brand), scale var(--d-2) var(--ease-brand);
+  }
+  .carta__radio {
+    position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; margin: 0; appearance: none; cursor: pointer;
+    border: 1.5px solid color-mix(in srgb, var(--ink) 50%, var(--paper)); border-radius: 50%; background: var(--paper);
+    transition: background-color var(--d-1) var(--ease-brand), border-color var(--d-1) var(--ease-brand);
+  }
+  .carta__radio:checked {
+    border-color: transparent; background: transparent no-repeat center / 18px
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23011a46' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E");
+  }
+  .carta__icono { display: block; width: clamp(38px, 3.4vw, 46px); margin-bottom: 0.4rem; color: var(--link); }
+  .carta__icono :global(svg) { width: 100%; height: auto; }
+  .carta__nombre { font-family: var(--font-display); font-stretch: 100%; font-weight: 650; font-size: clamp(1rem, 0.94rem + 0.3vw, 1.15rem); line-height: 1.15; color: var(--fg); hyphens: auto; overflow-wrap: break-word; }
+  .carta__detalle { font-size: var(--step--1); line-height: 1.4; color: var(--muted); }
+  .carta:has(:checked) { background: var(--paper); border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link), 0 14px 30px -20px rgb(1 26 70 / 0.55); }
+  .carta:has(:checked)::after { opacity: 1; scale: 1; }
+  /* foco: el anillo rodea la tarjeta (sin :has queda el del radio, de base.css) */
+  @supports selector(:has(*)) {
+    .carta__radio:focus-visible { outline: none; }
+    .carta:has(.carta__radio:focus-visible) { outline: 3px solid var(--stroke); outline-offset: 3px; }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .carta:hover { border-color: color-mix(in srgb, var(--link) 55%, var(--line)); background: color-mix(in srgb, var(--cyan) 7%, var(--surface)); }
+    .carta:has(:checked):hover { background: var(--paper); border-color: var(--link); }
+  }
+  .carta:active { transform: scale(0.98); transition-duration: 0s; }
+  /* necesidades: ícono a la izquierda */
+  .carta--fila { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; row-gap: 2px; }
+  .carta--fila .carta__icono { grid-row: 1 / span 2; width: 40px; margin: 0; }
+  .carta--fila .carta__nombre { align-self: end; }
+  .carta--fila .carta__detalle { align-self: start; }
+  .carta--falla .carta__icono { color: var(--danger); }
+  @media (max-width: 479px) {
+    .carta { padding: 14px; padding-right: 40px; }
+    .carta__radio { top: 10px; right: 10px; }
+    .carta--fila .carta__icono { width: 34px; }
+  }
+
+  /* ---------- detalles ---------- */
+  .campos { display: grid; gap: 20px 24px; }
+  @container (min-width: 600px) { .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grupo { grid-column: 1 / -1; } }
+  .grupo { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .campo { display: grid; align-content: start; }
+  .campo__label { display: block; padding: 0; margin-bottom: 8px; font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); color: var(--fg); }
+  .campo__input {
+    width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--ink) 50%, var(--paper)); border-radius: var(--radius);
+    background: var(--paper); color: var(--fg); font-size: var(--step-0);
+  }
+  .campo__input::placeholder { color: var(--muted); opacity: 1; }
+  .campo__input:focus-visible { outline: 3px solid var(--stroke); outline-offset: 1px; }
+  .campo__select {
+    appearance: none; padding-right: 44px; cursor: pointer;
+    background: var(--paper) no-repeat right 14px center / 16px
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23011a46' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  .pildoras { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pildora { position: relative; display: inline-flex; }
+  .pildora input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .pildora span {
+    display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 16px; border: 1px solid color-mix(in srgb, var(--ink) 50%, var(--paper)); border-radius: var(--radius);
+    background: var(--paper); font-weight: 500; transition: background-color var(--d-1) var(--ease-brand), color var(--d-1) var(--ease-brand), border-color var(--d-1) var(--ease-brand);
+  }
+  .pildora input:checked + span { background: var(--link); border-color: var(--link); color: var(--white); }
+  .pildora input:focus-visible + span { outline: 3px solid var(--stroke); outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) { .pildora input:not(:checked):hover + span { border-color: var(--link); color: var(--link); } }
+
+  /* ---------- resumen (dark): fijo a la derecha desde 1024 px si cabe en alto; debajo en móvil ---------- */
+  .resumen {
+    position: relative; isolation: isolate; overflow: clip; display: grid; gap: 24px;
+    padding: clamp(22px, 2.4vw, 32px); border-radius: var(--radius-lg); background: var(--bg-img) var(--bg); color: var(--fg);
+    box-shadow: 0 30px 60px -36px rgb(1 26 70 / 0.6);
+  }
+  @media (min-width: 1024px) and (min-height: 720px) { .resumen { position: sticky; top: calc(var(--header-h) + 24px); } }
+  .resumen__escarcha { position: absolute; top: 0; right: 0; z-index: -1; width: 70%; height: auto; opacity: 0.5; pointer-events: none;
+    -webkit-mask-image: linear-gradient(215deg, #000 20%, transparent 70%); mask-image: linear-gradient(215deg, #000 20%, transparent 70%); }
+  .resumen__titulo {
+    font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); letter-spacing: 0.01em; line-height: 1.3; color: var(--stroke);
+  }
+  .resumen__titulo::before { content: ''; display: inline-block; width: 28px; height: 3px; margin-right: 0.65em; vertical-align: 0.3em; background: var(--cyan); }
+  .resumen__accion { display: grid; gap: 12px; }
+  .resumen__sol { padding-top: 4px; }
+  .resumen__sub { margin-bottom: 6px; font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); line-height: 1.3; letter-spacing: 0.01em; color: var(--muted); }
+  .resumen__lista { margin: 0; border-top: 1px solid var(--line); }
+  .resumen__fila { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 48px; padding-block: 4px; border-bottom: 1px solid var(--line); font-size: var(--step--1); }
+  .resumen__fila dt { color: var(--muted); }
+  .resumen__fila dd { margin: 0; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .resumen__fila dd.is-vacio { font-weight: 400; color: var(--muted); }
+  .resumen__cambiar { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 2px; border-radius: var(--radius); color: var(--link); text-decoration: underline; text-underline-offset: 0.22em; }
+
+  .resumen__rec { display: grid; gap: 8px; }
+  .resumen__rec .resumen__titulo { margin-bottom: 6px; }
+  .resumen__etq { font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); color: var(--stroke); }
+  .resumen__servicio { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 760; font-size: var(--step-2); line-height: 1.05; letter-spacing: var(--display-track); color: var(--heading); text-wrap: balance; }
+  .is-vacio .resumen__servicio { font-size: var(--step-1); line-height: 1.15; color: var(--muted); }
+  .resumen__porque { color: var(--muted); line-height: 1.5; }
+  .resumen__ficha { display: inline-flex; align-items: center; gap: 0.4rem; justify-self: start; min-height: var(--tap); border-radius: var(--radius); color: var(--link); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+  .resumen__ficha[hidden] { display: none; }
+  .resumen__ficha :global(.resumen__ficha-icon) { transition: transform var(--d-1) var(--ease-brand); }
+  @media (hover: hover) and (pointer: fine) { .resumen__ficha:hover :global(.resumen__ficha-icon) { transform: translateX(0.25rem); } }
+
+  .resumen__wa { width: 100%; }
+  .resumen__nota { font-size: var(--step--1); line-height: 1.45; color: var(--muted); }
+  .resumen__msg summary {
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tap); cursor: pointer; list-style: none; border-radius: var(--radius);
+    font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); color: var(--link);
+  }
+  .resumen__msg summary::-webkit-details-marker { display: none; }
+  .resumen__msg summary::after { content: ''; width: 0.45em; height: 0.45em; margin-top: -0.2em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; transition: rotate var(--d-1) var(--ease-brand); }
+  .resumen__msg[open] summary::after { rotate: -135deg; margin-top: 0.2em; }
+  .resumen__burbuja {
+    margin-top: 8px; padding: 14px 16px; white-space: pre-line; overflow-wrap: anywhere;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 0; font-size: var(--step--1); line-height: 1.5;
+  }
+
+  /* sin JS: el resumen es un enlace genérico; con JS, la lista y la recomendación vivas */
+  :global(html.js) .resumen__sinjs { display: none; }
+  :global(html:not(.js)) .solo-js { display: none; }
+
+  /* ---------- movimiento: el paso nuevo entra (opacity + translate), solo dentro de la puerta; por defecto, estado final ---------- */
+  @keyframes paso-entrar { from { opacity: 0; translate: var(--desde) 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not(.calm):not(.is-lite)) .coti__form[data-dir] .paso:not([hidden]) { animation: paso-entrar var(--d-2) var(--ease-brand) both; }
+    .coti__form[data-dir='adelante'] { --desde: 2rem; }
+    .coti__form[data-dir='atras'] { --desde: -2rem; }
+  }
+</style>

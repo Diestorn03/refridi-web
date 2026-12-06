@@ -1,0 +1,100 @@
+{
+  "_fuente": "Cotizador de servicios (Pro Max). Textos [redactado sobre el brochure p5 y src/data/site.js]: POR CONFIRMAR con Refridi equipos, necesidades, reglas y cada 'porque'. Lo edita el panel; la lógica vive en cotizador.js y la prueba tests/cotizador.test.mjs.",
+
+  "pagina": {
+    "_fuente": "[redactado]",
+    "title": "Cotizador de servicios de refrigeración · Refridi",
+    "description": "Elija su equipo y lo que necesita: le recomendamos el servicio y su solicitud llega armada por WhatsApp, directo a la línea que la atiende.",
+    "eyebrow": "Cotizador de servicios",
+    "h1": "Su cotización, armada en tres pasos",
+    "lead": "Elija su equipo y lo que necesita. Le recomendamos el servicio y la solicitud llega por WhatsApp a la línea correcta, lista para cotizar.",
+    "nav": "Cotizar",
+    "entrada": "¿No sabe cuál necesita? Elija su equipo en el cotizador y le recomendamos el servicio.",
+    "entradaFicha": "Armar la cotización paso a paso"
+  },
+
+  "pasos": [
+    { "id": "equipo", "nombre": "Equipo", "pregunta": "¿Qué equipo necesita atender?", "ayuda": "Elija el más parecido. Si tiene varios, empiece por el principal." },
+    { "id": "necesidad", "nombre": "Necesidad", "pregunta": "¿Qué necesita?", "ayuda": "Con esto elegimos el servicio y la línea que lo atiende." },
+    { "id": "detalles", "nombre": "Detalles", "pregunta": "Unos detalles para cotizar mejor", "ayuda": "Todo es opcional. Lo que deje en blanco se lo preguntamos por WhatsApp." }
+  ],
+
+  "equipos": [
+    { "id": "cava", "nombre": "Cava cuarto", "detalle": "Conservación o congelación de producto", "enFrase": "una cava cuarto" },
+    { "id": "tunel", "nombre": "Túnel o cámara de congelación", "detalle": "Congelación rápida y almacenamiento en frío", "enFrase": "un túnel o cámara de congelación" },
+    { "id": "chiller", "nombre": "Chiller", "detalle": "Agua o glicol helado para procesos y climatización", "enFrase": "un chiller" },
+    { "id": "rack", "nombre": "Rack de compresores", "detalle": "Central de frío con compresores en paralelo", "enFrase": "un rack de compresores" },
+    { "id": "unidad", "nombre": "Unidad condensadora o evaporadora", "detalle": "El equipo de una cava, cámara o vitrina", "enFrase": "una unidad condensadora o evaporadora" },
+    { "id": "glicol", "nombre": "Sistema de glicol o amoníaco", "detalle": "Refrigeración industrial centralizada", "enFrase": "un sistema de glicol o amoníaco" },
+    { "id": "climatizacion", "nombre": "Climatización de almacén", "detalle": "Temperatura controlada en almacenes y centros de distribución", "enFrase": "la climatización de un almacén" },
+    { "id": "comercial", "nombre": "Refrigeración comercial", "detalle": "Vitrinas, neveras exhibidoras y muebles de supermercado", "enFrase": "equipos de refrigeración comercial" },
+    { "id": "otro", "nombre": "Otro equipo", "detalle": "Cuéntenos cuál en el mensaje", "enFrase": "un equipo de refrigeración" }
+  ],
+
+  "necesidades": [
+    { "id": "proyecto", "nombre": "Proyecto o instalación nueva", "detalle": "Del cálculo de carga térmica al arranque" },
+    { "id": "falla", "nombre": "Falla o reparación urgente", "detalle": "Equipo detenido o fuera de temperatura" },
+    { "id": "mantenimiento", "nombre": "Mantenimiento preventivo o plan", "detalle": "Rutinas programadas para evitar paradas" },
+    { "id": "diagnostico", "nombre": "Diagnóstico y eficiencia energética", "detalle": "Consume de más, falla seguido o no sostiene la temperatura" },
+    { "id": "restauracion", "nombre": "Restauración o corrosión", "detalle": "Serpentines, tuberías y gabinetes castigados" },
+    { "id": "repuestos", "nombre": "Repuestos", "detalle": "Compresores, válvulas, filtros, motores e instrumentos" }
+  ],
+
+  "reglas": [
+    {
+      "_nota": "La primera que coincide manda. Sin 'equipos', vale para cualquier equipo. 'servicio' es un slug de site.js services (de ahí salen nombre y ficha); sin servicio, 'titulo' y 'href' dicen adónde lleva. 'linea' (por defecto servicios) es la línea de WhatsApp de site.js lines.",
+      "necesidad": "repuestos", "linea": "repuestos", "titulo": "Repuestos y herramientas", "href": "/#repuestos",
+      "porque": "La línea de repuestos le confirma disponibilidad de compresores, válvulas, filtros, motores e instrumentos, con envíos a nivel nacional."
+    },
+    {
+      "equipos": ["rack", "glicol"], "necesidad": "proyecto", "servicio": "especializada",
+      "porque": "Racks, glicol y amoníaco son sistemas centrales: los proyecta personal acreditado por FONDOIN en buenas prácticas de refrigeración."
+    },
+    {
+      "equipos": ["rack", "glicol"], "necesidad": "mantenimiento", "servicio": "especializada",
+      "porque": "En un sistema central una falla detiene la línea entera: su mantenimiento lo lleva el equipo especializado en racks, glicol y amoníaco."
+    },
+    {
+      "necesidad": "proyecto", "servicio": "instalacion",
+      "porque": "Un proyecto llave en mano empieza por el cálculo de carga térmica y se entrega funcionando, sin comprar un equipo de más."
+    },
+    {
+      "necesidad": "falla", "servicio": "mantenimiento",
+      "porque": "Correctivo 24/7 para recuperar la continuidad: primero el diagnóstico, después la reparación. No ponemos parches."
+    },
+    {
+      "necesidad": "mantenimiento", "servicio": "mantenimiento",
+      "porque": "El preventivo programado evita las paradas no planificadas y prolonga la vida útil de sus equipos."
+    },
+    {
+      "necesidad": "diagnostico", "servicio": "diagnostico",
+      "porque": "Medimos presiones, temperaturas y consumo eléctrico antes de decidir: se corrige la causa de la falla, no el síntoma."
+    },
+    {
+      "necesidad": "restauracion", "servicio": "restauracion",
+      "porque": "El tratamiento fenólico y la restauración devuelven a servicio los equipos castigados por la corrosión, sobre todo en zonas costeras o húmedas."
+    }
+  ],
+
+  "urgencias": [
+    { "id": "hoy", "nombre": "Hoy" },
+    { "id": "semana", "nombre": "Esta semana" },
+    { "id": "planificado", "nombre": "Planificado" }
+  ],
+
+  "estados": [
+    "Amazonas", "Anzoátegui", "Apure", "Aragua", "Barinas", "Bolívar", "Carabobo", "Cojedes", "Delta Amacuro", "Distrito Capital",
+    "Falcón", "Guárico", "La Guaira", "Lara", "Mérida", "Miranda", "Monagas", "Nueva Esparta", "Portuguesa", "Sucre", "Táchira",
+    "Trujillo", "Yaracuy", "Zulia"
+  ],
+
+  "campos": {
+    "_nota": "Detalles opcionales: etiqueta, ejemplo y largo máximo de los campos de texto.",
+    "sector": { "etiqueta": "Sector", "otro": "Otro sector" },
+    "estado": { "etiqueta": "Estado", "vacio": "Elija el estado" },
+    "urgencia": { "etiqueta": "¿Para cuándo?" },
+    "capacidad": { "etiqueta": "Tamaño o capacidad", "ejemplo": "Ej.: 40 m³, 120 TR o 15 HP", "max": 40 },
+    "nombre": { "etiqueta": "Nombre", "max": 60 },
+    "empresa": { "etiqueta": "Empresa", "max": 80 }
+  }
+}
