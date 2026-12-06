@@ -3,6 +3,54 @@
 Medido sobre `dist` (`PUBLIC_DEMO=1 npm run build` + `npx astro preview`), nunca en dev. Chrome headless por CDP, caché desactivada.
 Primero la corrección final de v2 (lo último), luego su integración; después las fotos, la corrección final de v1 (dos revisiones aplicadas) y, al final, lo que dejó su integración.
 
+## Pro Max · Despiece con chiller (2026-12-05)
+
+La escena Despiece del home pasa a dos actos en el mismo sticky: la unidad condensadora de siempre (0-38 % de contain) y, tras un
+cambio por el vaho (39-54 %), un chiller enfriado por aire que se despieza y se vuelve a armar (54-100 %). Pista de 200 → 340svh (160 →
+272svh con `pointer: coarse`): cada acto recorre lo mismo que antes. Dibujo nuevo en `src/components/ui/Chiller.astro` (misma
+axonometría y capas que `Equipo.astro`), textos y rótulos en `src/data/despiece.json`. El equipo que no está en escena pasa a
+`content-visibility: hidden` + `visibility: hidden` (interruptor discreto en keyframes por rango): comprobado en el navegador que la
+unidad queda oculta desde el 47 % y el chiller hasta el 44,5 %. Estático (reduced, calm, lite, ventana baja, sin `view()`): los dos
+equipos armados, uno tras otro, con sus rótulos (el chiller con el texto a la izquierda desde 900 px y su encuadre "armado", más grande).
+
+### p95 (CPU ×4, ms; cada cifra es la mediana de 3 pasadas de `node tools/qa/v2.mjs p95 home`)
+
+El portátil iba muy cargado (otros agentes compilando y con Chrome a la vez): el home de antes dio de 30,9 a 48,2 ms a 1366×640 según la
+hora. Por eso el A/B es intercalado (build de antes y de después servidos por el mismo preview, uno tras otro), en el orden de la tabla.
+
+| Corrida (en orden) | home 1366×640 | Despiece 1366×640 | home 360×640 | Despiece 360×640 |
+|---|--:|--:|--:|--:|
+| antes (sola, 15:20) | 48,2 | 51,7 | 24,1 | 24,9 |
+| después | 31,2 | 36,8 | 25,9 | 27,6 |
+| antes | 43,9 | 59,1 | 17,5 | 16,1 |
+| después | 24,6 | 26,4 | 16,5 | 16,1 |
+| antes | 30,9 | 37,3 | 18,6 | 19,7 |
+| antes (solo 360) | | | 19,8 | 22,9 |
+| después (solo 360) | | | 17,9 | 20,5 |
+| antes (solo 360) | | | 21,1 | 19,7 |
+| después (solo 360) | | | 24,5 | 25,1 |
+| **Mediana antes · después** | **43,9 · 27,9** | **51,7 · 31,6** | **19,8 · 21,2** | **19,7 · 22,8** |
+
+Por acto (después, una corrida aparte con el Despiece partido en tramos): 1366×640 acto 1 43,2 · cambio 48,4 (14 cuadros: es el máximo,
+el cuadro en que el chiller vuelve al árbol de pintado) · chiller 24,5; 360×640 acto 1 20,3 · cambio 23,4 · chiller 16,6. El acto del
+chiller (17 animaciones) no pesa más que el de la unidad (14), que además carga con la entrada de la figura. En desktop el Despiece no
+empeora en ninguna pareja intercalada; en 360×640 queda dentro del ruido (±30 %): la mediana sube 3 ms (19,7 → 22,8), con parejas
+a favor y en contra, y la media del Despiece no se mueve (8,7-12,8 antes, 8,9-12,7 después). Lo que sí suma
+es el cuadro del cambio de equipo (un pico por recorrido, con el vaho delante). Sondas: `.shots/chiller/p95-*.log`, `acto.mjs`.
+
+### Verificación (2026-12-06)
+
+`PUBLIC_DEMO=1 npm run build`, `npm test` 9/9 (con el test de `despiece.json`), `npm run check`: contraste AA, home 65,6 KB gz (≤ 80),
+higiene 0. `node tools/qa/v2.mjs gates`: **163/163 en verde** (un corte de luz cortó la primera corrida; se repitió entera): consola 0,
+CLS 0, scrollHeight estable, página quieta con 0 rAF/s, desborde 0 de 320 a 2560 px en las 6 páginas, estáticos (reduced, calm, lite,
+ventana baja 1366×560, sin JS) con el despiece sin sticky y todo visible, VT home→ficha. Separación Pull→Despiece (viewports): 0,86
+(1440×900) · 1,06 (1366×640) · 0,85 (390×844) · 1,01 (360×640), todas ≥ 0,8.
+
+Revisión de cuadros (12 por pista a 1440, 1366 y 390, más contain 56-67 % y 90-93 % a 1440) y dos correcciones: el vástago del
+manómetro (trazo navy sobre el panel navy en cuanto la tubería sale del gabinete: parecía flotar) pasa a tubo con relleno; y el
+serpentín sale antes que el tablero (`--a` 5 y 10), para que el rótulo del tablero no entre con el serpentín todavía delante (62-65 %).
+Capturas: `.shots/chiller/final/` (hojas en `.shots/chiller/hoja-final-{d,l,m}.png`).
+
 ## v2 «Descenso»: corrección final (2026-10-09, tarde)
 
 Dos revisiones: dinamismo (medido contra SS, RW, VD y DDT) y técnica. Todo medido sobre `dist` (`PUBLIC_DEMO=1 npm run build` +
