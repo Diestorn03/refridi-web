@@ -3,6 +3,64 @@
 Medido sobre `dist` (`PUBLIC_DEMO=1 npm run build` + `npx astro preview`), nunca en dev. Chrome headless por CDP, caché desactivada.
 Primero la corrección final de v2 (lo último), luego su integración; después las fotos, la corrección final de v1 (dos revisiones aplicadas) y, al final, lo que dejó su integración.
 
+## Pro Max · integración (2026-12-06)
+
+Rama `pro-max` desde 35daf2b (la versión que vio el cliente). Merges `--no-ff`, en orden: `pm-mapa` (#presencia), `pm-cotizador`
+(/cotizador/ y sus entradas), `pm-base` (formulario, Worker, legales, Mercado Libre, deploy a Cloudflare, analítica), `pm-galeria`
+(#trabajos, visor, "En obra" en las fichas) y `pm-chiller` (Despiece en dos actos). Conflictos, todos resueltos conservando las dos
+piezas: README (las secciones y las filas de pendientes de cada una), `Header.astro` ("Cotizar" destacado y "Tienda" tras Repuestos en la
+barra y en el menú), el comentario de `index.astro` (recorrido y temas) y `tests/site.test.mjs` (galería y despiece). El resto entró solo.
+
+Convivencia: ritmo de temas del home, de arriba abajo, oscuro (hero) · claro · oscuro (pilares) · claro · claro con la pista oscura del
+Despiece · hielo (#trabajos) · azul (Cortina y #sectores) · hielo (#clientes) · oscuro (#calidad) · claro (#repuestos) · oscuro
+(#presencia) · claro (#academia) · azul (#contacto) · oscuro (pie): nunca dos bandas iguales seguidas. Cabecera con "Cotizar" y con una URL
+de Mercado Libre de prueba (sin commitear): todo en una línea y dentro de la ventana, libre entre logo y menú 12 px a 1100, 85 a 1280 y
+137 a 1440; el menú móvil, con Tienda y Cotizar. WhatsApp: el formulario (error y vista previa), el cotizador, el mapa y el CTA de
+#contacto escriben a las líneas de `site.js` (Servicios por defecto, Repuestos para repuestos) y ninguno promete plazos de respuesta.
+
+Verificación: `PUBLIC_DEMO=1 npm run build` y `npm run build` (producción: sin noindex, el formulario con `action="/api/contacto"`),
+`npm test` 24/24, `npm run check` (contraste AA; home 71,4 KB gz, cotizador 64,0, fichas 66,0, legales 56,9, todas ≤ 80; higiene 0).
+`node tools/qa/v2.mjs gates`, primera corrida: 162/163. El que falló, «estático calm 1440 · animaciones: 6», eran las 6
+transiciones de 0,01 ms del interruptor «Reducir movimiento» del pie (al pasar a pulsado en el arranque) todavía sin su primer cuadro a los
+2,6 s del load, con la máquina cargada; no se repitió en 9 sondas aparte (misma secuencia reduced 390 → calm 1440). GATES_FINAL
+
+### p95 del home integrado (CPU ×4, ms; mediana de 3 pasadas de `node tools/qa/v2.mjs p95 home`)
+
+La máquina no estuvo quieta en ningún momento: otras sesiones (otros proyectos) tenían la CPU entre 10 y 100 % de fondo. Por eso es un A/B
+intercalado (el dist de 35daf2b y el integrado servidos por el mismo preview, uno tras otro): pareja 1 con 91-100 % de carga de fondo,
+pareja 2 con 10-59 % (la más quieta; es la fila nueva de la tabla del Despiece, abajo). Escena por escena:
+
+| Escena | antes 1366×640 (pareja 2) | integrado 1366×640 (pareja 2) | integrado 1366×640 (pareja 1) | antes 360×640 (pareja 2) | integrado 360×640 (pareja 2) | integrado 360×640 (pareja 1) |
+|---|--:|--:|--:|--:|--:|--:|
+| **home** | 20,6 | 22,8 | 33,0 | 13,4 | 17,5 | 15,4 |
+| Azotea | 24,4 | 28,3 | 35,5 | 14,1 | 21,4 | 14,4 |
+| Nosotros (cabecera) | 34,0 | 30,5 | 47,6 | 18,6 | 23,1 | 19,5 |
+| Apertura | 15,4 | 17,2 | 33,2 | 13,5 | 16,5 | 14,3 |
+| Pilares | 23,3 | 23,1 | 42,1 | 18,8 | 21,9 | 19,4 |
+| Criterio (cabecera) | 24,7 | 19,7 | 30,5 | 13,5 | 17,6 | 15,3 |
+| Pull-down | 23,7 | 21,2 | 34,1 | 15,4 | 18,1 | 16,4 |
+| Servicios (cabecera) | 13,5 | 17,4 | 25,0 | 11,9 | 16,0 | 14,4 |
+| Despiece | 22,8 | 32,3 | 49,7 | 15,5 | 26,2 | 19,7 |
+| Vidrios | 22,3 | 20,8 | 36,4 | 13,2 | 18,8 | 14,7 |
+| Trabajos | — | 14,6 | 24,9 | — | 12,8 | 12,5 |
+| Cortina | 22,4 | 27,1 | 36,1 | 16,2 | 19,4 | 17,0 |
+| Sectores | 14,4 | 15,1 | 27,5 | 12,8 | 15,9 | 11,9 |
+| Clientes | 23,3 | 25,0 | 37,2 | 10,9 | 16,0 | 11,9 |
+| Relevo | 21,7 | 17,1 | 27,0 | 12,5 | 17,6 | 16,0 |
+| Anaquel | 19,5 | 22,4 | 31,9 | 13,9 | 17,1 | 15,3 |
+| Marcas | 18,2 | 16,8 | 35,5 | 11,7 | 13,4 | 11,1 |
+| Presencia | — | 21,5 | 35,0 | — | 21,3 | 20,1 |
+| Aula | 19,3 | 20,5 | 35,6 | 11,1 | 19,5 | 17,1 |
+| Consigna | 19,6 | 24,1 | 30,8 | 14,4 | 17,9 | 14,2 |
+| Pie | 12,4 | 11,0 | 19,1 | 8,9 | 12,1 | 10,3 |
+
+Lectura: en la pareja quieta el home sube 2,2 ms a 1366×640 y las escenas que no cambiaron suben o bajan hasta 5 ms (ruido). Lo único que
+sube por encima del ruido es el Despiece (+9,5 ms a 1366×640), el pico conocido del cambio de equipo del segundo acto (abajo). A 360×640
+el integrado corrió con más carga de fondo (37→59 % frente a 26→10 %) y suben todas las escenas por igual, también las que no se tocaron
+(hero +7, Academia +8). Las escenas nuevas no pesan más que el resto: #trabajos 14,6 / 12,8 y #presencia 21,5 / 21,3. El gate ≤ 12 ms
+sigue en NO como antes de la Pro Max (19 ms en 1366×640 con la máquina quieta): hay que medirlo en el hardware del cliente.
+Datos: `scratchpad/promax/integrado/ab-*.log` y `p95-1.log` (fuera del repo).
+
 ## Pro Max · Despiece con chiller (2026-12-05)
 
 La escena Despiece del home pasa a dos actos en el mismo sticky: la unidad condensadora de siempre (0-38 % de contain) y, tras un
@@ -30,6 +88,7 @@ hora. Por eso el A/B es intercalado (build de antes y de después servidos por e
 | antes (solo 360) | | | 21,1 | 19,7 |
 | después (solo 360) | | | 24,5 | 25,1 |
 | **Mediana antes · después** | **43,9 · 27,9** | **51,7 · 31,6** | **19,8 · 21,2** | **19,7 · 22,8** |
+| Máquina más quieta (integración, 2026-12-06 18:07-18:13; antes = 35daf2b · integrado = las 5 piezas) | 20,6 · 22,8 | 22,8 · 32,3 | 13,4 · 17,5 | 15,5 · 26,2 |
 
 Por acto (después, una corrida aparte con el Despiece partido en tramos): 1366×640 acto 1 43,2 · cambio 48,4 (14 cuadros: es el máximo,
 el cuadro en que el chiller vuelve al árbol de pintado) · chiller 24,5; 360×640 acto 1 20,3 · cambio 23,4 · chiller 16,6. El acto del
