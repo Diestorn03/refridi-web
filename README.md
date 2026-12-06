@@ -10,7 +10,7 @@ Astro 7.3.5 (estático) · GSAP 3.15 + Lenis · Archivo + Figtree (self-host, en
 npm install
 npm run dev          # http://localhost:4321
 PUBLIC_DEMO=1 npm run build && npm run preview
-npm test             # node:test (site.js: WhatsApp, demo, servicios; fotos, logos y galería con sus archivos; despiece; presencia; cotizador; formulario de contacto y su Worker)
+npm test             # node:test (site.js: WhatsApp, demo, servicios; fotos, logos y galería con sus archivos; despiece; presencia; cotizador; formulario de contacto y su Worker; esquema del panel contra cada JSON)
 npm run check        # contraste AA de los tokens + presupuesto de JS (≤80 KB gz, AJ3; tras el build) + gate de higiene
 ```
 
@@ -67,7 +67,9 @@ Para apagarla: borrar la variable y volver a publicar. En local: `PUBLIC_CF_ANAL
 
 ## Dónde está cada cosa
 
-- `src/data/site.js`: todo lo que el sitio dice (NAP, RIF, WhatsApp por línea, cifras, servicios, sectores, promesa, calidad, repuestos, academia). Cada dato pendiente lleva `POR CONFIRMAR Qn`.
+- `src/data/site.js`: todo lo que el sitio dice (NAP, RIF, WhatsApp por línea, cifras, servicios, sectores, promesa, calidad, repuestos, academia). Cada dato pendiente lleva `POR CONFIRMAR Qn`. Lo que el cliente edita desde el panel vive en JSON y site.js lo importa con los mismos nombres: `textos.json` (hero, nosotros, promesa, calidad, clientes, contacto), `servicios.json`, `repuestos.json` (con la tienda de Mercado Libre) y `academia.json`; el origen de cada texto va en su campo `_fuente`.
+- `src/data/panel/esquema.js`: el esquema del panel: las 9 colecciones (esos JSON + fotos, galería, presencia, cotizador y despiece), sus campos con límites y `validar()`, que usan la UI del panel y el Worker; lo que no se edita (slugs, ids, reglas, rótulos) va `fijo`. `tools/vetos.mjs`: las expresiones vetadas, las mismas para el gate de higiene y para el panel. Lo prueba `tests/esquema.test.mjs`.
+- `src/data/fotos-panel.json`: las fotos que el cliente reemplazó desde el panel (ranura de `fotos.js` → WebP en 3 anchos en `public/img/panel/`, sin niebla: el Vidrio lleva el velo). Vacío = las de la propuesta.
 - `src/data/logos.js`: los logos del brochure (35 clientes, 26 marcas, FONDOIN y ARIR).
 - `src/data/presencia.json`: el mapa de presencia del home (#presencia): textos, sede y, por estado, si tiene presencia y a qué línea de WhatsApp escribe. La geometría (`src/data/mapa-ve.js`, Natural Earth) y la escarcha se regeneran con `node tools/mapa.mjs` (la cabecera dice cómo bajar los insumos).
 - `src/data/contacto.js` + `worker/index.js` + `wrangler.jsonc`: el formulario de contacto (campos y validación, el Worker que lo manda por correo, la configuración de Cloudflare).
@@ -101,7 +103,7 @@ Para apagarla: borrar la variable y volver a publicar. En local: `PUBLIC_CF_ANAL
 | — | Estados donde trabajan y la línea de cada uno (mapa de presencia) | Los 24 con presencia y la línea de Servicios (brochure p5: "Alcance en todo el territorio nacional"), en `src/data/presencia.json` |
 | — | Buzón que recibe el formulario de contacto | `refridionline@gmail.com` (el correo público), en `wrangler.jsonc` |
 | — | Capital social suscrito y pagado (aviso legal, Código de Comercio art. 225) | `legal.capital = null`: marcado en la vista previa, omitido en producción |
-| — | Tienda de Mercado Libre | `social.mercadolibre = null`: sin "Tienda" ni enlaces a Mercado Libre |
+| — | Tienda de Mercado Libre | `tienda` vacía en `src/data/repuestos.json` (editable desde el panel): sin "Tienda" ni enlaces a Mercado Libre |
 | — | Revisión de /aviso-legal/ y /privacidad/ por el cliente o su abogado | Publicadas como `[redactado]` |
 | — | Cotizador: equipos, necesidades, reglas y el "porque" de cada recomendación | `[redactado]` sobre el brochure (p5) y las fichas, en `src/data/cotizador.json` |
 | — | Textos nuevos de la Pro Max: pies de la galería, rótulos del despiece (unidad y chiller), mapa de presencia | `[redactado]`, sin aprobar, en sus JSON de `src/data/` |
