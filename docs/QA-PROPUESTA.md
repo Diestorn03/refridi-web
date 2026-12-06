@@ -22,7 +22,9 @@ Verificación: `PUBLIC_DEMO=1 npm run build` y `npm run build` (producción: sin
 `npm test` 24/24, `npm run check` (contraste AA; home 71,4 KB gz, cotizador 64,0, fichas 66,0, legales 56,9, todas ≤ 80; higiene 0).
 `node tools/qa/v2.mjs gates`, primera corrida: 162/163. El que falló, «estático calm 1440 · animaciones: 6», eran las 6
 transiciones de 0,01 ms del interruptor «Reducir movimiento» del pie (al pasar a pulsado en el arranque) todavía sin su primer cuadro a los
-2,6 s del load, con la máquina cargada; no se repitió en 9 sondas aparte (misma secuencia reduced 390 → calm 1440). GATES_FINAL
+2,6 s del load, con la máquina cargada; no se repitió en 9 sondas aparte (misma secuencia reduced 390 → calm 1440). Segunda corrida, con el mismo build:
+**163/163 en verde** (consola 0, CLS 0, scrollHeight estable, reveals completos, tema del header en cada parada, página quieta con 0 rAF/s,
+desborde 0 de 320 a 2560 px, estáticos reduced / calm / lite / ventana baja / sin JS, VT home→ficha).
 
 ### p95 del home integrado (CPU ×4, ms; mediana de 3 pasadas de `node tools/qa/v2.mjs p95 home`)
 
