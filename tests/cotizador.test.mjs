@@ -50,22 +50,25 @@ test('leer() descarta lo desconocido y el mensaje sale ordenado', () => {
   assert.deepEqual([sel.equipo, sel.necesidad, sel.servicio, sel.estado, sel.urgencia], ['', 'falla', '', '', '']);
   assert.equal(sel.capacidad.length, c.campos.capacidad.max);
 
+  // los nombres salen de los datos: el cliente los edita desde el panel y el deploy corre estos tests
+  const nombre = (lista, id) => lista.find((x) => x.id === id).nombre;
+  const [chiller, rack] = ['chiller', 'rack'].map((id) => c.equipos.find((x) => x.id === id));
   const m = c.mensaje(c.leer({ equipo: 'chiller', necesidad: 'falla', urgencia: 'hoy', estado: 'Aragua', sector: 'alimentaria', capacidad: ' 120   TR ', nombre: 'Ana Pérez', empresa: 'Lácteos del Centro' }));
   assert.equal(m, [
-    'Hola Refridi, quiero cotizar un servicio para un chiller. Le escribo desde el cotizador de la web.',
+    `Hola Refridi, quiero cotizar un servicio para ${chiller.enFrase}. Le escribo desde el cotizador de la web.`,
     '',
-    'Equipo: Chiller',
-    'Necesidad: Falla o reparación urgente',
-    'Servicio recomendado: Mantenimiento 24/7',
+    `Equipo: ${chiller.nombre}`,
+    `Necesidad: ${nombre(c.necesidades, 'falla')}`,
+    `Servicio recomendado: ${serviceBySlug('mantenimiento').name}`,
     'Capacidad: 120 TR',
-    'Para cuándo: Hoy',
-    'Sector: Industria alimentaria',
+    `Para cuándo: ${nombre(c.urgencias, 'hoy')}`,
+    `Sector: ${nombre(c.sectores, 'alimentaria')}`,
     'Ubicación: Aragua',
     '',
     'Nombre: Ana Pérez',
     'Empresa: Lácteos del Centro',
   ].join('\n'));
   // repuestos: sin "Servicio recomendado"; sin datos: saludo genérico (el enlace sin JS)
-  assert.equal(c.mensaje(c.leer({ equipo: 'rack', necesidad: 'repuestos' })), 'Hola Refridi, quiero cotizar repuestos para un rack de compresores. Le escribo desde el cotizador de la web.\n\nEquipo: Rack de compresores\nNecesidad: Repuestos');
+  assert.equal(c.mensaje(c.leer({ equipo: 'rack', necesidad: 'repuestos' })), `Hola Refridi, quiero cotizar repuestos para ${rack.enFrase}. Le escribo desde el cotizador de la web.\n\nEquipo: ${rack.nombre}\nNecesidad: ${nombre(c.necesidades, 'repuestos')}`);
   assert.equal(c.mensaje(c.leer({})), 'Hola Refridi, quiero cotizar un servicio de refrigeración. Le escribo desde el cotizador de la web.');
 });

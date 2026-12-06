@@ -8,9 +8,11 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { VETOS } from './vetos.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const BAD = /visual ?dental|vd[:-]|ssds|renew|expertsddt|polanco|15106760418|dimensionar|Cotizar por WhatsApp|visita técnica|pedir diagnóstico|\bagend|expo\.out|drawsvg|backdrop-filter/gi;
+// los vetos de texto (tools/vetos.mjs, los mismos que valida el panel) + las firmas de código vetadas
+const BAD = new RegExp(`${VETOS.source}|expo\\.out|drawsvg|backdrop-filter`, 'gi');
 const BINARY = new Set(['.woff', '.woff2', '.ttf', '.otf', '.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.ico', '.mp4', '.webm', '.pdf']);
 
 const walk = (p) => (statSync(p).isDirectory() ? readdirSync(p).flatMap((n) => walk(join(p, n))) : [p]);

@@ -6,6 +6,7 @@ import * as site from '../src/data/site.js';
 import { fotos } from '../src/data/fotos.js';
 import { clientes, marcas, sellos } from '../src/data/logos.js';
 import { piezas, piezasDe, reloj } from '../src/data/galeria.js';
+import { VETOS } from '../tools/vetos.mjs';
 
 const { wa, whatsapp, waText, normalizeDemo, services, sectors } = site;
 const pub = (p) => new URL(`../public/${p}`, import.meta.url);
@@ -72,23 +73,24 @@ test('waText de todas las páginas dicen de dónde vienen', () => {
 
 test('no hay números ni textos de otros clientes', () => {
   const dump = JSON.stringify(site, (k, v) => (typeof v === 'function' ? v.toString() : v));
-  // otros proyectos del estudio (gate de higiene, PREPARACION §8)
-  assert.doesNotMatch(dump, /visual ?dental|vd[:-]|ssds|renew|expertsddt|polanco|15106760418|dimensionar|Cotizar por WhatsApp|visita técnica/i);
-  // CTAs vetados (CONCEPTO §8)
-  assert.doesNotMatch(dump, /pedir diagnóstico|\bagend|coordinar visita|solicitar visita/i);
+  // otros proyectos del estudio (PREPARACION §8) y CTAs vetados (CONCEPTO §8): tools/vetos.mjs, la lista que también valida el panel
+  assert.doesNotMatch(dump, VETOS);
+  // Lo siguiente mira solo el código de site.js: los textos de los JSON los edita el cliente desde el panel (nombrar a sus clientes es
+  // decisión suya, Q13) y un deploy no puede caer por eso.
+  const fuente = readFileSync(new URL('../src/data/site.js', import.meta.url), 'utf8');
   // los clientes de Refridi (Q13) viven solo en logos.js: site.js no los nombra
-  assert.doesNotMatch(dump, /polar|plumrose|del monte|puig|luxor|catania|euroma|deliplaza/i);
+  assert.doesNotMatch(fuente, /polar|plumrose|del monte|puig|luxor|catania|euroma|deliplaza/i);
   // solo los números de Refridi: 58 + 0424/0422/0412 de MAPA §2b; nada de prefijos +1
-  const nums = dump.match(/\b\d{10,13}\b/g) ?? [];
+  const nums = fuente.match(/\b\d{10,13}\b/g) ?? [];
   for (const n of nums) assert.ok(['584241338650', '584228368270', '584122344365'].includes(n), `número ajeno: ${n}`);
 });
 
-test('cada foto tiene sus archivos (3 formatos por ancho + niebla) y su alt', () => {
+test('cada foto tiene sus archivos (3 formatos por ancho + niebla; las del panel, solo WebP) y su alt', () => {
   for (const [lugar, f] of Object.entries(fotos)) {
     assert.ok(f.alt?.trim(), `${lugar}: alt`);
     assert.equal(f.widths.at(-1), f.w, `${lugar}: el último ancho es el nativo`);
-    for (const w of f.widths) for (const ext of ['avif', 'webp', 'jpg']) assert.ok(existsSync(pub(`${f.base}-${w}.${ext}`)), `${f.base}-${w}.${ext}`);
-    assert.ok(existsSync(pub(`${f.base}-niebla.avif`)), `${lugar}: niebla`);
+    for (const w of f.widths) for (const ext of f.panel ? ['webp'] : ['avif', 'webp', 'jpg']) assert.ok(existsSync(pub(`${f.base}-${w}.${ext}`)), `${f.base}-${w}.${ext}`);
+    if (!f.panel) assert.ok(existsSync(pub(`${f.base}-niebla.avif`)), `${lugar}: niebla`);
   }
 });
 
