@@ -3,8 +3,9 @@
    y su waText (props). tel: y mailto: solo aquí y en el pie. Sin embed de mapa (Q22: enlace de búsqueda).
    La valoración de Google va como una línea (las citas de reseñas siguen fuera: Q20).
    Composición: ≥900 px, la de siempre (llamado a la izquierda, con WhatsApp como CTA principal; datos a la derecha) y debajo, a todo el
-   ancho, la placa clara del formulario (≥1100 px: título, casilla y botón a la izquierda; campos a la derecha). <900 px: llamado,
-   formulario y datos.
+   ancho, la placa clara del formulario (≥1100 px: título, casilla y botón a la izquierda; campos a la derecha; ≥1280 px, entre el título
+   y la casilla, la guía de qué contar: ahí esa columna tiene sitio; debajo lo dice el marcador del mensaje). <900 px: llamado, formulario
+   y datos.
    Formulario (src/data/contacto.js: campos y validación, las mismas del Worker): POST a /api/contacto (worker/index.js → correo).
    · Con JS: valida antes de enviar, manda Accept: application/json y muestra enviando / recibido / error con WhatsApp (el mismo mensaje).
    · Sin JS: POST normal con la validación nativa; el Worker responde 303 a /contacto/recibido/ o /contacto/no-enviado/.
@@ -62,6 +63,15 @@ const filas = [
       <div class="form__cab">
         <h3 id="form-title" class="form__titulo">Déjenos su mensaje</h3>
         <p class="form__intro">Le respondemos por teléfono o por correo.</p>
+        {/* [redactado] los equipos, de los servicios de site.js */}
+        <div class="form__guia">
+          <p class="label">Para responderle más rápido, cuéntenos:</p>
+          <ul role="list">
+            <li>Qué equipo es: cava, cámara, chiller o compresor.</li>
+            <li>Dónde está: ciudad y tipo de local.</li>
+            <li>Qué está pasando y desde cuándo.</li>
+          </ul>
+        </div>
       </div>
 
       <div class="form__campos">
@@ -277,7 +287,20 @@ const filas = [
     .form__cab { grid-area: cab; }
     .form__campos { grid-area: campos; }
     .form__pie { grid-area: pie; align-self: end; }
+    /* el mensaje crece hasta donde termina la columna izquierda (guía, o un resultado): las dos columnas acaban juntas */
+    .form__campos { grid-template-rows: auto auto 1fr; }
+    .form__campo--ancho { grid-template-rows: auto 1fr auto; }
   }
+  /* guía: filas con la raya cian del antetítulo, entre reglas finas (como las celdas de datos de la banda) */
+  .form__guia { margin-top: clamp(24px, 2.5vw, 36px); }
+  @media (max-width: 1279px) { .form__guia { display: none; } }
+  .form__guia .label { font-size: var(--step--1); color: var(--fg); }
+  .form__guia ul { list-style: none; margin-top: 10px; border-top: 1px solid var(--line); }
+  .form__guia li {
+    display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: baseline;
+    padding-block: 10px; border-bottom: 1px solid var(--line); font-size: var(--step--1); line-height: 1.45; color: var(--muted);
+  }
+  .form__guia li::before { content: ''; height: 3px; background: var(--cyan); translate: 0 -0.3em; }
   .form__campo { display: grid; gap: 6px; align-content: start; min-width: 0; }
   .form__campo--ancho { grid-column: 1 / -1; }
   .form__campo > label { font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); line-height: 1.3; }
