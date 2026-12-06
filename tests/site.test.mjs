@@ -30,6 +30,22 @@ test('demo se normaliza', () => {
   assert.equal(typeof site.demo, 'boolean');
 });
 
+test('analitica(): solo con un token de 32 hex y fuera de la vista previa', { skip: site.demo && 'build de vista previa' }, () => {
+  const prod = new URL('https://refridi.com.ve'), vista = new URL('https://diestorn03.github.io');
+  const antes = process.env.PUBLIC_CF_ANALYTICS_TOKEN;
+  try {
+    delete process.env.PUBLIC_CF_ANALYTICS_TOKEN;
+    assert.equal(site.analitica(prod), null, 'sin token, nada');
+    process.env.PUBLIC_CF_ANALYTICS_TOKEN = ` ${'a1'.repeat(16)} `;
+    assert.equal(site.analitica(prod), 'a1'.repeat(16));
+    assert.equal(site.analitica(vista), null, 'nunca en github.io');
+    process.env.PUBLIC_CF_ANALYTICS_TOKEN = `{"token": "${'a1'.repeat(16)}"}`;
+    assert.throws(() => site.analitica(prod), /32 caracteres/);
+  } finally {
+    if (antes === undefined) delete process.env.PUBLIC_CF_ANALYTICS_TOKEN; else process.env.PUBLIC_CF_ANALYTICS_TOKEN = antes;
+  }
+});
+
 test('cada servicio tiene slug, nombre, waText y CTA', () => {
   // las 4 soluciones del brochure (p5), en su orden, y restauración (IG)
   assert.deepEqual(services.map((s) => s.slug), ['instalacion', 'especializada', 'mantenimiento', 'diagnostico', 'restauracion']);

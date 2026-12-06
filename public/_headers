@@ -1,7 +1,13 @@
-# Cabeceras HTTP para Cloudflare Pages (PREPARACION §1 y §11). GitHub Pages las ignora: la propuesta en github.io va SIN cabeceras de seguridad.
-# CSP en Report-Only hasta probarla en staging. Al pasar a Cloudflare (F8): hashes de los DOS scripts en línea que emite el build (el
-# <script is:inline> del head de Base.astro y el <script type="module"> que Astro inlinea del selector de paleta, solo en staging; el
-# JSON-LD no cuenta) y un endpoint de informes (report-to + Reporting-Endpoints): sin él, Report-Only no recoge nada.
+# Cabeceras HTTP para Cloudflare (Workers static assets las lee de dist/ y no sirve este archivo). GitHub Pages las ignora: la vista
+# previa en github.io va SIN cabeceras de seguridad. Lo que responde el Worker (/api/contacto) no pasa por aquí: sus cabeceras van en
+# worker/index.js.
+# CSP en Report-Only hasta probarla en producción. El formulario de #contacto envía a /api/contacto, del mismo origen: lo cubren
+# form-action 'self' (POST sin JS y el 303 del Worker a /contacto/recibido/) y connect-src 'self' (el fetch con JS); WhatsApp y Mercado
+# Libre son enlaces, no envíos. Con Cloudflare Web Analytics (PUBLIC_CF_ANALYTICS_TOKEN en el build de producción), astro.config.mjs le
+# agrega en dist/ los hosts del beacon a script-src y connect-src; sin el token, la CSP sale tal cual.
+# Para pasarla a obligatoria: hashes de los scripts en línea que emite el build (el <script is:inline> del head de Base.astro y los
+# <script type="module"> que Astro inlinea; el JSON-LD no cuenta) y un endpoint de informes (report-to + Reporting-Endpoints): sin él,
+# Report-Only no recoge nada.
 # HSTS solo después de verificar HTTPS en el dominio final.
 /*
   X-Content-Type-Options: nosniff
@@ -9,11 +15,7 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   X-Frame-Options: DENY
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
-
-# Vistas previas por rama: nunca indexadas.
-https://:project.pages.dev/*
-  X-Robots-Tag: noindex
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 # Archivos con hash en el nombre: no cambian nunca.
 /_astro/*

@@ -5,7 +5,8 @@
   rotate(-1turn) → 0, curva brand; gira sobre su centro, que es el (0,0) del viewBox) y queda quieto; solo donde hay view() y nunca con
   reduced / calm / lite. Lema del manual ("Más de 40 años de experiencia nos avalan"), las 3 líneas de WhatsApp, tel:, mailto:, colofón
   estático en Archivo con tabular-nums (razón social, RIF, dirección y horario), páginas, redes con @arir_ve, interruptor "Reducir
-  movimiento" (setCalm del motor, src/scripts/chrome.js) y la marca "Vista previa" solo en staging. Sin /privacidad/ (aún no existe).
+  movimiento" (setCalm del motor, src/scripts/chrome.js), los enlaces legales (/aviso-legal/ y /privacidad/) y la marca "Vista previa"
+  solo en staging. Con social.mercadolibre (site.js), "Tienda en Mercado Libre" en la columna Refridi.
   Contrato que NO cambia: es `body > footer` (engine.js lo mide en layoutSig; chrome.js lee su data-theme).
   Movimiento v2 (MOVIMIENTO-V2 §5.8): además del giro, las columnas del pie se asientan escalonadas ([data-stagger] en la rejilla: marca y
   4 columnas, --i 0-4; base.css usa un rango entry para que al final del documento terminen). Nada más: el sitio termina quieto.
@@ -75,6 +76,7 @@ const redes = [
         <h2 class="pie__h pie__h--2">Refridi</h2>
         <ul class="pie__list">
           {anclas.map((p) => <li><a href={p.href}>{p.label}</a></li>)}
+          {social.mercadolibre && <li><a href={social.mercadolibre} {...ext}><span>Tienda en Mercado Libre</span><Icon name="arrow-up-right" size={16} /><span class="sr-only">{nueva}</span></a></li>}
         </ul>
       </nav>
 
@@ -94,6 +96,10 @@ const redes = [
         <span>Reducir movimiento</span>
         <span class="calm__note">(activado en su sistema)</span>
       </button>
+      <ul class="pie__legal" aria-label="Legal">
+        <li><a href={url('/aviso-legal/')}>Aviso legal</a></li>
+        <li><a href={url('/privacidad/')}>Política de privacidad</a></li>
+      </ul>
       {demo && <p class="pie__demo">Vista previa</p>}
     </div>
   </div>
@@ -144,6 +150,9 @@ const redes = [
 
   /* ---------- base: interruptor y marca de staging ---------- */
   .pie__base { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: clamp(40px, 5vw, 64px); padding-top: 12px; border-top: 1px solid var(--line); font-size: var(--step--1); color: var(--muted); }
+  .pie__legal { display: flex; flex-wrap: wrap; gap: 0 20px; list-style: none; margin-right: auto; }
+  .pie__legal a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+  @media (hover: hover) and (pointer: fine) { .pie__legal a:hover { text-decoration-thickness: 2px; } }
   .pie__demo { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius); font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; color: var(--muted); }
 
   /* "Reducir movimiento": botón con aria-pressed; el pulgar se desplaza con transform */

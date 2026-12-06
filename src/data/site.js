@@ -9,6 +9,18 @@
 // PUBLIC_DEMO=1 o true → staging: noindex y marca "Vista previa". '', 0, off o false → producción.
 export const normalizeDemo = (flag) => !!flag && !/^(0|off|false)$/i.test(String(flag).trim());
 export const demo = normalizeDemo(import.meta.env?.PUBLIC_DEMO ?? globalThis.process?.env?.PUBLIC_DEMO);
+// ¿El formulario de #contacto envía por correo? Solo en producción (Cloudflare, con worker/index.js). La vista previa (PUBLIC_DEMO o
+// github.io) no tiene Worker: el formulario se ve completo y al enviar lo dice y ofrece WhatsApp. `site` = Astro.site.
+export const formularioActivo = (site) => !demo && !site?.hostname.endsWith('github.io');
+// Cloudflare Web Analytics (README, «Analítica»): el token del beacon, de la variable PUBLIC_CF_ANALYTICS_TOKEN del build. Solo en
+// producción (donde el formulario envía), nunca en la vista previa. null = no se inyecta nada (Base.astro), la CSP de _headers queda sin
+// sus hosts (astro.config.mjs) y /privacidad/ no la menciona. Un token que no es de 32 hex (p. ej. el snippet entero pegado) rompe el build.
+export function analitica(site) {
+  const t = String(import.meta.env?.PUBLIC_CF_ANALYTICS_TOKEN ?? globalThis.process?.env?.PUBLIC_CF_ANALYTICS_TOKEN ?? '').trim();
+  if (!t || !formularioActivo(site)) return null;
+  if (!/^[0-9a-f]{32}$/i.test(t)) throw new Error('PUBLIC_CF_ANALYTICS_TOKEN: se espera el token del snippet de Web Analytics (32 caracteres hex)');
+  return t;
+}
 
 /* ---------- marca ---------- */
 export const brand = {
@@ -23,6 +35,9 @@ export const brand = {
 export const legal = {
   company: 'Refridi, C.A.', // [cliente · manual y brochure]
   rif: 'J-30634792-5',      // [cliente · brochure p1 y p12]
+  // POR CONFIRMAR: capital social suscrito y pagado, como en el Registro Mercantil (Código de Comercio, art. 225), p. ej.
+  // 'Capital social Bs. … (pagado Bs. …)'. null = el aviso legal lo marca pendiente en la vista previa y lo omite en producción.
+  capital: null,
 };
 
 /* ---------- WhatsApp y teléfonos por línea (POR CONFIRMAR Q3) ---------- */
@@ -84,6 +99,10 @@ export const social = {
   facebook: 'https://www.facebook.com/refridi',
   arir: 'https://www.instagram.com/arir_ve/',
   arirHandle: '@arir_ve',
+  // POR CONFIRMAR: tienda de Mercado Libre (no la encontramos; Diego se la pide al cliente). Con la URL de la tienda aparecen "Tienda" en
+  // el menú y el pie, el botón de #repuestos y "Ver en Mercado Libre" en cada familia (spares.families[].ml, opcional: una búsqueda
+  // dentro de la tienda; sin él, la tienda). null = no se pinta nada.
+  mercadolibre: null,
 };
 
 /* ---------- cifras [cliente · brochure]: placa del hero y #nosotros ---------- */

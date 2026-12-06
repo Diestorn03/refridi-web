@@ -4,6 +4,7 @@
   noindex (404), chrome (Header + Footer; la 404 puede apagarlo), intro (pantalla de entrada, chrome/Intro.astro: solo el home). Slots:
   default (dentro de <main>) y "head" (p. ej. el
   <link rel="expect" href="#rotulo" blocking="render"> de la página que recibe el rótulo viajero).
+  Analítica: el beacon de Cloudflare Web Analytics solo con analitica() de site.js (token en el build de producción); sin él, nada.
 */
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource-variable/figtree/wght.css';
@@ -16,7 +17,7 @@ import figtreeLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-
 import Header from '../components/chrome/Header.astro';
 import Footer from '../components/chrome/Footer.astro';
 import Intro from '../components/chrome/Intro.astro';
-import { brand, contact, social, lines, legal, demo } from '../data/site.js';
+import { brand, contact, social, lines, legal, demo, analitica } from '../data/site.js';
 import { url, asset } from '../lib/url.js';
 
 interface Props {
@@ -32,6 +33,7 @@ const origin = Astro.site?.origin ?? '';
 const canonical = origin + Astro.url.pathname;
 const fullTitle = title.includes(brand.name) ? title : `${title} · ${brand.name}`;
 const home = origin ? origin + url() : undefined;
+const cfToken = analitica(Astro.site);
 
 // MAPA §4: un solo nodo HVACBusiness, con razón social y RIF (brochure). Sin aggregateRating/review (pautas de Google), sin priceRange, sin
 // geo (Q22), sin foundingDate (Q10: el brochure dice "+40 años", sin año), sin logo/image hasta tener un PNG del logo y el visto bueno de las
@@ -120,6 +122,8 @@ const jsonLd = {
       });
     </script>
     <slot name="head" />
+    {/* externo y diferido: fuera del presupuesto de JS (check-budget cuenta solo los del sitio); sin cookies, sin bucles */}
+    {cfToken && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: cfToken })}></script>}
   </head>
   <body>
     {intro && <Intro />}

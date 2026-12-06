@@ -1,0 +1,67 @@
+---
+/*
+  Páginas legales (/aviso-legal/, /privacidad/) sobre Base: cabecera navy (dark, como el pie y las páginas oscuras del brochure) con
+  antetítulo, H1, entradilla y fecha; debajo, el texto en claro. ≥1024 px: índice fijo (sticky) a la izquierda. Texto quieto: sin
+  escenas ni reveals (el antetítulo trae su cinta, de base.css).
+  Props: title, description, lead, updated, secciones [{ id, t, html }]. El html de cada sección lo escribe la página (texto nuestro y
+  datos de site.js): va con set:html.
+*/
+import Base from './Base.astro';
+
+interface Props { title: string; description: string; lead: string; updated: string; secciones: { id: string; t: string; html: string }[] }
+const { title, description, lead, updated, secciones } = Astro.props;
+---
+<Base title={title} description={description}>
+  <section id="legal" class="section legal-cab" data-theme="dark" aria-labelledby="legal-title">
+    <div class="container">
+      <p class="eyebrow">Legal</p>
+      <h1 id="legal-title">{title}</h1>
+      <p class="lead">{lead}</p>
+      <p class="legal-cab__fecha label">Última actualización: {updated}</p>
+    </div>
+  </section>
+
+  <section class="section legal" data-theme="light" aria-label={title}>
+    <div class="container legal__grid">
+      <nav class="legal__indice" aria-labelledby="legal-indice">
+        <p id="legal-indice" class="label">En esta página</p>
+        <ol>{secciones.map((s) => <li><a href={`#${s.id}`}>{s.t}</a></li>)}</ol>
+      </nav>
+      <div class="legal__texto">
+        {secciones.map((s) => (
+          <section id={s.id} aria-labelledby={`${s.id}-t`}>
+            <h2 id={`${s.id}-t`}>{s.t}</h2>
+            <Fragment set:html={s.html} />
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal-cab { padding-top: calc(var(--header-h) + var(--section-y) * 0.6); padding-bottom: calc(var(--section-y) * 0.6); }
+  .legal-cab h1 { font-size: var(--step-4); }
+  .legal-cab .lead { margin-top: 1.25rem; }
+  .legal-cab__fecha { margin-top: 1.5rem; font-size: var(--step--1); color: var(--muted); }
+
+  .legal { padding-block: calc(var(--section-y) * 0.6) var(--section-y); }
+  .legal__grid { display: grid; gap: 32px; }
+  .legal__indice { display: none; }
+  @media (min-width: 1024px) {
+    .legal__grid { grid-template-columns: 15rem minmax(0, 1fr); column-gap: clamp(48px, 6vw, 96px); align-items: start; }
+    .legal__indice { display: block; position: sticky; top: calc(var(--header-h) + 32px); }
+  }
+  .legal__indice .label { margin-bottom: 8px; font-size: var(--step--1); color: var(--stroke); }
+  .legal__indice ol { list-style: none; border-left: 1px solid var(--line); }
+  .legal__indice a { display: flex; align-items: center; min-height: var(--tap); padding-left: 16px; margin-left: -1px; border-left: 2px solid transparent; font-size: var(--step--1); color: var(--muted); }
+  @media (hover: hover) and (pointer: fine) { .legal__indice a:hover { color: var(--link); border-left-color: var(--cyan); } }
+
+  .legal__texto { max-width: 68ch; }
+  .legal__texto > section + section { margin-top: clamp(36px, 5vw, 56px); }
+  .legal__texto h2 { margin-bottom: 0.75rem; font-size: var(--step-2); }
+  .legal__texto :global(p + p) { margin-top: 0.75em; }
+  .legal__texto :global(ul) { display: grid; gap: 6px; margin-top: 0.75em; padding-left: 1.2em; }
+  .legal__texto :global(li::marker) { color: var(--accent-ink); }
+  .legal__texto :global(.pendiente) { padding: 0 0.35em; border-radius: var(--radius); background: color-mix(in srgb, var(--red) 10%, var(--paper)); color: var(--red-ink); font-weight: 600; }
+</style>

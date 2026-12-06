@@ -1,0 +1,57 @@
+---
+/*
+  /contacto/recibido/ y /contacto/no-enviado/: a donde el Worker (worker/index.js) manda con un 303 el formulario de #contacto enviado SIN
+  JS. Con JS el resultado se muestra en la misma placa y estas páginas no se ven. noindex y fuera del sitemap (astro.config.mjs).
+  Textos [redactado].
+*/
+import Base from '../../layouts/Base.astro';
+import Button from '../../components/ui/Button.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { contact, wa, home } from '../../data/site.js';
+import { url, ext, nuevaPestana } from '../../lib/url.js';
+
+export function getStaticPaths() {
+  return [
+    { params: { estado: 'recibido' }, props: { ok: true } },
+    { params: { estado: 'no-enviado' }, props: { ok: false } },
+  ];
+}
+const { ok } = Astro.props;
+const T = ok
+  ? { title: 'Recibimos su mensaje', lead: 'Gracias por escribirnos. Le responderemos por teléfono o por correo en nuestro horario de atención.' }
+  : { title: 'No pudimos enviar su mensaje', lead: 'Revise que todos los datos estén completos y vuelva a intentarlo, o envíenos su consulta por WhatsApp.' };
+---
+<Base title={`${T.title} · Refridi`} description={T.lead} noindex>
+  <section id="contacto-estado" class:list={['section', 'estado', { 'estado--error': !ok }]} data-theme={ok ? 'brand' : 'light'} aria-labelledby="estado-title">
+    <div class="container">
+      <p class="eyebrow">Contacto</p>
+      <h1 id="estado-title"><span class="estado__icono" aria-hidden="true"><Icon name={ok ? 'check' : 'close'} size={40} stroke={2} /></span>{T.title}</h1>
+      <p class="lead">{T.lead}</p>
+      {ok && (
+        <ul class="estado__horario label" role="list">
+          {contact.hours.map((h) => <li>{h.label}: <span class="num">{h.text}</span></li>)}
+        </ul>
+      )}
+      <div class="btn-row estado__acciones">
+        {ok
+          ? <Button href={url()} icon="arrow-right">Volver al inicio</Button>
+          : <Button href={url('/#contacto')} icon="arrow-right">Volver al formulario</Button>}
+        <a class="link estado__wa" href={wa('servicios', home.waText)} {...ext}>
+          <Icon name="whatsapp" size={20} />{ok ? 'Si es urgente, escríbanos por WhatsApp' : 'Escribir por WhatsApp'}<span class="sr-only"> {nuevaPestana}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .estado { min-height: 100svh; padding-top: calc(var(--header-h) + var(--section-y) * 0.6); }
+  .estado h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 0.4em; font-size: var(--step-4); }
+  .estado__icono { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--btn-bg); color: var(--btn-fg); }
+  .estado__icono :global(.icon) { width: 0.7em; height: 0.7em; }
+  .estado--error .estado__icono { background: var(--danger); color: var(--white); }
+  .estado .lead { margin-top: 1.25rem; }
+  .estado__horario { list-style: none; display: grid; gap: 4px; margin-top: 1.25rem; font-size: var(--step-0); color: var(--fg); }
+  .estado__acciones { margin-top: 2rem; }
+  .estado__wa { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tap); font-weight: 600; }
+</style>
