@@ -1,0 +1,23 @@
+{
+  "_fuente": "Textos de la escena Despiece del home (Servicios.astro): un acto por equipo, en orden. lema [cliente · brochure p5]; pre, titulo, texto y rotulos [redactado]. Las claves de rotulos son las piezas del dibujo (Equipo.astro, Chiller.astro): se cambia el texto, no la clave.",
+  "actos": [
+    {
+      "equipo": "unidad",
+      "aria": "Unidad condensadora despiezada: gabinete, ventiladores, serpentín y tubería aislada",
+      "lema": "Diagnóstico avanzado",
+      "pre": "Así trabajamos:",
+      "titulo": "cada pieza, revisada.",
+      "texto": "Abrimos la unidad y revisamos gabinete, ventiladores, serpentín y tubería antes de dar un diagnóstico.",
+      "rotulos": { "tapa": "Gabinete", "fan0": "Ventiladores", "serp": "Serpentín", "tubos": "Tubería aislada" }
+    },
+    {
+      "equipo": "chiller",
+      "aria": "Chiller enfriado por aire despiezado: ventiladores, serpentín de condensación, compresores scroll en tándem, evaporador, tablero de control y tubería de agua helada aislada",
+      "lema": "Instalación de chillers",
+      "pre": "Del cálculo al arranque:",
+      "titulo": "cada pieza, en su sitio.",
+      "texto": "Proyectos llave en mano: del cálculo de carga térmica al arranque del chiller, con su tubería de agua helada aislada.",
+      "rotulos": { "vent": "Ventiladores", "cond": "Serpentín de condensación", "comp": "Compresores scroll en tándem", "evap": "Evaporador", "tablero": "Tablero de control", "agua": "Agua helada (aislada)" }
+    }
+  ]
+}

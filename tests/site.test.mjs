@@ -1,7 +1,7 @@
 // node --test tests/   (sin dependencias: node:test + node:assert)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import * as site from '../src/data/site.js';
 import { fotos } from '../src/data/fotos.js';
 import { clientes, marcas, sellos } from '../src/data/logos.js';
@@ -124,4 +124,16 @@ test('galería del IG: archivos, alt, texto, enlace y servicio', () => {
   assert.ok(piezasDe('instalacion').length <= 3 && piezasDe('instalacion').every((p) => p.servicio === 'instalacion'));
   assert.equal(reloj(10.2), '0:10');
   assert.equal(reloj(59.6), '1:00');
+});
+
+test('despiece.json: un acto por dibujo y cada rótulo con su pieza en el componente', () => {
+  const actos = JSON.parse(readFileSync(new URL('../src/data/despiece.json', import.meta.url), 'utf8')).actos;
+  const dibujo = { unidad: 'Equipo', chiller: 'Chiller' };
+  assert.deepEqual(actos.map((a) => a.equipo), ['unidad', 'chiller']);
+  for (const a of actos) {
+    for (const k of ['aria', 'lema', 'pre', 'titulo', 'texto']) assert.ok(a[k]?.trim(), `${a.equipo}: falta ${k}`);
+    const src = readFileSync(new URL(`../src/components/ui/${dibujo[a.equipo]}.astro`, import.meta.url), 'utf8');
+    // la clave es la pieza: rotulos.<pieza> en el componente (los ventiladores de Equipo, por índice: rotulos[`fan${n}`])
+    for (const p of Object.keys(a.rotulos)) assert.ok(src.includes(`rotulos.${p} `) || (/^fan\d$/.test(p) && src.includes('rotulos[`fan${n}`]')), `${a.equipo}: la pieza "${p}" no está en ${dibujo[a.equipo]}.astro`);
+  }
 });
