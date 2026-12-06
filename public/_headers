@@ -3,9 +3,11 @@
 # worker/index.js.
 # CSP en Report-Only hasta probarla en producción. El formulario de #contacto envía a /api/contacto, del mismo origen: lo cubren
 # form-action 'self' (POST sin JS y el 303 del Worker a /contacto/recibido/) y connect-src 'self' (el fetch con JS); WhatsApp y Mercado
-# Libre son enlaces, no envíos. Para pasarla a obligatoria: hashes de los scripts en línea que emite el build (el <script is:inline> del
-# head de Base.astro y los <script type="module"> que Astro inlinea; el JSON-LD no cuenta) y un endpoint de informes (report-to +
-# Reporting-Endpoints): sin él, Report-Only no recoge nada.
+# Libre son enlaces, no envíos. Con Cloudflare Web Analytics (PUBLIC_CF_ANALYTICS_TOKEN en el build de producción), astro.config.mjs le
+# agrega en dist/ los hosts del beacon a script-src y connect-src; sin el token, la CSP sale tal cual.
+# Para pasarla a obligatoria: hashes de los scripts en línea que emite el build (el <script is:inline> del head de Base.astro y los
+# <script type="module"> que Astro inlinea; el JSON-LD no cuenta) y un endpoint de informes (report-to + Reporting-Endpoints): sin él,
+# Report-Only no recoge nada.
 # HSTS solo después de verificar HTTPS en el dominio final.
 /*
   X-Content-Type-Options: nosniff

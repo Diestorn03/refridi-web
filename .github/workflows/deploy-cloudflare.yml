@@ -37,6 +37,8 @@ jobs:
         env:
           SITE_URL: https://refridi.com.ve
           PUBLIC_DEMO: ''
+          # Cloudflare Web Analytics: variable del repo (no es secreta: va en el HTML). Vacía = sin analítica (README, «Analítica»)
+          PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN }}
       # presupuesto de JS por página (≤80 KB gz), contraste AA de los tokens y gate de higiene
       - run: npm run check
       - run: npx --yes wrangler@4.156.0 deploy --message "${GITHUB_SHA::7}"

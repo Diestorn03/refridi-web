@@ -3,15 +3,18 @@
   /privacidad/ · qué datos trata el sitio (no guarda ninguno: el formulario de contacto llega por correo) y qué hace Refridi con lo que
   recibe por el formulario, el correo, el teléfono o WhatsApp. Base legal: Constitución arts. 28 y 60 y sentencia SC-TSJ 1318/2011 (no hay
   ley especial de datos). [redactado; revisión del cliente o de su abogado pendiente]
-  Mantenerla al día: si se agrega analítica, un mapa o un video embebido, cookies, o cambia el alojamiento, el destino del formulario
-  (CONTACTO_PARA en wrangler.jsonc: hoy un buzón de Gmail) o lo que guarda el navegador (Base.astro, engine.js, placa.js).
+  Analítica: la sección «Estadísticas de visitas» solo sale si el build lleva Cloudflare Web Analytics (analitica() de site.js, la misma
+  condición del beacon en Base.astro). Mantenerla al día: si se agrega otra analítica, un mapa o un video embebido, cookies, o cambia el
+  alojamiento, el destino del formulario (CONTACTO_PARA en wrangler.jsonc: hoy un buzón de Gmail) o lo que guarda el navegador
+  (Base.astro, engine.js, placa.js).
 */
 import Legal from '../layouts/Legal.astro';
-import { legal, contact, lines, social, wa, formularioActivo } from '../data/site.js';
+import { legal, contact, lines, social, wa, formularioActivo, analitica } from '../data/site.js';
 import { url, nuevaPestana } from '../lib/url.js';
 
 // producción en Cloudflare, con el Worker que manda el formulario por correo; la vista previa en github.io, sin él (Contacto.astro, igual)
 const correo = formularioActivo(Astro.site);
+const visitas = !!analitica(Astro.site);
 const ext = (href: string, t: string) => `<a class="link" href="${href}" target="_blank" rel="noopener noreferrer">${t}<span class="sr-only"> ${nuevaPestana}</span></a>`;
 const canales = `${ext(`mailto:${contact.email}`, contact.email)}, al teléfono <a class="link" href="${lines.servicios.tel}">${lines.servicios.display}</a> o por ${ext(wa('servicios'), 'WhatsApp')}`;
 
@@ -23,7 +26,9 @@ const secciones = [
   },
   {
     id: 'sitio', t: 'Lo que este sitio no hace',
-    html: `<p>No pide registro, no usa cookies ni herramientas de analítica o de publicidad y, al abrirse, no carga contenido de otros sitios: las fuentes, las fotos y los logos se sirven desde aquí. ${correo ? 'No guarda lo que usted escribe: el formulario de contacto nos llega por correo.' : 'El formulario de contacto de esta vista previa no envía ni guarda nada: al pulsar «Enviar» se lo indica y le ofrece WhatsApp.'}</p>`,
+    html: `<p>${visitas
+      ? 'No pide registro ni usa cookies o herramientas de publicidad. Las fuentes, las fotos y los logos se sirven desde aquí; lo único que se carga de otro sitio es el contador de visitas de Cloudflare (vea «Estadísticas de visitas»).'
+      : 'No pide registro, no usa cookies ni herramientas de analítica o de publicidad y, al abrirse, no carga contenido de otros sitios: las fuentes, las fotos y los logos se sirven desde aquí.'} ${correo ? 'No guarda lo que usted escribe: el formulario de contacto nos llega por correo.' : 'El formulario de contacto de esta vista previa no envía ni guarda nada: al pulsar «Enviar» se lo indica y le ofrece WhatsApp.'}</p>`,
   },
   ...(correo ? [{
     id: 'formulario', t: 'Cuando envía el formulario de contacto',
@@ -38,6 +43,11 @@ const secciones = [
     id: 'navegador', t: 'Lo que guarda su navegador',
     html: `<p>Solo marcas técnicas en el almacenamiento de la sesión, para no repetir la pantalla de entrada ni algunas animaciones mientras navega; se borran al cerrar la pestaña. Si activa «Reducir movimiento» en el pie de página, el navegador recuerda esa preferencia hasta que la desactive. Nada de esto contiene datos personales ni se envía a ningún servidor.</p>`,
   },
+  ...(visitas ? [{
+    id: 'visitas', t: 'Estadísticas de visitas',
+    html: `<p>Para saber cuántas personas visitan el sitio, qué páginas leen y cuánto tardan en cargar, usamos Cloudflare Web Analytics. No usa cookies ni guarda nada en su navegador, y no crea un perfil suyo ni le sigue de un sitio a otro: al abrir cada página, su navegador envía a Cloudflare la dirección de esa página, la de la página de la que viene, el tipo de navegador y de dispositivo y los tiempos de carga. Según Cloudflare, no usa su dirección IP ni otros datos para identificarle.</p>
+      <p>Nosotros solo vemos totales (visitas por página, por país o por tipo de dispositivo), nunca los datos de una persona.</p>`,
+  }] : []),
   {
     id: 'recibimos', t: 'Lo que recibimos si nos escribe',
     html: `<p>Lo que usted incluya en su mensaje (por ejemplo, su nombre, su empresa, el equipo, la ubicación, la descripción de la falla o fotos) y lo que el medio que use nos muestre, como su número de teléfono, su correo o su nombre de perfil.</p>`,
@@ -53,7 +63,7 @@ const secciones = [
   {
     id: 'terceros', t: 'Servicios de terceros',
     html: `<p>WhatsApp, Instagram y Facebook son servicios de Meta, y TikTok, de TikTok Ltd.; cada uno trata sus datos según sus propias políticas. Google Maps solo se abre si usted pulsa el enlace.${social.mercadolibre ? ' La tienda en Mercado Libre se rige por las condiciones y la política de privacidad de Mercado Libre.' : ''} ${correo
-      ? 'Este sitio se aloja en Cloudflare (Cloudflare, Inc.), que trata la dirección IP de cada visita para entregar el sitio y protegerlo de ataques, y reenvía los mensajes del formulario a nuestro buzón de Gmail (Google), que los trata según sus propias políticas.'
+      ? `Este sitio se aloja en Cloudflare (Cloudflare, Inc.), que trata la dirección IP de cada visita para entregar el sitio y protegerlo de ataques${visitas ? ', cuenta las visitas como se explica arriba' : ''} y reenvía los mensajes del formulario a nuestro buzón de Gmail (Google), que los trata según sus propias políticas.`
       : 'Esta vista previa se aloja en GitHub Pages (GitHub, Inc.), que registra la dirección IP de cada visita por motivos de seguridad.'}</p>`,
   },
   {
@@ -70,6 +80,6 @@ const secciones = [
   title="Política de privacidad"
   description="Qué datos trata el sitio de Refridi y qué hacemos con lo que usted nos envía por el formulario, el correo, el teléfono o WhatsApp."
   lead="Qué datos trata este sitio y qué hacemos con la información que usted nos envía."
-  updated="5 de diciembre de 2026"
+  updated="6 de diciembre de 2026"
   secciones={secciones}
 />

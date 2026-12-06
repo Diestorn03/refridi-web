@@ -12,6 +12,15 @@ export const demo = normalizeDemo(import.meta.env?.PUBLIC_DEMO ?? globalThis.pro
 // ¿El formulario de #contacto envía por correo? Solo en producción (Cloudflare, con worker/index.js). La vista previa (PUBLIC_DEMO o
 // github.io) no tiene Worker: el formulario se ve completo y al enviar lo dice y ofrece WhatsApp. `site` = Astro.site.
 export const formularioActivo = (site) => !demo && !site?.hostname.endsWith('github.io');
+// Cloudflare Web Analytics (README, «Analítica»): el token del beacon, de la variable PUBLIC_CF_ANALYTICS_TOKEN del build. Solo en
+// producción (donde el formulario envía), nunca en la vista previa. null = no se inyecta nada (Base.astro), la CSP de _headers queda sin
+// sus hosts (astro.config.mjs) y /privacidad/ no la menciona. Un token que no es de 32 hex (p. ej. el snippet entero pegado) rompe el build.
+export function analitica(site) {
+  const t = String(import.meta.env?.PUBLIC_CF_ANALYTICS_TOKEN ?? globalThis.process?.env?.PUBLIC_CF_ANALYTICS_TOKEN ?? '').trim();
+  if (!t || !formularioActivo(site)) return null;
+  if (!/^[0-9a-f]{32}$/i.test(t)) throw new Error('PUBLIC_CF_ANALYTICS_TOKEN: se espera el token del snippet de Web Analytics (32 caracteres hex)');
+  return t;
+}
 
 /* ---------- marca ---------- */
 export const brand = {

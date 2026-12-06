@@ -51,12 +51,26 @@ El workflow `deploy-cloudflare.yml` construye sin `PUBLIC_DEMO` y con `SITE_URL=
 8. **SSL/TLS**: Edge Certificates → Always Use HTTPS. HSTS, solo cuando HTTPS funcione en el dominio (y entonces también en `public/_headers`).
 9. **Probar**: enviar el formulario en `https://refridi.com.ve/#contacto` → el correo llega al destino y "Responder" va a quien escribió. Probar también con JS apagado (debe llevar a "Recibimos su mensaje").
 10. **Antes de anunciarlo**: capital social en `legal.capital` (site.js), destino del formulario confirmado y, si se quiere, apagar la vista previa de GitHub Pages.
+11. **Analítica**: la sección siguiente.
+
+## Analítica
+
+Cloudflare Web Analytics: visitas por página, referencia, país, dispositivo y tiempos de carga, sin cookies ni nada guardado en el navegador, en totales. El sitio solo inyecta su beacon (`<script defer>` en `Base.astro`) si el build de producción trae la variable `PUBLIC_CF_ANALYTICS_TOKEN` (`analitica()` de `site.js`); entonces el build también agrega sus hosts a la CSP de `dist/_headers` (`script-src https://static.cloudflareinsights.com`, `connect-src https://cloudflareinsights.com`, en `astro.config.mjs`) y `/privacidad/` muestra la sección «Estadísticas de visitas». Sin la variable no sale nada de esto. En la vista previa (`PUBLIC_DEMO` o github.io) nunca, aunque la variable exista.
+
+Activarla (con la zona `refridi.com.ve` ya activa en Cloudflare):
+
+1. En la cuenta de Refridi: Analytics & Logs → Web Analytics → Add a site → `refridi.com.ve`. Como la zona es de Cloudflare, en Manage site elegir **Enable with JS Snippet installation** (no la instalación automática: Cloudflare inyectaría otro beacon por su cuenta, aparte del nuestro y sin pasar por `analitica()`). Del snippet que muestra, copiar solo el valor de `"token"` (32 caracteres hex).
+2. GitHub → Settings → Secrets and variables → Actions → **Variables** (no es secreto: va en el HTML) → `PUBLIC_CF_ANALYTICS_TOKEN` = ese token. Volver a correr "Deploy a Cloudflare (producción)".
+3. Comprobar: el código fuente de `https://refridi.com.ve/` trae `beacon.min.js` con `data-cf-beacon`, `/privacidad/` muestra «Estadísticas de visitas» y en unos minutos aparecen visitas en Web Analytics.
+
+Para apagarla: borrar la variable y volver a publicar. En local: `PUBLIC_CF_ANALYTICS_TOKEN=<token> npm run build` (un valor que no sea de 32 hex rompe el build a propósito).
 
 ## Dónde está cada cosa
 
 - `src/data/site.js`: todo lo que el sitio dice (NAP, RIF, WhatsApp por línea, cifras, servicios, sectores, promesa, calidad, repuestos, academia). Cada dato pendiente lleva `POR CONFIRMAR Qn`.
 - `src/data/logos.js`: los logos del brochure (35 clientes, 26 marcas, FONDOIN y ARIR).
 - `src/data/contacto.js` + `worker/index.js` + `wrangler.jsonc`: el formulario de contacto (campos y validación, el Worker que lo manda por correo, la configuración de Cloudflare).
+- `analitica()` en `src/data/site.js` + `astro.config.mjs` (CSP) + `Base.astro` (beacon): Cloudflare Web Analytics, solo con su token y en producción.
 - `src/layouts/Legal.astro`, `src/pages/aviso-legal.astro`, `src/pages/privacidad.astro`: las páginas legales (enlazadas en el pie y, la privacidad, desde el formulario).
 - `src/styles/tokens.css`: la paleta del manual, los temas (`light` / `brand` / `dark`), tipo, espacio y la curva `brand`.
 - `src/components/chrome/Logo.astro`: el logo oficial en vector (trazados del PDF del manual, sin redibujar).
