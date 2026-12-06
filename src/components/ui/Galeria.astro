@@ -199,8 +199,9 @@ const frost = asset('img/frost.svg');
     background: color-mix(in srgb, var(--cyan) 11%, var(--paper)); box-shadow: inset 0 0 0 1px var(--line);
   }
   .galeria__link :global(.galeria__img) { width: 100%; height: 100%; object-fit: cover; transition: scale var(--d-2) var(--ease-brand); }
-  /* <600 px el póster del reel (9:16) se recorta a 4:5: desde arriba, así el subtítulo quemado del reel (a ~78 % del alto) queda fuera */
-  @media (max-width: 599px) { .galeria__link[data-video] :global(.galeria__img) { object-position: 50% 20%; } }
+  /* <600 px el póster del reel (9:16) se recorta a 4:5 desde abajo: el subtítulo quemado del reel (a 58-69 % del alto) sube a media
+     miniatura, lejos del rótulo del servicio (anclado arriba quedaba encima de él) */
+  @media (max-width: 599px) { .galeria__link[data-video] :global(.galeria__img) { object-position: 50% 100%; } }
   .galeria__frost { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0.4; pointer-events: none; }
   /* velo navy abajo: el servicio se lee en blanco sobre cualquier foto */
   .galeria__link::after {
