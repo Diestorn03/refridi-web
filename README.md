@@ -18,7 +18,7 @@ Varios dev servers a la vez: `VITE_CACHE_DIR=.vite-<id> npx astro dev --port <pu
 
 Deploy: cada push a `main` publica la vista previa en GitHub Pages (`.github/workflows/deploy.yml`, con noindex, la marca "Vista previa" y el formulario de contacto sin envío). El sitio real va en Cloudflare (`.github/workflows/deploy-cloudflare.yml`, más abajo): solo corre con la variable del repo `CLOUDFLARE_DEPLOY=on`. GitHub Pages ignora `public/_headers`: la vista previa va sin cabeceras de seguridad.
 
-Fotos y logos: Diego autorizó el 2026-10-07 usar las fotos del IG del cliente y el 2026-10-21 pasó el manual de marca y el brochure. Los recortes publicados están en `public/img/fotos/` (datos en `src/data/fotos.js`, `<picture>` en `src/components/ui/Picture.astro`) y los logos de clientes, marcas y sellos en `public/img/logos/` (`src/data/logos.js`). Los originales y los scripts que los preparan (`insumos/fotos.py`, `insumos/logos.py`, `insumos/logo.py`) siguen en `.gitignore` y no se suben. Tampoco se suben los documentos internos (`PREPARACION.md`, `docs/*` salvo `docs/QA-PROPUESTA.md`).
+Fotos y logos: Diego autorizó el 2026-10-07 usar las fotos del IG del cliente y el 2026-10-21 pasó el manual de marca y el brochure. Los recortes publicados están en `public/img/fotos/` (datos en `src/data/fotos.js`, `<picture>` en `src/components/ui/Picture.astro`) y los logos de clientes, marcas y sellos en `public/img/logos/` (`src/data/logos.js`). La galería de trabajos (#trabajos y "En obra" en las fichas; Diego autorizó el material del IG otra vez el 2026-12-05) publica 6 fotos y 6 reels en `public/img/ig/` y `public/video/` (datos en `src/data/galeria.json`, rejilla y visor en `src/components/ui/Galeria.astro`). Los originales y los scripts que los preparan (`insumos/fotos.py`, `insumos/logos.py`, `insumos/logo.py`, `insumos/ig.py`, `insumos/galeria.py`) siguen en `.gitignore` y no se suben. Tampoco se suben los documentos internos (`PREPARACION.md`, `docs/*` salvo `docs/QA-PROPUESTA.md`).
 
 ## Formulario de contacto
 
@@ -73,6 +73,7 @@ Para apagarla: borrar la variable y volver a publicar. En local: `PUBLIC_CF_ANAL
 - `src/data/contacto.js` + `worker/index.js` + `wrangler.jsonc`: el formulario de contacto (campos y validación, el Worker que lo manda por correo, la configuración de Cloudflare).
 - `analitica()` en `src/data/site.js` + `astro.config.mjs` (CSP) + `Base.astro` (beacon): Cloudflare Web Analytics, solo con su token y en producción.
 - `src/layouts/Legal.astro`, `src/pages/aviso-legal.astro`, `src/pages/privacidad.astro`: las páginas legales (enlazadas en el pie y, la privacidad, desde el formulario).
+- `src/data/galeria.json`: las piezas del IG de la galería (foto o video, archivos, alt, pie, enlace al post y servicio); `galeria.js` deriva lo demás.
 - `src/styles/tokens.css`: la paleta del manual, los temas (`light` / `brand` / `dark`), tipo, espacio y la curva `brand`.
 - `src/components/chrome/Logo.astro`: el logo oficial en vector (trazados del PDF del manual, sin redibujar).
 - `src/scripts/engine.js`: motor de movimiento. Las escenas ligadas al scroll son CSS (`animation-timeline`), cada una en su componente.

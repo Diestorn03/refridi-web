@@ -1,0 +1,143 @@
+{
+  "_fuente": "[cliente · IG @refridioficial_] Fotos y reels de su Instagram; Diego autorizó usarlos (2026-10-07 y 2026-12-05). Originales y recortes: insumos/ig.py e insumos/galeria.py (fuera del repo). alt, texto y servicio son [redactado] sobre el caption de cada post, sin copiarlo; servicio = slug de site.js services, academia (Academia ARIR) o null. POR CONFIRMAR Q21: casi todas muestran técnicos o participantes reconocibles. Las fotos de tablero, restauracion-integral, diagnostico-camara y azotea son recortes de flyers (sin su texto). academia-practica es un reel en colaboración con @arir_ve que sale en el perfil de Refridi. Orden = orden de la rejilla (mezclar fotos y videos).",
+  "piezas": [
+    {
+      "id": "cava-racks",
+      "tipo": "video",
+      "archivos": { "imagen": "img/ig/cava-racks", "anchos": [480, 720], "video": "video/cava-racks.mp4" },
+      "duracion": 10.2,
+      "w": 720,
+      "h": 1280,
+      "alt": "Rack de tres compresores azules bajo una unidad condensadora, en un recorrido por cavas, controladores y equipos de Refridi",
+      "texto": "Cavas, controladores Danfoss y racks de compresores: ingeniería en movimiento.",
+      "ig": "https://www.instagram.com/reel/DWZjTnFisD_/",
+      "servicio": "especializada"
+    },
+    {
+      "id": "tablero",
+      "tipo": "foto",
+      "archivos": { "imagen": "img/ig/tablero", "anchos": [480, 800, 1200] },
+      "w": 1200,
+      "h": 688,
+      "alt": "Técnico de Refridi revisando un tablero eléctrico de refrigeración con breakers y contactores",
+      "texto": "La continuidad de la producción empieza en el tablero: diagnóstico y ajuste de los sistemas eléctricos.",
+      "ig": "https://www.instagram.com/p/DXNQ1NwFrhv/",
+      "servicio": "mantenimiento"
+    },
+    {
+      "id": "pinza-testo",
+      "tipo": "foto",
+      "archivos": { "imagen": "img/ig/pinza-testo", "anchos": [480, 800, 1080] },
+      "w": 1080,
+      "h": 1080,
+      "alt": "Termómetro de pinza testo 115i sujeto a una tubería de cobre junto a una válvula de servicio",
+      "texto": "Antes de entregar, cada instalación se revisa con instrumentos.",
+      "ig": "https://www.instagram.com/p/CU7v2SUAElR/",
+      "servicio": "diagnostico"
+    },
+    {
+      "id": "manos-expertas",
+      "tipo": "video",
+      "archivos": { "imagen": "img/ig/manos-expertas", "anchos": [480, 720], "video": "video/manos-expertas.mp4" },
+      "duracion": 11,
+      "w": 720,
+      "h": 1272,
+      "alt": "Soldadura con soplete de una tubería de cobre, en un recorrido por el controlador de un chiller Carrier, tableros y ductos",
+      "texto": "Del controlador del chiller a la soldadura de la tubería: manos expertas en cada detalle.",
+      "ig": "https://www.instagram.com/reel/DZDvSuzKD88/",
+      "servicio": "instalacion"
+    },
+    {
+      "id": "restauracion-integral",
+      "tipo": "foto",
+      "archivos": { "imagen": "img/ig/restauracion-integral", "anchos": [480, 800, 1200] },
+      "w": 1200,
+      "h": 795,
+      "alt": "Técnico de Refridi con casco y protección auditiva trabajando en el serpentín abierto de una unidad condensadora",
+      "texto": "Restauración integral: limpieza, reemplazo de componentes y protección anticorrosiva para equipos paralizados.",
+      "ig": "https://www.instagram.com/p/DZs-MXMFkYT/",
+      "servicio": "restauracion"
+    },
+    {
+      "id": "chillers-100tr",
+      "tipo": "video",
+      "archivos": { "imagen": "img/ig/chillers-100tr", "anchos": [360], "video": "video/chillers-100tr.mp4" },
+      "duracion": 11.5,
+      "w": 360,
+      "h": 640,
+      "alt": "Técnico de Refridi entre los compresores de dos chillers Carrier en una azotea",
+      "texto": "Chillers de 100 toneladas: corrección de fugas, cambio de filtro y aceite, y medición de amperaje al arrancar.",
+      "ig": "https://www.instagram.com/reel/DKFL_vgx2Dp/",
+      "servicio": "mantenimiento"
+    },
+    {
+      "id": "diagnostico-camara",
+      "tipo": "foto",
+      "archivos": { "imagen": "img/ig/diagnostico-camara", "anchos": [480, 800, 1080] },
+      "w": 1080,
+      "h": 1135,
+      "alt": "Técnico de Refridi con bata y guantes leyendo un manómetro digital dentro de una cámara de embutidos",
+      "texto": "Diagnóstico con instrumentos dentro de la cámara: primero se mide, después se repara.",
+      "ig": "https://www.instagram.com/p/DYDlNeHjlEV/",
+      "servicio": "diagnostico"
+    },
+    {
+      "id": "cava-cuarto",
+      "tipo": "video",
+      "archivos": { "imagen": "img/ig/cava-cuarto", "anchos": [360], "video": "video/cava-cuarto.mp4" },
+      "duracion": 7.7,
+      "w": 360,
+      "h": 640,
+      "alt": "Cava cuarto con estanterías y un evaporador de tres ventiladores, en un recorrido por cavas y unidades condensadoras",
+      "texto": "En la cadena de frío, la temperatura no se negocia: cavas cuarto y unidades condensadoras bajo control.",
+      "ig": "https://www.instagram.com/reel/DUUEJUejmTK/",
+      "servicio": "instalacion"
+    },
+    {
+      "id": "azotea",
+      "tipo": "foto",
+      "archivos": { "imagen": "img/ig/azotea", "anchos": [480, 800, 1080] },
+      "w": 1080,
+      "h": 1337,
+      "alt": "Técnico de Refridi trabajando dentro de la carcasa de un ventilador de condensador en una azotea industrial",
+      "texto": "Diseñamos antes de instalar: ingeniería térmica y respaldo técnico en cada obra.",
+      "ig": "https://www.instagram.com/p/DY205E2FuaN/",
+      "servicio": "instalacion"
+    },
+    {
+      "id": "planta",
+      "tipo": "video",
+      "archivos": { "imagen": "img/ig/planta", "anchos": [480, 720], "video": "video/planta.mp4" },
+      "duracion": 7.8,
+      "w": 720,
+      "h": 1280,
+      "alt": "Técnico de Refridi ajustando un compresor, en un recorrido por tuberías aisladas y filtros de una planta industrial",
+      "texto": "Tuberías, compresores y filtros revisados en planta: el aliado del sector productivo.",
+      "ig": "https://www.instagram.com/reel/DalcKh8KM2k/",
+      "servicio": "especializada"
+    },
+    {
+      "id": "academia-bpr",
+      "tipo": "foto",
+      "archivos": { "imagen": "img/ig/academia-bpr", "anchos": [480, 800, 1080] },
+      "w": 1080,
+      "h": 1350,
+      "alt": "Participante del curso de Buenas Prácticas de la Academia ARIR frente a un banco de pruebas de refrigeración",
+      "texto": "Academia ARIR: Buenas Prácticas en Refrigeración, con práctica en equipos reales.",
+      "ig": "https://www.instagram.com/p/DXp3QJuFMih/",
+      "servicio": "academia"
+    },
+    {
+      "id": "academia-practica",
+      "tipo": "video",
+      "archivos": { "imagen": "img/ig/academia-practica", "anchos": [480, 720], "video": "video/academia-practica.mp4" },
+      "duracion": 8.5,
+      "w": 720,
+      "h": 1280,
+      "alt": "Participante con casco azul preparando una tubería de cobre en la práctica de un curso con FONDOIN",
+      "texto": "Formación con FONDOIN: teoría en el aula y práctica de soldadura en el taller.",
+      "ig": "https://www.instagram.com/reel/DZdOFAigoQz/",
+      "servicio": "academia"
+    }
+  ]
+}

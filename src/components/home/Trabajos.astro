@@ -1,0 +1,39 @@
+---
+/*
+  #trabajos (light, banda --surface como #clientes) · "Posts de Instagram" y "Videos de sus trabajos" de la propuesta Pro Max: una
+  selección de fotos y reels del IG [cliente · src/data/galeria.json], con visor propio (ui/Galeria.astro: rejilla, visor y su JS).
+  Va justo después de #servicios: lo que hacemos → cómo se ve hecho. Hielo y no papel: se separa de las filas de servicios sin sumar
+  otra banda de color antes del azul de #sectores (y sin data-theme oscuro: el ritmo claro → oscuro → claro de #servicios ya lo lleva
+  el Despiece). Contrato: hijo directo de <main>, id="trabajos", encabezado #trabajos-title.
+  Movimiento: H2 que se contrae (contrae.js) y entradilla con [data-reveal]. La rejilla, estática: entera con [data-reveal] (1.300 px
+  de alto) no llegaba a asentarse dentro de su rango (gate "reveals completos" de v2.mjs), y una por miniatura serían 12 animaciones
+  más en un home que va justo de p95.
+*/
+import Galeria from '../ui/Galeria.astro';
+import Icon from '../ui/Icon.astro';
+import { piezas } from '../../data/galeria.js';
+import { social } from '../../data/site.js';
+import { ext, nuevaPestana } from '../../lib/url.js';
+---
+<section id="trabajos" class="section trabajos" data-theme="light" aria-labelledby="trabajos-title">
+  <div class="container">
+    <header class="section__head">
+      <p class="eyebrow">Desde nuestro Instagram</p>{/* [redactado] */}
+      <h2 id="trabajos-title" data-contrae>Trabajos en campo</h2>{/* [redactado] */}
+      <p class="lead" data-reveal>
+        Instalaciones, mantenimiento, diagnóstico y formación, tal como los publicamos: fotos y videos de obra real.{/* [redactado] */}
+        <a class="link trabajos__ig" href={social.instagram} {...ext}><Icon name="instagram" size={18} />{social.instagramHandle}<span class="sr-only"> en Instagram {nuevaPestana}</span></a>
+      </p>
+    </header>
+    <Galeria piezas={piezas} />
+  </div>
+</section>
+
+<script>
+  import '../../scripts/contrae.js';
+</script>
+
+<style>
+  .trabajos { --bg: var(--surface); }
+  .trabajos__ig { display: inline-flex; align-items: center; gap: 0.4rem; min-height: var(--tap); margin-left: 0.25rem; font-size: var(--step-0); font-weight: 600; white-space: nowrap; }
+</style>
