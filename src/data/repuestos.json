@@ -1,0 +1,40 @@
+{
+  "_fuente": "Repuestos [cliente · IG DZ43wAWOvVA, DYaleOhjqsC, DWCmPz3jtpN, DZn5gEwOoaB, IG destacado Repuestos; marcas: brochure p10; importadores: brochure p7] · sin precios. Lo edita el panel (colección \"repuestos\"). Familias fijas (id: su ícono y el lugar en la rejilla; motores es la destacada). tienda: POR CONFIRMAR, la tienda de Mercado Libre (vacía = no se pinta nada); ml de cada familia (opcional) = una búsqueda dentro de la tienda.",
+  "shipping": "Envíos a Nivel Nacional",
+  "cta": "Consultar disponibilidad",
+  "brandsTitle": "Insumos de primer nivel",
+  "importer": "Importadores directos de Danfoss Maneurop",
+  "tienda": "",
+  "families": [
+    {
+      "id": "motores",
+      "name": "Motores ventiladores",
+      "detail": "Kielmann KM42-515 de 1/4 HP · RGC de 1/4 a 1 HP",
+      "ask": "motores ventiladores"
+    },
+    {
+      "id": "valvulas",
+      "name": "Válvulas solenoide",
+      "detail": "DEGAR Parts",
+      "ask": "válvulas solenoide"
+    },
+    {
+      "id": "filtros",
+      "name": "Filtros deshidratadores",
+      "detail": "RGC",
+      "ask": "filtros deshidratadores"
+    },
+    {
+      "id": "compresores",
+      "name": "Compresores",
+      "detail": "Danfoss Maneurop, Copeland, Tecumseh, Embraco y más",
+      "ask": "compresores"
+    },
+    {
+      "id": "instrumentos",
+      "name": "Instrumentos",
+      "detail": "Medidor de aislamiento UNI-T · manómetro digital Elitech MS-4000s",
+      "ask": "instrumentos de medición"
+    }
+  ]
+}

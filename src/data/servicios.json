@@ -1,0 +1,158 @@
+{
+  "_fuente": "Servicios: las 4 \"Soluciones integrales 360°\" del brochure (p5), en su orden, + Restauración (IG). Los edita el panel (colección \"servicios\"); site.js exporta solutions, services y serviceBySlug como antes y servicios.js arma las fichas /servicios/<slug>/. No se editan: slug (la URL y la foto), related, clave.quote y clave.source (la cita literal y su post). name es el rótulo viajero del home; solo las 4 primeras líneas de trabajos van en la fila del home.",
+  "solutions": {
+    "_fuente": "[cliente · brochure p5]",
+    "title": "Soluciones integrales 360°",
+    "coverage": "Con alcance en todo el territorio nacional"
+  },
+  "services": [
+    {
+      "slug": "instalacion",
+      "_fuente": "intro [cliente · brochure p5 + IG DWO2-bmDn4f]; trabajos 1-3 [cliente · brochure p5], el resto [redactado]; clave [cliente · IG DWO2-bmDn4f] literal; alcance, cta y waText [redactado].",
+      "name": "Proyectos llave en mano",
+      "title": "Proyectos llave en mano de refrigeración · Refridi",
+      "h1": "Proyectos llave en mano de refrigeración industrial y comercial",
+      "description": "Instalación de chillers, cavas cuarto, túneles y climatización de almacenes: del cálculo de carga térmica al arranque, en todo el país.",
+      "intro": "Instalación de chillers, cavas cuarto, túneles y climatización de almacenes. Cada proyecto empieza por el cálculo de carga térmica.",
+      "trabajos": [
+        "Instalación de chillers",
+        "Cavas cuarto y túneles",
+        "Climatización de almacenes",
+        "Cálculo de carga térmica y balance térmico",
+        "Unidades de compresión de alta eficiencia",
+        "Automatización y control térmico para evitar mermas"
+      ],
+      "clave": {
+        "text": "Todo gran proyecto comienza con un número clave: la Carga Térmica",
+        "quote": true,
+        "source": "IG DWO2-bmDn4f"
+      },
+      "cta": "Pedir cotización del proyecto",
+      "waText": "Hola Refridi, vi en la web los proyectos llave en mano. Quiero cotizar un proyecto de refrigeración.",
+      "alcance": "Del cálculo al arranque: el proyecto se dimensiona antes de comprar un solo equipo y se entrega funcionando.",
+      "related": {
+        "services": [
+          "especializada",
+          "mantenimiento"
+        ],
+        "line": "academia"
+      }
+    },
+    {
+      "slug": "especializada",
+      "_fuente": "intro [cliente · brochure p5 + redactado]; trabajos [cliente · brochure p5 y p7]; clave [cliente · brochure p7]; alcance, cta y waText [redactado].",
+      "name": "Refrigeración especializada",
+      "title": "Sistemas de racks, glicol y amoníaco · Refridi",
+      "h1": "Refrigeración especializada en sistemas de racks, glicol y amoníaco",
+      "description": "Expertos en sistemas de racks de compresores, refrigeración con glicol y amoníaco, con técnicos acreditados por FONDOIN en buenas prácticas.",
+      "intro": "Expertos en sistemas de racks, glicol y amoníaco: las instalaciones centrales de la industria y el gran comercio, donde una falla detiene la línea entera.",
+      "trabajos": [
+        "Sistemas de racks de compresores",
+        "Refrigeración con glicol",
+        "Sistemas de amoníaco",
+        "Buenas prácticas en refrigeración, con personal acreditado por FONDOIN"
+      ],
+      "clave": {
+        "text": "No improvisamos: nuestro personal está acreditado por FONDOIN en buenas prácticas de refrigeración industrial.",
+        "quote": false
+      },
+      "cta": "Consultar su sistema",
+      "waText": "Hola Refridi, vi en la web la refrigeración especializada. Quiero consultar por un sistema de racks, glicol o amoníaco.",
+      "alcance": "Para los sistemas centrales de frío, con buenas prácticas en el manejo de refrigerantes, de la evaluación al mantenimiento.",
+      "related": {
+        "services": [
+          "instalacion",
+          "diagnostico"
+        ],
+        "line": "academia"
+      }
+    },
+    {
+      "slug": "mantenimiento",
+      "_fuente": "intro [cliente · brochure p5 + IG DYDlNeHjlEV]; trabajos 1 [cliente · brochure p5], 2 [cliente · INSUMOS §Qué hacen], el resto [redactado]; clave [redactado sobre IG DXNQ1NwFrhv]; alcance, cta y waText [redactado].",
+      "name": "Mantenimiento 24/7",
+      "title": "Mantenimiento 24/7 de refrigeración industrial · Refridi",
+      "h1": "Mantenimiento 24/7 de refrigeración industrial y comercial",
+      "description": "Mantenimiento preventivo y correctivo las 24 horas para asegurar la continuidad de su cadena de frío: cavas, cámaras, chillers y compresores.",
+      "intro": "Preventivo y correctivo, las 24 horas, para asegurar la continuidad. Primero el diagnóstico, después la reparación: no ponemos parches.",
+      "trabajos": [
+        "Mantenimiento preventivo y correctivo, 24/7",
+        "Mantenimiento predictivo",
+        "Reparación de equipos de refrigeración",
+        "Tableros eléctricos de refrigeración"
+      ],
+      "clave": {
+        "text": "La continuidad de su producción empieza en el tablero.",
+        "quote": false
+      },
+      "cta": "Reportar una falla",
+      "waText": "Hola Refridi, vi en la web el mantenimiento 24/7. Quiero reportar una falla en un equipo de refrigeración.",
+      "alcance": "Desde la rutina preventiva hasta la reparación de la falla, con el equipo en sitio y a cualquier hora.",
+      "related": {
+        "services": [
+          "diagnostico",
+          "restauracion"
+        ],
+        "line": "repuestos"
+      }
+    },
+    {
+      "slug": "diagnostico",
+      "_fuente": "intro [cliente · brochure p5 + IG DYDlNeHjlEV]; trabajos [cliente · brochure p5 y p8] y [redactado sobre IG CU7v2SUAElR]; clave [cliente · IG DYDlNeHjlEV] literal; alcance, cta y waText [redactado].",
+      "name": "Diagnóstico avanzado",
+      "title": "Diagnóstico avanzado y eficiencia energética · Refridi",
+      "h1": "Diagnóstico avanzado para optimizar la eficiencia energética",
+      "description": "Evaluación técnica de su sistema de refrigeración con instrumentación, para corregir la causa de cada falla y optimizar la eficiencia energética.",
+      "intro": "Evaluación técnica para optimizar la eficiencia energética. Medimos antes de reparar: se corrige la causa de la falla, no el síntoma.",
+      "trabajos": [
+        "Evaluación técnica del sistema",
+        "Medición de presiones, temperaturas y consumo eléctrico",
+        "Optimización de la eficiencia energética",
+        "Recomendaciones para prolongar la vida útil de los equipos"
+      ],
+      "clave": {
+        "text": "No ponemos parches",
+        "quote": true,
+        "source": "IG DYDlNeHjlEV"
+      },
+      "cta": "Solicitar evaluación técnica",
+      "waText": "Hola Refridi, vi en la web el diagnóstico avanzado. Quiero una evaluación técnica de mi sistema de refrigeración.",
+      "alcance": "Para sistemas que consumen de más, fallan seguido o no sostienen la temperatura: primero la medición, después la decisión.",
+      "related": {
+        "services": [
+          "mantenimiento",
+          "especializada"
+        ],
+        "line": "repuestos"
+      }
+    },
+    {
+      "slug": "restauracion",
+      "_fuente": "Servicio del IG (POR CONFIRMAR Q4: ¿sigue?). intro y trabajos [redactado]; clave [redactado sobre IG DbHL0NFFiKL y Db34Hmllo7K]; alcance, cta y waText [redactado].",
+      "name": "Restauración y protección",
+      "title": "Tratamiento fenólico y restauración de equipos · Refridi",
+      "h1": "Tratamiento fenólico anticorrosivo y restauración de equipos de refrigeración",
+      "description": "Tratamiento fenólico anticorrosivo para serpentines en zonas costeras o húmedas, restauración integral de equipos y pintura de tuberías y aislamiento.",
+      "intro": "Devolvemos a servicio equipos castigados por la corrosión y protegemos los que trabajan en zonas costeras o húmedas.",
+      "trabajos": [
+        "Restauración integral de equipos",
+        "Tratamiento fenólico anticorrosivo para serpentines",
+        "Pintura y protección de tuberías y aislamiento"
+      ],
+      "clave": {
+        "text": "En zonas costeras o húmedas, la corrosión empieza por el serpentín. El recubrimiento fenólico lo protege; el blanco o el aluminio en tuberías y aislamiento funcionan como escudo térmico.",
+        "quote": false
+      },
+      "cta": "Solicitar evaluación",
+      "waText": "Hola Refridi, vi en la web el tratamiento fenólico y la restauración de equipos. Quiero una evaluación.",
+      "alcance": "Para equipos con corrosión, desgaste o pintura vencida, antes de que la falla obligue a reemplazarlos.",
+      "related": {
+        "services": [
+          "mantenimiento",
+          "diagnostico"
+        ],
+        "line": null
+      }
+    }
+  ]
+}

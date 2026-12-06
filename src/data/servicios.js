@@ -1,5 +1,5 @@
-// Datos de las fichas /servicios/<slug>/ (MAPA §3 "Plantilla de servicio"). La base (title, h1, description, intro, trabajos, clave, cta,
-// waText, related) vive en site.js; aquí solo lo que la ficha necesita y site.js no trae. [redactado] salvo que diga [cliente].
+// Datos de las fichas /servicios/<slug>/ (MAPA §3 "Plantilla de servicio"). La base (title, h1, description, intro, alcance, trabajos, clave,
+// cta, waText, related) viene de servicios.json por site.js; aquí solo lo que la ficha deriva de ella. [redactado] salvo que diga [cliente].
 import { services, serviceBySlug, spares } from './site.js';
 
 // "Motores ventiladores, válvulas solenoide, …, compresores e instrumentos" desde spares.families (una sola lista que mantener)
@@ -20,17 +20,8 @@ const lines = {
   },
 };
 
-const extra = {
-  instalacion: { alcance: 'Del cálculo al arranque: el proyecto se dimensiona antes de comprar un solo equipo y se entrega funcionando.' },
-  especializada: { alcance: 'Para los sistemas centrales de frío, con buenas prácticas en el manejo de refrigerantes, de la evaluación al mantenimiento.' },
-  mantenimiento: { alcance: 'Desde la rutina preventiva hasta la reparación de la falla, con el equipo en sitio y a cualquier hora.' },
-  diagnostico: { alcance: 'Para sistemas que consumen de más, fallan seguido o no sostienen la temperatura: primero la medición, después la decisión.' },
-  restauracion: { alcance: 'Para equipos con corrosión, desgaste o pintura vencida, antes de que la falla obligue a reemplazarlos.' },
-};
-
 export const paginas = services.map((s) => ({
   ...s,
-  ...extra[s.slug],
   relatedServices: s.related.services.map(serviceBySlug),
   relatedLine: lines[s.related.line] ?? null,
 }));

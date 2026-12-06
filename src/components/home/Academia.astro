@@ -14,16 +14,11 @@ import { academy, social, wa } from '../../data/site.js';
 import { fotos } from '../../data/fotos.js';
 import { ext, nuevaPestana } from '../../lib/url.js';
 
-// Detalle de cada programa, alineado con academy.programs. [cliente · IG DdUkv8dFu1P, DXp3QJuFMih, DXE-G0FjnyB]
-const detail = [
-  'Los fundamentos del oficio, con certificado.',
-  'CO2, hidrocarburos, amoníaco, psicrometría y seguridad.',
-  'Ciclos subcríticos y transcríticos.',
-];
-const programs = academy.programs.map((p, i) => {
-  const [name, topics] = p.split(': ');
-  return { name, text: topics ? `${topics[0].toUpperCase()}${topics.slice(1)}. ${detail[i]}` : detail[i] };
-});
+// Programas de academia.json (editables desde el panel): nombre, temas (opcionales: abren el texto) y detalle
+const programs = academy.programas.map((p) => ({
+  name: p.nombre,
+  text: p.temas ? `${p.temas[0].toUpperCase()}${p.temas.slice(1)}. ${p.detalle}` : p.detalle,
+}));
 ---
 <section id="academia" class="section academia" data-theme="light" aria-labelledby="academia-title">
   <div class="container academia__grid">

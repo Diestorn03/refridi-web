@@ -12,10 +12,11 @@
   `.mi-clase { aspect-ratio: 16 / 10 }` sin !important. class y cualquier otro atributo (data-*, id, style extra) caen en el div raíz.
   Niebla: public/img/fotos/<lugar>-niebla.avif (tools/niebla.mjs, 96 px, ≤2 KB). Decorativa: alt="" + aria-hidden. Va eager si la foto
   va eager (hero, ficha: el deshielo la necesita en el primer cuadro; con ≤2 KB y bpp < 0,05 nunca es candidata a LCP).
+  Foto subida desde el panel (img.panel, fotos.js): no tiene niebla propia; lleva el velo, como el Vidrio sin img.
 */
 import Picture from './Picture.astro';
 import { asset } from '../../lib/url.js';
-interface Img { base: string; w: number; h: number; widths: number[]; alt: string }
+interface Img { base: string; w: number; h: number; widths: number[]; alt: string; panel?: boolean }
 interface Props {
   img?: Img;
   sizes?: string;
@@ -37,7 +38,7 @@ const { img, sizes, ar = '4/3', modo = 'paso', loading, fetchpriority, alt, desd
   ) : (
     <div class="vidrio__img"><slot /></div>
   )}
-  {img ? (
+  {img && !img.panel ? (
     <img class="vidrio__niebla" src={asset(`${img.base}-niebla.avif`)} alt="" aria-hidden="true" width="96" height={Math.round((96 * img.h) / img.w)} loading={loading === 'eager' ? 'eager' : 'lazy'} decoding="async" />
   ) : (
     <span class="vidrio__niebla vidrio__niebla--velo" aria-hidden="true"></span>

@@ -10,9 +10,10 @@
     el navegador bajaba el de 1200 para una caja de 360 px.
   · desde={1024}: por debajo de ese ancho la imagen no se pinta (display: none de quien la usa) y el primer <source> es un GIF de 1 px en
     línea: así puede ir eager (LCP desde 1024) sin descargarse en móvil.
+  · img.panel (una foto que el cliente subió desde el panel, fotos.js): solo WebP, sin AVIF ni JPG; el <img> lleva el WebP mayor.
 */
 import { asset } from '../../lib/url.js';
-interface Img { base: string; w: number; h: number; widths: number[]; alt: string; sizes?: string }
+interface Img { base: string; w: number; h: number; widths: number[]; alt: string; sizes?: string; panel?: boolean }
 interface Props {
   img: Img;
   sizes?: string;
@@ -27,17 +28,19 @@ const srcset = (ext: string, ws = img.widths) => ws.map((w) => `${asset(`${img.b
 const small = img.widths.filter((w) => w < 900);
 const movil = small.length && small.length < img.widths.length ? small : null;
 const FORMATOS = [['avif', 'image/avif'], ['webp', 'image/webp'], ['jpg', 'image/jpeg']];
+// el último formato es el del <img>; los demás van en <source>
+const formatos = img.panel ? [FORMATOS[1]] : FORMATOS;
+const [fin] = formatos.at(-1);
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 ---
 <picture>
   {desde && <source media={`(max-width: ${desde - 1}px)`} srcset={PIXEL} />}
-  {movil && FORMATOS.map(([ext, type]) => <source media="(max-width: 599px)" type={type} srcset={srcset(ext, movil)} sizes={sizes} />)}
-  <source type="image/avif" srcset={srcset('avif')} sizes={sizes} />
-  <source type="image/webp" srcset={srcset('webp')} sizes={sizes} />
+  {movil && formatos.map(([ext, type]) => <source media="(max-width: 599px)" type={type} srcset={srcset(ext, movil)} sizes={sizes} />)}
+  {formatos.slice(0, -1).map(([ext, type]) => <source type={type} srcset={srcset(ext)} sizes={sizes} />)}
   <img
     class={cls}
-    src={asset(`${img.base}-${img.widths.at(-1)}.jpg`)}
-    srcset={srcset('jpg')}
+    src={asset(`${img.base}-${img.widths.at(-1)}.${fin}`)}
+    srcset={srcset(fin)}
     sizes={sizes}
     width={img.w}
     height={img.h}

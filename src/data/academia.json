@@ -1,0 +1,23 @@
+{
+  "_fuente": "Academia ARIR: Refridi es su sede oficial [cliente · brochure p7]. Sin precios, fechas ni instructores (Q6). programas [cliente · IG DdUkv8dFu1P, DXp3QJuFMih, DXE-G0FjnyB]: nombre, temas (opcional: el título los muestra tras los dos puntos en la ficha del curso) y detalle; attendance [cliente · IG DV9w2lTDlk4], asistieron a una capacitación con FONDOIN; cta [redactado]. Lo edita el panel (colección \"academia\").",
+  "seat": "Sede oficial de la Academia ARIR",
+  "programas": [
+    {
+      "nombre": "Refrigeración Básica, Módulo 1",
+      "temas": "",
+      "detalle": "Los fundamentos del oficio, con certificado."
+    },
+    {
+      "nombre": "Buenas Prácticas en Refrigeración, con FONDOIN",
+      "temas": "",
+      "detalle": "CO2, hidrocarburos, amoníaco, psicrometría y seguridad."
+    },
+    {
+      "nombre": "Perfeccionamiento técnico",
+      "temas": "válvulas de expansión, presostatos y carga térmica",
+      "detalle": "Ciclos subcríticos y transcríticos."
+    }
+  ],
+  "attendance": "Más de 40 profesionales de toda Venezuela",
+  "cta": "Pedir la próxima fecha"
+}

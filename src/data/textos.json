@@ -1,0 +1,87 @@
+{
+  "_fuente": "Textos del home y del contacto que edita el panel (colección \"textos\" de src/data/panel/esquema.js). site.js los lee y exporta home, about, promise, quality, clientsSection y contact con los mismos nombres y formas de antes. Origen de cada bloque en su _fuente: [cliente · fuente] = dato suyo · [redactado] = nuestro, sin aprobar · POR CONFIRMAR Qn = docs/PREGUNTAS-REFRIDI.md.",
+  "hero": {
+    "_fuente": "title: el <title> del home [redactado]. h1 [cliente · brochure p12]; marca = el tramo del h1 en la caja cian (brochure p2); subtitle [cliente · bio de IG]; cta [redactado sobre IG DZs-MXMFkYT], también es el botón de #contacto.",
+    "title": "Refrigeración industrial y comercial en Maracay · Refridi",
+    "h1": "Refrigeración industrial y comercial: garantizamos su operatividad óptima, constante y permanente",
+    "marca": "industrial y comercial",
+    "subtitle": "Instalación | Mantenimiento | Reparación",
+    "cta": "Solicitar una inspección"
+  },
+  "nosotros": {
+    "_fuente": "[cliente · brochure p2 y manual p3]; marca = el tramo del título en la caja cian (el subrayado del brochure); family [cliente · manual p3]; pilares [cliente · brochure p3]. pillars no se edita: cada pilar lleva su ícono por nombre (Nosotros.astro).",
+    "title": "Somos líderes en refrigeración industrial y comercial",
+    "marca": "industrial y comercial",
+    "text": "Con más de 40 años de experiencia, garantizamos la continuidad operativa y la rentabilidad de su empresa. Nos especializamos en el manejo de toda la cadena de frío, desde proyectos críticos hasta mantenimiento con técnicos acreditados por FONDOIN a nivel nacional.",
+    "family": "Una empresa familiar con más de 40 años de trayectoria en el mercado venezolano.",
+    "pillarsTitle": "Nuestros pilares fundamentales",
+    "pillarsText": "Más que una empresa de servicios, somos un socio estratégico guiado por principios inquebrantables que garantizan su tranquilidad.",
+    "pillars": [
+      "Lealtad",
+      "Pasión",
+      "Seguridad",
+      "Calidad"
+    ]
+  },
+  "promesa": {
+    "_fuente": "#criterio: la falla y la promesa [cliente · brochure p4].",
+    "failTitle": "Una falla no es un gasto: es una pérdida directa de rentabilidad",
+    "failMark": "pérdida directa",
+    "failText": "En la cadena de frío, el tiempo es el recurso más crítico. Un sistema detenido significa:",
+    "losses": [
+      "Pérdida de inventario",
+      "Detención de líneas de producción",
+      "Incumplimiento con sus clientes"
+    ],
+    "title": "Nuestra promesa",
+    "text": "Transformamos su sistema de refrigeración de un “riesgo latente” a una ventaja competitiva. Garantizamos un rendimiento óptimo y durabilidad excepcional para que su operación sea:",
+    "close": "Constante y permanente.",
+    "seal": "Adiós paradas no planificadas"
+  },
+  "calidad": {
+    "_fuente": "#calidad [cliente · brochure p7, p8 y p9; el de p9, abreviado].",
+    "title": "Calidad que se puede certificar",
+    "text": "No improvisamos. Nuestro personal está acreditado por FONDOIN en buenas prácticas de refrigeración industrial, y somos sede oficial de la Academia ARIR: eso nos mantiene a la vanguardia de la tecnología y de la formación técnica continua.",
+    "importer": "Somos líderes en la comercialización de insumos de las marcas más reconocidas del mercado e importadores directos de la marca Danfoss Maneurop.",
+    "greenTitle": "Comprometidos con la sostenibilidad",
+    "greenText": "Integramos innovación tecnológica con estándares de seguridad y eficiencia energética. Diseñamos soluciones que optimizan el rendimiento de sus equipos, prolongan su vida útil y aseguran un control térmico confiable en procesos críticos.",
+    "greenSeal": "Juntos por un futuro sostenible",
+    "lawTitle": "Cumplimiento ambiental",
+    "lawText": "Garantizamos el cumplimiento de las leyes y normativas ambientales vigentes en materia de refrigeración industrial. Implementamos refrigerantes ecológicos de bajo impacto ambiental y buenas prácticas para prevenir fugas y recuperar gases."
+  },
+  "clientes": {
+    "_fuente": "#clientes: title [cliente · brochure p7 y p11]; text [redactado sobre p7]. Los logos, en logos.js.",
+    "title": "Aliados con renombre",
+    "text": "Más de 50 empresas gestionadas en la industria, el comercio y la logística confían su cadena de frío a Refridi."
+  },
+  "contacto": {
+    "_fuente": "closing: el H2 de #contacto [redactado sobre IG DY205E2FuaN]. email [cliente · INSUMOS, fuente por registrar] · street [cliente · Cylex + GBP] · hours [cliente · GBP + IG destacado Horario; el manual (2023) dice \"Lunes a Viernes 8:00am a 5:00pm\": manda el de Google] · rating [cliente · GBP, corte oct. 2026]. POR CONFIRMAR Q15 (correo, horario, mostrador).",
+    "closing": "Trabaje con los que saben.",
+    "email": "refridionline@gmail.com",
+    "street": "Av. Sucre, Nro. 107 Sur",
+    "streetNote": "a 30 m de la Av. Los Cedros",
+    "hours": [
+      {
+        "label": "Lunes a viernes",
+        "days": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday"
+        ],
+        "opens": "08:00",
+        "closes": "17:30"
+      },
+      {
+        "label": "Sábados",
+        "days": [
+          "Saturday"
+        ],
+        "opens": "09:00",
+        "closes": "14:00"
+      }
+    ],
+    "rating": "4,5 ★ · 48 opiniones en Google (oct. 2026)"
+  }
+}

@@ -5,6 +5,8 @@
 // sizes (opcional): el de la entrada si quien la pinta no pasa otro. Con tope de caja: por encima del tope el navegador no baja más píxeles.
 // POR CONFIRMAR Q25: dos fotos del brochure (hero, instalacion/sostenibilidad) traían la marca de agua de Gemini (recortada): ¿reales o
 // generadas/editadas con IA?
+import panel from './fotos-panel.json' with { type: 'json' };
+
 const foto = (lugar, w, h, widths, alt, sizes) => ({ base: `img/fotos/${lugar}`, w, h, widths, alt, ...(sizes && { sizes }) });
 
 export const fotos = {
@@ -33,6 +35,12 @@ export const fotos = {
   // [cliente · brochure p8, la misma foto que instalación en otro recorte] · POR CONFIRMAR Q25. #calidad, bloque de sostenibilidad
   sostenibilidad: foto('sostenibilidad', 1536, 1920, [480, 800, 1200, 1536], 'Tubería aislada y chillers en una azotea industrial'),
 };
+
+// Fotos que el cliente reemplazó desde el panel (fotos-panel.json, colección "fotos" de panel/esquema.js): misma ranura, otro archivo.
+// Solo WebP en 3 anchos (public/<base>-<ancho>.webp) y sin niebla: panel: true se lo dice a Picture y Vidrio. Conserva el sizes de la ranura.
+for (const [lugar, f] of Object.entries(panel)) {
+  if (fotos[lugar] && f?.base) fotos[lugar] = { base: f.base, w: f.w, h: f.h, widths: f.anchos, alt: f.alt, ...(fotos[lugar].sizes && { sizes: fotos[lugar].sizes }), panel: true };
+}
 
 // Foto de la ficha de servicio (/servicios/[slug]/): ancho de .ficha__fig desde 1024 px, 4/5 del alto libre (80vh − 202px) sin pasar de la
 // columna (36vw) ni de la caja máxima (487 px). Por debajo no se pinta: <Vidrio … desde={1024}>.
