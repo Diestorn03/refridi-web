@@ -7,8 +7,8 @@
    "profundo" con el escalón --c = columna: --cd desde 900 px, --cm debajo). La foto del motor va en vidrio (se desempaña y deriva). Los
    íconos llegan un tiempo después que su tarjeta, subiendo y enderezándose; el de envíos sale despachado desde la izquierda. Se anima el
    li, nunca el a.rep.fila (su :active y su hover quedan como estaban). Reduced, calm y lite: rejilla estática (lite: solo opacity).
-   Tienda de Mercado Libre (social.mercadolibre de site.js; null = nada de esto): botón "Ver nuestra tienda en Mercado Libre" debajo de la
-   rejilla y "Ver en Mercado Libre" en cada familia (a familia.ml si existe, una búsqueda dentro de la tienda; si no, a la tienda). Ese
+   Tienda de Mercado Libre (social.mercadolibre de site.js; null = nada de esto): botón "Tienda en Mercado Libre" debajo de la rejilla
+   (corto: en una línea desde 360 px) y "Ver en Mercado Libre" en cada familia (a familia.ml si existe, una búsqueda dentro de la tienda; si no, a la tienda). Ese
    enlace es hermano del de la tarjeta (no se anidan enlaces): va encima de una franja que la tarjeta reserva abajo.
    Debajo, "Insumos de primer nivel" [cliente · brochure p10]: las 26 marcas que comercializan, en 2 filas que se cruzan con el scroll
    (ui/Deriva.astro), y "Importadores directos de Danfoss Maneurop" [brochure p7] en la caja cian. */
@@ -87,7 +87,7 @@ const glyph = {
     {tienda && (
       <div class="rep__tienda" data-reveal>
         <p>¿Prefiere comprar en línea? Encuentre repuestos e insumos en nuestra tienda de Mercado Libre.</p>{/* [redactado] */}
-        <Button href={tienda} icon="arrow-up-right">Ver nuestra tienda en Mercado Libre</Button>
+        <Button href={tienda} icon="arrow-up-right">Tienda en Mercado Libre</Button>
       </div>
     )}
 
