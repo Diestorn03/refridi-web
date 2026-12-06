@@ -14,7 +14,7 @@
         arriba (con un giro de −4°), ventiladores arriba a la izquierda girando, panel del serpentín y tubería aislada hacia afuera a la
         derecha, losa abajo;
      2. pasada por el vaho: la unidad se empaña y se achica (sale) y entra el chiller (Chiller.astro), que se despieza igual: tapa con los
-        ventiladores arriba (girando), tablero a la derecha, serpentín de condensación abajo a la izquierda, compresores en tándem hacia
+        ventiladores arriba (girando), serpentín de condensación abajo a la izquierda, tablero a la derecha, compresores en tándem hacia
         arriba, evaporador y agua helada por el extremo.
    Cada acto ocupa su tramo de contain: --ini (empieza) y --len (largo), en %. Cada pieza va en [ini + a·len, ini + len − a·len] (a = --a
    en %, 0, 5 … 25: salen de una en una): sale en el primer 22 % de su tramo, deriva un 10 % más mientras se lee y vuelve en el último 22 %;
@@ -144,8 +144,9 @@ import { url } from '../../lib/url.js';
   .despiece__fig :global(.chip--tubos) { --l: 570; --t: 40; --ax: -100%; }
   /* chiller: el agua sale con el evaporador (mismo --a: no se despegan) */
   .despiece__fig :global(.ch__p--vent) { --x: 0; --y: -205; --a: 0; }
-  .despiece__fig :global(.ch__p--tablero) { --x: 135; --y: -95; --a: 5; }
-  .despiece__fig :global(.ch__p--cond) { --x: -150; --y: 90; --a: 10; }
+  /* el serpentín sale antes que el tablero: el rótulo del tablero aparece sobre el frente que deja libre */
+  .despiece__fig :global(.ch__p--cond) { --x: -150; --y: 90; --a: 5; }
+  .despiece__fig :global(.ch__p--tablero) { --x: 135; --y: -95; --a: 10; }
   .despiece__fig :global(.ch__p--comp) { --x: -190; --y: -140; --a: 15; }
   .despiece__fig :global(:is(.ch__p--evap, .ch__p--agua)) { --x: 150; --y: 87; --a: 20; }
   /* chiller armado: los rótulos alrededor del equipo (arriba, a la izquierda bajo el frente, sobre el tablero y en la tubería), sin

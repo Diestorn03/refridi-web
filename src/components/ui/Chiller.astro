@@ -163,6 +163,7 @@ const tomas = [130, 70]; // z de las tomas de agua (la del fondo primero)
         ))}
       </g>
       <path class="ch__liq-a ch__fina" d={linea([600, 180, 130], [600, 150, 130])} />
+      <path class="ch__liq-b ch__fina" d={linea([600, 180, 130], [600, 150, 130])} /><!-- relleno: sin él, fuera del gabinete no se ve -->
       <g transform={`${FRENTE(130)} translate(600 136)`}><circle class="ch__aro" r="15" /><circle class="ch__cara" r="11.5" /><path class="ch__fino" d="M0 0 6-7M-7 5h2M5 5h2" /></g>
     </svg>{rotulos.agua && <span class="chip chip--agua">{rotulos.agua}</span>}</div>
     <!-- lado largo: serpentín de condensación (placa con horquillas y aletas) y panel de servicio con persianas -->
