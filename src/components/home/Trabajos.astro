@@ -5,8 +5,9 @@
   Va justo después de #servicios: lo que hacemos → cómo se ve hecho. Hielo y no papel: se separa de las filas de servicios sin sumar
   otra banda de color antes del azul de #sectores (y sin data-theme oscuro: el ritmo claro → oscuro → claro de #servicios ya lo lleva
   el Despiece). Contrato: hijo directo de <main>, id="trabajos", encabezado #trabajos-title.
-  Movimiento: H2 que se contrae (contrae.js), entradilla y rejilla con [data-reveal] (la rejilla entera, una sola animación: una por
-  miniatura sumaba 12 al p95 del home). Todo lo demás, estático.
+  Movimiento: H2 que se contrae (contrae.js) y entradilla con [data-reveal]. La rejilla, estática: entera con [data-reveal] (1.300 px
+  de alto) no llegaba a asentarse dentro de su rango (gate "reveals completos" de v2.mjs), y una por miniatura serían 12 animaciones
+  más en un home que va justo de p95.
 */
 import Galeria from '../ui/Galeria.astro';
 import Icon from '../ui/Icon.astro';
@@ -24,9 +25,7 @@ import { ext, nuevaPestana } from '../../lib/url.js';
         <a class="link trabajos__ig" href={social.instagram} {...ext}><Icon name="instagram" size={18} />{social.instagramHandle}<span class="sr-only"> en Instagram {nuevaPestana}</span></a>
       </p>
     </header>
-    <div data-reveal>
-      <Galeria piezas={piezas} />
-    </div>
+    <Galeria piezas={piezas} />
   </div>
 </section>
 

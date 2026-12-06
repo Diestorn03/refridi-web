@@ -4,10 +4,11 @@
   "En obra" de la ficha de servicio. UNA por página (el visor lleva id fijo). <Galeria piezas={piezas} />
   Rejilla, ≥600 px: filas justificadas (flex), sin recortar: cada pieza crece en proporción a su r (ancho / alto) desde una base
     r × --fila, así las de una fila comparten alto y cada foto o reel conserva su formato. La ficha final "Ver más en Instagram"
-    (flex-grow 999) se come el resto de la última fila: nunca queda una fila coja ni una pieza sola estirada.
+    (flex-grow 999) se come el resto de la última fila: nunca queda una fila coja ni una pieza sola estirada; si la última venía
+    llena, baja sola y queda en banda baja (container query).
     <600 px: 2 columnas iguales en 4:5 (object-fit: cover) y la ficha final a lo ancho.
-    Cada miniatura: escarcha estática del Vidrio en el marco (sin su escena: 12 timelines más pesaban en el p95), velo navy abajo con el
-    servicio y, en los videos, la placa ▶ con la duración.
+    Cada miniatura: la escarcha del Vidrio, estática, en el marco (sin su escena: serían 24 animaciones más ligadas al scroll en el
+    home), velo navy abajo con el servicio y, en los videos, la placa ▶ con la duración.
   Sin JS cada miniatura es un enlace al post de Instagram (pestaña nueva). Con JS abre el visor:
     <dialog> modal (showModal: el resto queda inerte; Esc lo cierra), data-lenis-prevent, Lenis parado y el html sin scroll mientras
     está abierto. Anterior / siguiente con los botones, ← → (salvo con el foco en el video: ahí las flechas lo adelantan) y deslizando
