@@ -314,7 +314,7 @@ export async function panel(req, env) {
   const m = req.method;
   try {
     if (ruta === 'colecciones') return m === 'GET' ? json(200, { ok: true, correo, colecciones }) : metodo('GET');
-    if (!env.GITHUB_TOKEN || !/^[\w.-]+\/[\w.-]+$/.test(env.GITHUB_REPO ?? '')) return fallo(503, 'El panel no tiene acceso a GitHub.');
+    if (!env.GITHUB_TOKEN || !/^[\w-]+\/(?!\.\.?$)[\w.-]+$/.test(env.GITHUB_REPO ?? '')) return fallo(503, 'El panel no tiene acceso a GitHub.');
     const id = ruta.match(/^coleccion\/([a-z-]+)$/)?.[1];
     const col = id && coleccion(id); // solo las colecciones del esquema: su archivo es la única ruta que se escribe
     if (col) return m === 'GET' ? await leerColeccion(env, col) : m === 'PUT' ? await ponerColeccion(req, env, col, correo) : metodo('GET, PUT');
