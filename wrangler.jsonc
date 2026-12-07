@@ -1,4 +1,5 @@
-// Cloudflare Workers con static assets: sirve dist/ tal cual y worker/index.js atiende solo /api/* (el formulario de #contacto → correo).
+// Cloudflare Workers con static assets: sirve dist/ tal cual y worker/index.js atiende solo /api/* (el formulario de #contacto → correo) y
+// /panel/api/* (el panel: guarda en GitHub; sus secretos van con `wrangler secret put`, la cabecera del Worker dice cuáles).
 // Lo publica .github/workflows/deploy-cloudflare.yml (`wrangler deploy`, solo con la variable del repo CLOUDFLARE_DEPLOY=on).
 // Pasos en Cloudflare: README, «Deploy a Cloudflare».
 {
@@ -8,8 +9,9 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // el Worker corre antes que los archivos solo en /api/*; el resto de las rutas son los archivos de dist/
-    "run_worker_first": ["/api/*"],
+    // el Worker corre antes que los archivos solo en /api/* y /panel/api/*; el resto de las rutas (también la página /panel/, que
+    // protege Cloudflare Access) son los archivos de dist/
+    "run_worker_first": ["/api/*", "/panel/api/*"],
     // la 404 del sitio, con estado 404 (sin esto, un 404 vacío)
     "not_found_handling": "404-page"
   },
