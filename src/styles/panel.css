@@ -18,6 +18,7 @@
   font-size: 0.9375rem; line-height: 1.5;
 }
 .pn p + p { margin-top: 0; }
+.pn [hidden] { display: none !important; } /* los display de las clases no pisan el atributo hidden */
 .pn :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
 .pn [data-theme='dark'] :focus-visible { outline-color: var(--accent); }
 
@@ -111,7 +112,7 @@
 .pn-estado[data-fase='fallo'] { background: color-mix(in srgb, var(--red) 8%, var(--white)); color: var(--red-ink); }
 .pn-estado[data-fase='fallo'] .pn-estado__punto { background: var(--red); }
 /* "Publicando…": una barra que avanza en ~2 min (una sola animación de transform, no un bucle) */
-.pn-estado__barra { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(0 167 201 / 0.18); }
+.pn-estado__barra { width: 72px; height: 4px; border-radius: 2px; overflow: clip; background: rgb(0 167 201 / 0.22); }
 .pn-estado__barra i { display: block; height: 100%; background: var(--cyan); transform-origin: left; scale: 0.92 1; }
 @keyframes pn-avance { from { scale: 0.03 1; } to { scale: 0.92 1; } }
 @media (prefers-reduced-motion: no-preference) { .pn-estado__barra i { animation: pn-avance 120s cubic-bezier(0.2, 0.6, 0.4, 1) both; } }
@@ -216,7 +217,10 @@ textarea.pn-control--linea { min-height: 44px; resize: none; }
 @supports (appearance: base-select) {
   .pn-select select, .pn-select ::picker(select) { appearance: base-select; }
   .pn-select select { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 12px; background-image: none; }
-  .pn-select select::picker-icon { color: var(--graphite); transition: rotate var(--d-1) var(--ease-brand); }
+  .pn-select select::picker-icon {
+    content: ''; width: 18px; height: 18px; transition: rotate var(--d-1) var(--ease-brand);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2344506b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / 18px no-repeat;
+  }
   .pn-select select:open::picker-icon { rotate: 180deg; }
   .pn-select ::picker(select) {
     margin-block: 6px; padding: 6px; border: 1px solid var(--pn-borde-suave); border-radius: var(--radius-lg); background: var(--white);
@@ -373,7 +377,10 @@ textarea.pn-control--linea { min-height: 44px; resize: none; }
 .pn-placa-dark .pn-pasos p { color: var(--fg); opacity: 0.86; }
 
 /* ---------- fotos ---------- */
-.pn-fotos { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.pn-fotos { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 16px; }
+.pn-cuerpo--ancho { grid-template-columns: minmax(0, 1fr) !important; }
+.pn-tira { padding: 16px 22px; }
+.pn-tira .pn-pasos { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 28px; }
 .pn-foto { display: grid; grid-template-rows: auto 1fr; overflow: clip; border: 1px solid var(--pn-borde-suave); border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--pn-sombra); }
 .pn-foto__fig { position: relative; margin: 0; aspect-ratio: 4 / 3; background: color-mix(in srgb, var(--cyan) 11%, var(--paper)); overflow: clip; }
 .pn-foto__fig img { width: 100%; height: 100%; object-fit: cover; }
@@ -468,7 +475,7 @@ textarea.pn-control--linea { min-height: 44px; resize: none; }
   display: grid; place-items: center; height: min(56dvh, 500px); padding: 18px; border-radius: 3px;
   background: var(--bg-img, none) var(--ink); background-image: linear-gradient(155deg, var(--dusk), var(--night) 78%);
 }
-.pn-rec__marco { position: relative; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5), 0 20px 50px -20px rgb(0 0 0 / 0.6); }
+.pn-rec__marco { position: relative; overflow: clip; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5), 0 20px 50px -20px rgb(0 0 0 / 0.6); }
 .pn-rec__lienzo { display: block; cursor: grab; touch-action: none; }
 .pn-rec__lienzo:active { cursor: grabbing; }
 .pn-rec__lienzo:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }

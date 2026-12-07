@@ -392,7 +392,7 @@ function vistaColeccion(id) {
   const col = coleccion(id);
   const n = colecciones.indexOf(col) + 1;
   let placas = [];
-  if (id === 'fotos') placas = [vistaFotos()];
+  if (id === 'fotos') placas = [h('section', { class: 'pn-placa pn-tira', 'aria-label': 'Cómo cambiar una foto' }, pasos(PASOS_FOTO)), vistaFotos()];
   else {
     const sueltos = col.campos.filter((f) => !f.fijo && f.tipo !== 'grupo' && f.tipo !== 'lista-de-grupos');
     for (const f of col.campos) {
@@ -404,10 +404,11 @@ function vistaColeccion(id) {
   }
   const vista = h('div', { class: 'pn-vista' },
     cabecera({ eyebrow: `Contenido de la web · ${n} de ${colecciones.length}`, titulo: col.etiqueta, lead: col.descripcion, enlace: CFG.paginas[id] }),
-    h('div', { class: 'pn-cuerpo' }, h('div', { class: 'pn-form' }, placas), riel(id, placas)));
+    h('div', { class: `pn-cuerpo${id === 'fotos' ? ' pn-cuerpo--ancho' : ''}` }, h('div', { class: 'pn-form' }, placas), id !== 'fotos' && riel(id, placas)));
   marcarErrores(id, vista);
   return vista;
 }
+const PASOS_FOTO = ['Pulse «Cambiar foto», elíjala y encuádrela en el recuadro.', 'Escriba qué se ve en la foto: lo leen Google y quien no puede verla.', 'Al subirla se publica sola en unos 2 minutos.'];
 const resumenLista = (f, n) => (f.fija ? `${n} · no se agregan ni se quitan` : `${n} de ${f.maxItems} como máximo`);
 
 function placa(clave, titulo, hijos, nota) {
@@ -420,12 +421,10 @@ function placa(clave, titulo, hijos, nota) {
 function riel(id, placas) {
   const enlaces = placas.filter((p) => p.dataset.titulo).map((p) => h('li', {},
     h('a', { href: `#${p.id}`, onclick: (e) => { e.preventDefault(); p.scrollIntoView({ block: 'start', behavior: quieto() ? 'auto' : 'smooth' }); p.querySelector('h2').focus({ preventScroll: true }); } }, p.dataset.titulo)));
-  const ayuda = id === 'fotos'
-    ? ['Elija «Cambiar foto» y encuádrela en el recuadro.', 'Escriba qué se ve en la foto.', 'Al subirla se publica sola en unos 2 minutos.']
-    : ['Cambie lo que necesite: el punto rojo marca lo que falta guardar.', 'Pulse «Guardar y publicar» y confirme.', 'En unos 2 minutos la web muestra el cambio.'];
+  const ayuda = ['Cambie lo que necesite: el punto rojo marca lo que falta guardar.', 'Pulse «Guardar y publicar» y confirme.', 'En unos 2 minutos la web muestra el cambio.'];
   return h('aside', { class: 'pn-riel', 'aria-label': 'Guía de la sección' },
     enlaces.length > 1 && h('nav', { class: 'pn-indice', 'aria-label': 'Grupos de esta sección' }, h('p', { class: 'pn-indice__titulo' }, 'En esta sección'), h('ul', { role: 'list' }, enlaces)),
-    h('section', { class: 'pn-placa-dark', 'data-theme': 'dark' }, escarcha('pn-placa-dark__escarcha'), h('h2', {}, id === 'fotos' ? 'Cambiar una foto' : 'Cómo se publica'), pasos(ayuda)));
+    h('section', { class: 'pn-placa-dark', 'data-theme': 'dark' }, escarcha('pn-placa-dark__escarcha'), h('h2', {}, 'Cómo se publica'), pasos(ayuda)));
 }
 
 const corto = (c) => c.tipo === 'interruptor' || c.tipo === 'selección' || (c.tipo === 'texto' && c.max <= 12);
@@ -480,9 +479,7 @@ function campoTexto(id, c, ruta) {
   };
   contar();
   control.addEventListener('input', () => {
-    if (linea && /[
-]/.test(control.value)) control.value = control.value.replace(/[
-]+/g, ' ');
+    if (linea && /[\r\n]/.test(control.value)) control.value = control.value.replace(/[\r\n]+/g, ' ');
     poner(b, ruta, control.value);
     contar();
     cambio(id, ruta);
@@ -623,7 +620,7 @@ function itemGrupo(id, f, arr, ruta, k) {
   },
   h('span', { class: 'pn-n', 'aria-hidden': 'true' }, dos(k + 1)),
   item.archivos?.imagen && h('img', { class: 'pn-item__mini', src: `${CFG.assets}${item.archivos.imagen}-${item.archivos.anchos[0]}.webp`, alt: '', width: 40, height: 40, loading: 'lazy', decoding: 'async' }),
-  txt, ico('bajar', 20, 'pn-item__flecha'));
+  txt, ico('desplegar', 20, 'pn-item__flecha'));
   const nombre = () => String(item[f.resumen] ?? '').trim() || `el elemento ${k + 1}`;
   const ops = !f.fija && h('div', { class: 'pn-ops' },
     botonIco('subir', `Subir ${nombre()}`, k === 0, () => mover(id, arr, ruta, k, -1), `${ruta}|subir|${k}`),
