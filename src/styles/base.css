@@ -4,12 +4,9 @@
    .foto .sr-only .btn (+ los ganchos data-reveal / data-stagger, ver "Reveals").
    ========================================================== */
 
-/* ---------- fallback métrico: generado con `node tools/font-metrics.mjs` (lee head/hhea/OS2/cmap/hmtx de los woff2 del paquete y del Arial
-   de Windows; muestra de texto en español). Archivo tiene dos caras con el mismo nombre: Arial para 91-125 % (etiquetas, cifras) y
-   Arial Narrow para 62-90 % (titulares a 78 %). Sin Arial local (Android) se cae al siguiente de la pila. ---------- */
-@font-face { font-family: 'Archivo Fallback'; src: local('Arial'); font-stretch: 91% 125%; font-weight: 100 900; size-adjust: 102.55%; ascent-override: 85.61%; descent-override: 20.48%; line-gap-override: 0%; }
-@font-face { font-family: 'Archivo Fallback'; src: local('Arial Narrow'); font-stretch: 62% 90%; font-weight: 100 900; size-adjust: 97.54%; ascent-override: 90.02%; descent-override: 21.53%; line-gap-override: 0%; }
-@font-face { font-family: 'Figtree Fallback'; src: local('Arial'); font-weight: 100 900; size-adjust: 98.27%; ascent-override: 96.67%; descent-override: 25.44%; line-gap-override: 0%; }
+/* ---------- fallback métrico: generado con `node tools/font-metrics.mjs` (lee head/hhea/OS2/cmap/hmtx del woff2 de Poppins 400 y del Arial
+   local o Liberation Sans, de métricas iguales; muestra de texto en español). Sin Arial local (Android) se cae al siguiente de la pila. ---------- */
+@font-face { font-family: 'Poppins Fallback'; src: local('Arial'); font-weight: 100 900; size-adjust: 113.35%; ascent-override: 92.63%; descent-override: 30.88%; line-gap-override: 8.82%; }
 
 /* ---------- reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }

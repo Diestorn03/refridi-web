@@ -19,7 +19,7 @@
    regla se tiende. Fuera de la puerta: banda estática, campo completo y sin vaho. */
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
-import { home, contact, lines, wa, waText, formularioActivo } from '../../data/site.js';
+import { home, contact, lines, wa, formularioActivo } from '../../data/site.js';
 import { campos } from '../../data/contacto.js';
 import { url, ext, nuevaPestana as newTab } from '../../lib/url.js';
 
@@ -149,13 +149,6 @@ const filas = [
           <span class="contacto__line">{contact.street}, {contact.streetNote}</span>
           <span class="contacto__line">{contact.city} {contact.postalCode}, {contact.region}</span>
           <a class="contacto__a" href={contact.mapsUrl} {...ext}>Ver en Google Maps<span class="sr-only"> {newTab}</span></a>
-        </dd>
-      </div>
-      <div>
-        <dt><Icon name="whatsapp" size={18} />Otras líneas</dt>
-        <dd>
-          <a class="contacto__a" href={wa('repuestos', waText.repuestos)} {...ext}>{lines.repuestos.label} <span class="num">{lines.repuestos.display}</span><span class="sr-only"> por WhatsApp {newTab}</span></a>
-          <a class="contacto__a" href={wa('academia', waText.academia)} {...ext}>{lines.academia.label} <span class="num">{lines.academia.display}</span><span class="sr-only"> por WhatsApp {newTab}</span></a>
         </dd>
       </div>
     </dl>

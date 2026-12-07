@@ -1,12 +1,13 @@
 {
-  "_fuente": "Mapa de presencia (#presencia, src/components/home/Presencia.astro). Textos [redactado], sin aprobar. Geometría: src/data/mapa-ve.js (tools/mapa.mjs). Cada estado: id (el de mapa-ve.js), nombre, presencia (true = se pinta con escarcha y se puede tocar), linea (servicios | repuestos | academia, las de site.js), nota (opcional: reemplaza la frase de la línea en la ficha).",
+  "_cobertura": "[cliente · ronda 1, 2026-12-07] Aragua, Carabobo, Distrito Capital, Guárico, Lara y Falcón. Cada uno lleva un punto (Presencia.astro); el de la sede (Aragua), el isotipo.",
+  "_fuente": "Mapa de presencia (#presencia, src/components/home/Presencia.astro). Textos [redactado], sin aprobar. Geometría: src/data/mapa-ve.js (tools/mapa.mjs). Cada estado: id (el de mapa-ve.js), nombre, presencia (true = se pinta con escarcha y se puede tocar), linea (servicios: el único número de site.js, Q3), nota (opcional: reemplaza la frase de la línea en la ficha).",
   "eyebrow": "Presencia en Venezuela",
   "titulo": "Desde Maracay, en todo el país",
-  "entradilla": "Trabajamos desde Maracay, con alcance en todo el territorio nacional. Escríbanos desde su estado: le responde la línea que atiende su zona.",
+  "entradilla": "Trabajamos desde Maracay, con alcance en todo el territorio nacional. Escríbanos desde su estado y le respondemos por WhatsApp.",
   "etiqueta": "Su estado",
   "elegir": "Elija su estado",
   "ayuda": "Toque su estado en el mapa o elíjalo en la lista.",
-  "atiende": "Le responde nuestra línea de {linea}: {numero}.",
+  "atiende": "Le respondemos por WhatsApp al {numero}.",
   "boton": "Escribir por WhatsApp",
   "waTexto": "Hola Refridi, escribo desde {estado}. Vi en la web su mapa de presencia y quiero ",
   "waTextoGeneral": "Hola Refridi, vi en la web su mapa de presencia y quiero ",
@@ -20,7 +21,7 @@
     {
       "id": "amazonas",
       "nombre": "Amazonas",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -28,7 +29,7 @@
     {
       "id": "anzoategui",
       "nombre": "Anzoátegui",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -36,7 +37,7 @@
     {
       "id": "apure",
       "nombre": "Apure",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -52,7 +53,7 @@
     {
       "id": "barinas",
       "nombre": "Barinas",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -60,7 +61,7 @@
     {
       "id": "bolivar",
       "nombre": "Bolívar",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -76,7 +77,7 @@
     {
       "id": "cojedes",
       "nombre": "Cojedes",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -84,7 +85,7 @@
     {
       "id": "delta-amacuro",
       "nombre": "Delta Amacuro",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -116,7 +117,7 @@
     {
       "id": "la-guaira",
       "nombre": "La Guaira",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -132,7 +133,7 @@
     {
       "id": "merida",
       "nombre": "Mérida",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -140,7 +141,7 @@
     {
       "id": "miranda",
       "nombre": "Miranda",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -148,7 +149,7 @@
     {
       "id": "monagas",
       "nombre": "Monagas",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -156,7 +157,7 @@
     {
       "id": "nueva-esparta",
       "nombre": "Nueva Esparta",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -164,7 +165,7 @@
     {
       "id": "portuguesa",
       "nombre": "Portuguesa",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -172,7 +173,7 @@
     {
       "id": "sucre",
       "nombre": "Sucre",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -180,7 +181,7 @@
     {
       "id": "tachira",
       "nombre": "Táchira",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -188,7 +189,7 @@
     {
       "id": "trujillo",
       "nombre": "Trujillo",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -196,7 +197,7 @@
     {
       "id": "yaracuy",
       "nombre": "Yaracuy",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""
@@ -204,7 +205,7 @@
     {
       "id": "zulia",
       "nombre": "Zulia",
-      "presencia": true,
+      "presencia": false,
       "linea": "servicios",
       "nota": "",
       "_fuente": "POR CONFIRMAR (lista de estados del cliente) · [cliente · brochure p5] \"Alcance en todo el territorio nacional\""

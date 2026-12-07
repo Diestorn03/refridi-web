@@ -10,16 +10,15 @@ import { piezas, piezasDe, reloj } from '../src/data/galeria.js';
 const { wa, whatsapp, waText, normalizeDemo, services, sectors } = site;
 const pub = (p) => new URL(`../public/${p}`, import.meta.url);
 
-test('wa() apunta al número de cada línea', () => {
+test('wa() apunta al único número (Q3: 0424 133 8650)', () => {
   assert.equal(wa('servicios'), 'https://wa.me/584241338650');
-  assert.match(wa('repuestos', 'x'), /^https:\/\/wa\.me\/584228368270\?text=/);
-  assert.match(wa('academia', 'x'), /^https:\/\/wa\.me\/584122344365\?text=/);
-  assert.throws(() => wa('ventas', 'x'), /desconocida/);
+  assert.deepEqual(Object.keys(whatsapp), ['servicios']);
+  for (const otra of ['repuestos', 'academia', 'ventas']) assert.throws(() => wa(otra, 'x'), /desconocida/);
 });
 
 test('wa() codifica el texto (tildes, ñ, signos, espacios, &, #)', () => {
   const t = '¿Tienen disponible válvulas solenoide? Año & #2 ñ';
-  const u = new URL(wa('repuestos', t));
+  const u = new URL(wa('servicios', t));
   assert.equal(u.searchParams.get('text'), t);
   assert.ok(!/[ ¿ñá&#]/.test(u.search.slice(1).replace(/^text=/, '')), 'el query no lleva caracteres sin codificar');
   assert.equal(wa('servicios', waText.home), `https://wa.me/${whatsapp.servicios}?text=${encodeURIComponent(waText.home)}`);
@@ -78,9 +77,9 @@ test('no hay números ni textos de otros clientes', () => {
   assert.doesNotMatch(dump, /pedir diagnóstico|\bagend|coordinar visita|solicitar visita/i);
   // los clientes de Refridi (Q13) viven solo en logos.js: site.js no los nombra
   assert.doesNotMatch(dump, /polar|plumrose|del monte|puig|luxor|catania|euroma|deliplaza/i);
-  // solo los números de Refridi: 58 + 0424/0422/0412 de MAPA §2b; nada de prefijos +1
+  // solo el número de Refridi (Q3: un solo número, 0424 133 8650); nada de prefijos +1
   const nums = dump.match(/\b\d{10,13}\b/g) ?? [];
-  for (const n of nums) assert.ok(['584241338650', '584228368270', '584122344365'].includes(n), `número ajeno: ${n}`);
+  for (const n of nums) assert.equal(n, '584241338650', `número ajeno: ${n}`);
 });
 
 test('cada foto tiene sus archivos (3 formatos por ancho + niebla) y su alt', () => {
@@ -93,7 +92,7 @@ test('cada foto tiene sus archivos (3 formatos por ancho + niebla) y su alt', ()
 });
 
 test('logos del brochure: archivo, nombre y tamaño', () => {
-  assert.equal(clientes.length, 35, 'clientes del brochure p11');
+  assert.equal(clientes.length, 33, 'clientes del brochure p11, menos los 2 que tachó el cliente en la ronda 1');
   assert.equal(marcas.length, 26, 'marcas del brochure p10');
   const all = [...clientes, ...marcas, ...Object.values(sellos)];
   assert.equal(new Set(all.map((l) => l.id)).size, all.length, 'ids únicos');
@@ -136,4 +135,9 @@ test('despiece.json: un acto por dibujo y cada rótulo con su pieza en el compon
     // la clave es la pieza: rotulos.<pieza> en el componente (los ventiladores de Equipo, por índice: rotulos[`fan${n}`])
     for (const p of Object.keys(a.rotulos)) assert.ok(src.includes(`rotulos.${p} `) || (/^fan\d$/.test(p) && src.includes('rotulos[`fan${n}`]')), `${a.equipo}: la pieza "${p}" no está en ${dibujo[a.equipo]}.astro`);
   }
+});
+
+test('horario en hora de 12 (ronda 1: "la hora normal")', () => {
+  assert.deepEqual(site.contact.hours.map((h) => h.text), ['8:00 a.m. a 5:30 p.m.', '9:00 a.m. a 2:00 p.m.']);
+  assert.deepEqual(['00:00', '12:00', '12:30', '23:59'].map(site.hora12), ['12:00 a.m.', '12:00 p.m.', '12:30 p.m.', '11:59 p.m.']);
 });

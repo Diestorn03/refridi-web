@@ -200,7 +200,7 @@ const linea = lines.servicios;
               <Icon name="whatsapp" size={22} class="btn__icon" />
               <span class="btn__label">Enviar por WhatsApp<span class="sr-only"> {nuevaPestana}</span></span>
             </a>
-            <p class="resumen__nota">Se abre WhatsApp con el mensaje listo para la línea de <span data-linea>{linea.label}</span> (<span class="num" data-linea-num>{linea.display}</span>). Usted lo revisa antes de enviarlo.</p>
+            <p class="resumen__nota">Se abre WhatsApp con el mensaje listo para el <span class="num">{linea.display}</span>. Usted lo revisa antes de enviarlo.</p>
           </div>
 
           <div class="resumen__sol solo-js">
@@ -228,7 +228,6 @@ const linea = lines.servicios;
 <script>
   import { onPage } from '../../scripts/engine.js';
   import { leer, recomendar, mensaje, enlace, equipos, necesidades, urgencias, sectores } from '../../data/cotizador.js';
-  import { lines } from '../../data/site.js';
   import { url } from '../../lib/url.js';
 
   onPage(({ env, scrollToTarget }) => {
@@ -284,9 +283,6 @@ const linea = lines.servicios;
         ficha.href = url(rec.href);
         $('[data-rec-enlace]').textContent = rec.servicio ? 'Ver el servicio' : 'Ver los repuestos';
       }
-      const linea = lines[(rec?.linea ?? 'servicios') as keyof typeof lines];
-      $('[data-linea]').textContent = linea.label;
-      $('[data-linea-num]').textContent = linea.display;
       $<HTMLAnchorElement>('[data-wa]').href = enlace(sel);
       $('[data-msg]').textContent = mensaje(sel);
     };

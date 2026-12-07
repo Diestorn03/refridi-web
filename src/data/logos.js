@@ -1,7 +1,8 @@
 // Logos del brochure de septiembre de 2026 (insumos/logos.py → public/img/logos/<id>.webp, recortados y a 280×140 como máximo).
 // [cliente · brochure p11 "Nuestros clientes", p10 "Insumos de primer nivel" y p7 "Calidad que se puede certificar"]. Las marcas son de
 // sus dueños. POR CONFIRMAR Q13: el brochure las muestra; falta que ese permiso valga también para la web. w/h: los del archivo (CLS 0).
-// Orden: el del brochure, por filas.
+// Orden: el del brochure, por filas. Ronda 1 (2026-12-07): fuera Multi Alimentos Cojedes y Quinta Gran Gala Royal, tachados por el
+// cliente; falta sumar Pollos La Caridad (espera el logo).
 const l = (id, name, w, h) => ({ id, name, src: `img/logos/${id}.webp`, w, h });
 
 export const clientes = [
@@ -19,11 +20,10 @@ export const clientes = [
   l('luxor', 'Supermercados Luxor', 223, 140),
   l('euroma', 'Euroma Supermercados', 280, 106),
   l('dudu-market', 'Dudu Market', 137, 140),
-  l('multi-alimentos-cojedes', 'Multi Alimentos Cojedes', 280, 101),
   l('punto-de-oro', 'Carnicería Punto de Oro', 140, 140),
   l('carnes', '¡Carnes!', 280, 92),
   l('cumbre-fresca', 'Cumbre Fresca', 176, 140),
-  l('el-suino', 'El Suino', 280, 93),
+  l('el-suino', 'El Suino', 266, 90), // ronda 1: sin la curva gris, que el recorte del brochure cortaba en el borde. Si insumos/logos.py lo regenera, vuelve cortada
   l('catania', 'Catania Automercado', 280, 64),
   l('del-monte', 'Del Monte', 188, 140),
   l('difresca', 'Alimentos Difresca', 221, 140),
@@ -36,7 +36,6 @@ export const clientes = [
   l('cala', 'Cala', 280, 75),
   l('vida-pets', 'Vida Pets', 280, 66),
   l('delicias-mardo', 'Delicias Mardo', 205, 140),
-  l('gran-gala-royal', 'Quinta Gran Gala Royal', 280, 133),
   l('mocasa', 'Molinos Carabobo', 280, 117),
   l('bellagio', 'Bellagio Casino', 266, 140),
   l('grupo-dh', 'Grupo DH', 280, 78),

@@ -92,11 +92,11 @@
 
 :root {
   /* ---------- tipo (fontsource self-host; los *Fallback son métricos, en base.css, medidos con tools/font-metrics.mjs) ----------
-     El manual pide CoolveticaRg-Regular (títulos) y Euclid Circular A Medium (textos). Mientras no haya licencia web de las dos
-     (POR CONFIRMAR Q26) van Archivo y Figtree: Archivo casi a ancho normal, pesado y apretado (la grotesca de Coolvetica) y Figtree
-     (geométrica, como Euclid). */
-  --font-display: 'Archivo Variable', 'Archivo Fallback', 'Arial Narrow', sans-serif;
-  --font-body: 'Figtree Variable', 'Figtree Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+     El manual pide CoolveticaRg-Regular (títulos) y Euclid Circular A Medium (textos), las dos sin licencia web gratis (Q26). Ronda 1
+     (2026-12-07): toda la web en Poppins, la alternativa libre que nombró el cliente ("El font es euclid o Poppins"). Poppins no tiene
+     eje de ancho: los font-stretch de abajo ya no hacen nada y quedan por si vuelve una fuente variable. */
+  --font-display: 'Poppins', 'Poppins Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Poppins', 'Poppins Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --display-stretch: 92%; /* font-stretch de titulares (eje wdth 62–125). Estático: nunca se anima (PREPARACION §3.11) */
   --display-track: -0.02em;
   --label-stretch: 106%;  /* etiquetas, placa, rótulos y cifras: Archivo 100–112 %, peso 600, tabular-nums. Sin --font-mono ni tercera familia */

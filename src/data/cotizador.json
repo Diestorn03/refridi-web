@@ -42,9 +42,9 @@
 
   "reglas": [
     {
-      "_nota": "La primera que coincide manda. Sin 'equipos', vale para cualquier equipo. 'servicio' es un slug de site.js services (de ahí salen nombre y ficha); sin servicio, 'titulo' y 'href' dicen adónde lleva. 'linea' (por defecto servicios) es la línea de WhatsApp de site.js lines.",
-      "necesidad": "repuestos", "linea": "repuestos", "titulo": "Repuestos y herramientas", "href": "/#repuestos",
-      "porque": "La línea de repuestos le confirma disponibilidad de compresores, válvulas, filtros, motores e instrumentos, con envíos a nivel nacional."
+      "_nota": "La primera que coincide manda. Sin 'equipos', vale para cualquier equipo. 'servicio' es un slug de site.js services (de ahí salen nombre y ficha); sin servicio, 'titulo' y 'href' dicen adónde lleva. Todas escriben al único número de site.js lines (Q3).",
+      "necesidad": "repuestos", "titulo": "Repuestos y herramientas", "href": "/#repuestos",
+      "porque": "Le confirmamos disponibilidad de compresores, válvulas, filtros, motores e instrumentos, con envíos a nivel nacional."
     },
     {
       "equipos": ["rack", "glicol"], "necesidad": "proyecto", "servicio": "especializada",

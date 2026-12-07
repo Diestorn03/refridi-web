@@ -43,12 +43,12 @@ const glyph = {
     <header class="section__head">
       <p class="eyebrow">Repuestos y herramientas</p>
       <h2 id="repuestos-title" data-contrae>Repuestos de refrigeración</h2>
-      <p class="lead" data-reveal>Elija la familia y consulte la disponibilidad por WhatsApp, directo con la línea de repuestos.</p>
+      <p class="lead" data-reveal>Elija la familia y consulte la disponibilidad por WhatsApp.</p>
     </header>
 
     <ul class="rep__grid" role="list" data-stagger="profundo">
       <li class="rep__destacada" style={col(0, 0)}>
-        <a class="rep rep--foto fila" href={wa('repuestos', waText.repuestosFamilia(destacada.ask))} {...ext}>
+        <a class="rep rep--foto fila" href={wa('servicios', waText.repuestosFamilia(destacada.ask))} {...ext}>
           {/* alt vacío: el enlace ya se nombra por su texto (familia, marca y modelo). sizes: 42 % de la tarjeta (≤280px) en móvil; desde 900 px,
               la columna menos el relleno (≈ 30vw, hasta 345px) */}
           <Vidrio img={fotos.repuestos} ar="4/5" alt="" class="rep__foto" sizes="(min-width: 900px) min(30vw, 345px), min(36vw, 280px)" />
@@ -63,7 +63,7 @@ const glyph = {
       </li>
       {familias.map((f, j) => (
         <li style={col(1 + (j % 2), j % 2)}>
-          <a class="rep fila" href={wa('repuestos', waText.repuestosFamilia(f.ask))} {...ext}>
+          <a class="rep fila" href={wa('servicios', waText.repuestosFamilia(f.ask))} {...ext}>
             <span class="rep__icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false" set:html={glyph[f.id]} /></span>
             <h3 class="rep__name">{f.name}</h3>
             {f.detail && <p class="rep__detail">{f.detail}</p>}
@@ -74,7 +74,7 @@ const glyph = {
         </li>
       ))}
       <li class="rep__envio" style={col(1, 0)}>
-        <a class="rep rep--envio fila" href={wa('repuestos', waText.repuestos)} {...ext}>
+        <a class="rep rep--envio fila" href={wa('servicios', waText.repuestos)} {...ext}>
           <span class="rep__icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false" set:html={glyph.envios} /></span>
           <h3 class="rep__name">{spares.shipping}</h3>
           <p class="rep__detail">¿Busca otra pieza? Escríbanos el modelo o la referencia.</p>

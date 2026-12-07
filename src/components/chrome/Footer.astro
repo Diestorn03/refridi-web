@@ -13,16 +13,14 @@
 */
 import Logo from './Logo.astro';
 import Icon from '../ui/Icon.astro';
-import { brand, contact, lines, wa, waText, legal, social, services, nav, demo } from '../../data/site.js';
+import { brand, contact, lines, wa, legal, social, services, nav, demo } from '../../data/site.js';
 import { url, ext, nuevaPestana } from '../../lib/url.js';
 import { waPagina } from './wa-pagina.js';
 import { pagina } from '../../data/cotizador.js';
 
 const nueva = ` ${nuevaPestana}`;
 const whats = [
-  { line: lines.servicios, href: wa('servicios', waPagina(Astro.url.pathname)) },
-  { line: lines.repuestos, href: wa('repuestos', waText.repuestos) },
-  { line: lines.academia, href: wa('academia', waText.academia) },
+  { line: lines.servicios, href: wa('servicios', waPagina(Astro.url.pathname)) }, // un solo número (Q3)
 ];
 const pages = services.map((s) => ({ href: url(`/servicios/${s.slug}/`), label: s.name }));
 const anclas = nav.filter((n) => n.path.startsWith('/#')).slice(1, -1).map((n) => ({ href: url(n.path), label: n.label })); // Nosotros, Clientes, Repuestos, Academia

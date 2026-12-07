@@ -40,12 +40,11 @@ export const legal = {
   capital: null,
 };
 
-/* ---------- WhatsApp y teléfonos por línea (POR CONFIRMAR Q3) ---------- */
-// El 0414 590 6559 de algunos posts no se muestra (MAPA §2b).
+/* ---------- WhatsApp y teléfono: un solo número (Q3, respondida) ---------- */
+// [cliente · ronda 1, 2026-12-07: "El único número que debe salir en toda la pág es este 424-1338650"]. Repuestos (0422 836 8270) y
+// Academia (0412 234 4365) ya no salen: todo escribe a este número y el waText de cada página dice de dónde viene el chat.
 export const lines = {
-  servicios: { label: 'Servicios', number: '584241338650', display: '0424 133 8650', tel: 'tel:+584241338650', ld: '+58-424-133-8650' }, // [cliente · LT + GBP + brochure p12]
-  repuestos: { label: 'Repuestos', number: '584228368270', display: '0422 836 8270', tel: 'tel:+584228368270', ld: '+58-422-836-8270' }, // [cliente · GBP, IG DYaleOhjqsC]
-  academia: { label: 'Academia ARIR', number: '584122344365', display: '0412 234 4365', tel: 'tel:+584122344365', ld: '+58-412-234-4365' }, // [cliente · IG DXp3QJuFMih]
+  servicios: { label: 'Refridi', number: '584241338650', display: '0424 133 8650', tel: 'tel:+584241338650', ld: '+58-424-133-8650' }, // [cliente · LT + GBP + brochure p12]
 };
 export const whatsapp = Object.fromEntries(Object.entries(lines).map(([k, v]) => [k, v.number]));
 
@@ -65,6 +64,12 @@ export const waText = {
   notFound: 'Hola Refridi, llegué a una página de su web que no existe. Busco: ',
 };
 
+/** hora12('17:30') → '5:30 p.m.' (con espacio duro antes de a.m. / p.m.: no se separa la hora al partir la línea) */
+export function hora12(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}\u00a0${h < 12 ? 'a.m.' : 'p.m.'}`;
+}
+
 /* ---------- contacto (NAP) · POR CONFIRMAR Q15 ---------- */
 export const contact = {
   phone: lines.servicios,
@@ -79,10 +84,11 @@ export const contact = {
   // Q22: sin pin confirmado, búsqueda por dirección (sin embed)
   mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Refridi, C.A. Av. Sucre, Maracay 2103, Aragua')}`,
   // [cliente · GBP + IG destacado Horario]. El roll-up del manual (2023) dice "Lunes a Viernes 8:00am a 5:00pm": manda el de Google (Q15)
+  // text, en hora de 12 (a.m. / p.m.) [cliente · ronda 1, 2026-12-07: "la hora normal"]; opens / closes siguen en 24 h para el JSON-LD
   hours: [
-    { label: 'Lunes a viernes', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '17:30', text: '8:00 a 17:30' },
-    { label: 'Sábados', days: ['Saturday'], opens: '09:00', closes: '14:00', text: '9:00 a 14:00' },
-  ],
+    { label: 'Lunes a viernes', days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '17:30' },
+    { label: 'Sábados', days: ['Saturday'], opens: '09:00', closes: '14:00' },
+  ].map((h) => ({ ...h, text: `${hora12(h.opens)} a ${hora12(h.closes)}` })),
   walkIn: false, // Q15: ¿reciben público / se retiran repuestos en la dirección? false = sin mostrador
   // [cliente · GBP, corte oct. 2026] · las citas de reseñas siguen fuera (Q20)
   rating: {

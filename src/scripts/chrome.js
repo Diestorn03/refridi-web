@@ -99,7 +99,7 @@ onPage(() => {
   burger.addEventListener('click', open);
   menu.addEventListener('close', done);
   menu.addEventListener('click', (e) => { if (e.target.closest('[data-menu-close], a[href]')) close(); });
-  matchMedia('(min-width: 900px)').addEventListener('change', (m) => { if (m.matches) close(); });
+  matchMedia('(min-width: 1200px)').addEventListener('change', (m) => { if (m.matches) close(); });
 });
 
 /* ---------- Pie: interruptor "Reducir movimiento" ---------- */

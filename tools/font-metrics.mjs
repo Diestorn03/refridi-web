@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Fallback métrico para @font-face: lee head/hhea/OS2/cmap/hmtx/fvar de los woff2 del paquete (brotli de node:zlib) y del Arial local,
-// y escribe las reglas 'Archivo Fallback' y 'Figtree Fallback' que van en src/styles/base.css (se pegan a mano; no corre en el build).
-// Uso: node tools/font-metrics.mjs
+// y escribe la regla 'Poppins Fallback' que va en src/styles/base.css (se pega a mano; no corre en el build).
+// Uso: node tools/font-metrics.mjs   (Arial de Windows; en Linux, Liberation Sans, que tiene sus mismas métricas: ARIAL=/ruta/al.ttf)
+// Ronda 1 (2026-12-07): toda la web pasa a Poppins (fontsource estático); Archivo y Figtree salen.
 // Método (el de Capsize / next/font): size-adjust = ancho medio de la fuente web / ancho medio del fallback sobre una muestra de texto
 // en español; ascent/descent/line-gap = métrica de la fuente web / (unitsPerEm × size-adjust), porque size-adjust también escala los overrides.
 // ponytail: se mide la instancia por defecto de la fuente variable (sin HVAR); el script imprime su wght/wdth. Archivo condensado (78 %)
@@ -11,7 +12,7 @@ import { brotliDecompressSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const FS = 'node_modules/@fontsource-variable/';
+const FS = 'node_modules/@fontsource/';
 const WIN = process.env.WINDIR ? process.env.WINDIR.replaceAll('\\', '/') + '/Fonts/' : 'C:/Windows/Fonts/';
 const SAMPLE = 'Refrigeración industrial y comercial: garantizamos su cadena de frío a nivel nacional. Instalación, mantenimiento y reparación de cavas cuarto, unidades de compresión y repuestos en Maracay, Aragua.';
 
@@ -107,11 +108,7 @@ function face(family, web, fb, local, { stretch, widthFactor = 1 } = {}) {
   return `@font-face { font-family: '${family}'; src: local('${local}');${stretch ? ` font-stretch: ${stretch};` : ''} font-weight: 100 900; size-adjust: ${pct(size)}; ascent-override: ${pct(web.asc / k)}; descent-override: ${pct(web.desc / k)}; line-gap-override: ${pct(web.gap / k)}; }`;
 }
 
-const archivo = metrics(root + FS + 'archivo/files/archivo-latin-wdth-normal.woff2');
-const figtree = metrics(root + FS + 'figtree/files/figtree-latin-wght-normal.woff2');
-const arial = metrics(WIN + 'arial.ttf');
-const arialN = metrics(WIN + 'ARIALN.TTF');
-for (const [n, m] of Object.entries({ archivo, figtree, arial, arialN })) console.error(`${n}: upm ${m.upm} · ancho medio ${m.avg.toFixed(4)} em · asc ${m.asc} desc ${m.desc} gap ${m.gap} (${m.src})${m.axes ? ' · por defecto ' + m.axes : ''}`);
-console.log(face('Archivo Fallback', archivo, arial, 'Arial', { stretch: '91% 125%' }));
-console.log(face('Archivo Fallback', archivo, arialN, 'Arial Narrow', { stretch: '62% 90%', widthFactor: 0.78 }));
-console.log(face('Figtree Fallback', figtree, arial, 'Arial'));
+const poppins = metrics(root + FS + 'poppins/files/poppins-latin-400-normal.woff2');
+const arial = metrics(process.env.ARIAL || (process.platform === 'win32' ? WIN + 'arial.ttf' : '/usr/share/fonts/liberation-sans-fonts/LiberationSans-Regular.ttf'));
+for (const [n, m] of Object.entries({ poppins, arial })) console.error(`${n}: upm ${m.upm} · ancho medio ${m.avg.toFixed(4)} em · asc ${m.asc} desc ${m.desc} gap ${m.gap} (${m.src})`);
+console.log(face('Poppins Fallback', poppins, arial, 'Arial'));

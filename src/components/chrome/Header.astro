@@ -4,10 +4,10 @@
   (banda de 2 px a media altura, IntersectionObserver: src/scripts/chrome.js), sin transición: el cambio de tema es un corte recto.
   Se oculta al bajar y vuelve al subir (solo transform); con foco de teclado dentro vuelve a mostrarse.
   Logo oficial (isotipo + "Refridi, C.A.", Logo.astro): sus colores siguen el tema de la cabecera (--logo-* de tokens.css).
-  ≥1100 px: anclas del home + desplegable <details> con las páginas de servicio + "Cotizar" (nav destacado: /cotizador/, con su filete
-  cian bajo el texto, sin ancho extra). <1100 px: menú en <dialog> modal (fundido y 1rem).
+  ≥1200 px (1100 hasta la ronda 1: Poppins es más ancha que Archivo): anclas del home + desplegable <details> con las páginas de servicio + "Cotizar" (nav destacado: /cotizador/, con su filete
+  cian bajo el texto, sin ancho extra). <1200 px: menú en <dialog> modal (fundido y 1rem).
   Con social.mercadolibre (site.js), "Tienda" (enlace externo, con flecha) después de Repuestos, en la barra y en el menú.
-  Un solo CTA: WhatsApp de servicios, con el waText de la página (MAPA §2b). <1100 px queda en icono (44×44, nombre para lectores de
+  Un solo CTA: WhatsApp de servicios, con el waText de la página (MAPA §2b). <1200 px queda en icono (44×44, nombre para lectores de
   pantalla): así el CTA del hero es el único botón con texto del primer viewport (CONCEPTO §4).
   Contrato que NO cambia: primer `body > header` (transitions.css le da view-transition-name: cabecera), fijo, alto var(--header-h),
   z-index var(--z-header).
@@ -103,12 +103,12 @@ const trasTienda = (n: { path: string }) => tienda && n.path === '/#repuestos';
   .cabecera__nav { display: none; }
   .cabecera__nav > ul { display: flex; align-items: center; gap: 2px; list-style: none; }
   .cabecera__nav a, .srv summary {
-    display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tap); padding: 0 10px; border-radius: var(--radius);
-    font-weight: 500; color: var(--fg); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tap); padding: 0 8px; border-radius: var(--radius);
+    font-size: 1rem; font-weight: 500; color: var(--fg); cursor: pointer; /* Poppins a 16 px: a 1200 px sobran 115 px entre logo y menú */
   }
   .cabecera__nav a { white-space: nowrap; }
-  /* con "Tienda" la barra lleva un enlace más: hasta 1240 px, menos relleno para que el logo no quede pegado (a 1100 px, 12 px → 60 px) */
-  @media (max-width: 1239px) { .cabecera__nav:has(.cabecera__ext) :is(a, summary) { padding-inline: 7px; } }
+  /* con "Tienda" la barra lleva un enlace más: hasta 1340 px, menos relleno para que el logo no quede pegado (a 1200 px, 25 px → 57 px) */
+  @media (max-width: 1339px) { .cabecera__nav:has(.cabecera__ext) :is(a, summary) { padding-inline: 6px; } }
   .cabecera :global(.cabecera__ext) { margin-left: -0.3rem; color: var(--stroke); }
   .cabecera__nav a[aria-current] { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
   @media (hover: hover) and (pointer: fine) {
@@ -141,12 +141,12 @@ const trasTienda = (n: { path: string }) => tienda && n.path === '/#repuestos';
   .cabecera__burger { display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); border-radius: var(--radius); color: var(--fg); }
   /* <768 px (cabecera de 64 px), el logo a 30 px de alto: 143 px de ancho, cabe con el CTA y el menú desde 320 px */
   @media (max-width: 767px) { .cabecera__home :global(.cabecera__logo) { width: 143px; height: 30px; } }
-  @media (max-width: 1099px) {
+  @media (max-width: 1199px) {
     /* el botón queda en icono; el nombre sigue para lectores de pantalla */
     .cabecera :global(.cabecera__wa) { padding: 0; width: var(--tap); }
     .cabecera :global(.cabecera__wa .btn__label) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-  @media (min-width: 1100px) {
+  @media (min-width: 1200px) {
     .cabecera__in { gap: 12px; }
     .cabecera__nav { display: block; }
     .cabecera__burger { display: none; }

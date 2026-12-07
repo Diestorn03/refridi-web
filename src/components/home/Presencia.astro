@@ -6,8 +6,8 @@
   estado?" justo después de los envíos y antes del cierre (academia → contacto). Ritmo de temas: calidad (dark) · repuestos (light) ·
   PRESENCIA (dark) · academia (light) · contacto (brand) · pie (dark): ninguna banda oscura pegada a otra. Junto a #clientes (+50 empresas)
   habría quedado pegada a #calidad, y junto a #sectores o #contacto, el azul de marca contra el navy.
-  Datos: src/data/presencia.json (textos [redactado]; estados POR CONFIRMAR: hoy todos, por "Alcance en todo el territorio nacional"
-  [cliente · brochure p5]) y la geometría de src/data/mapa-ve.js (tools/mapa.mjs, Natural Earth). Línea de cada estado: wa() de site.js.
+  Datos: src/data/presencia.json (textos [redactado]; estados [cliente · ronda 1, 2026-12-07]: Aragua, Carabobo, Distrito Capital,
+  Guárico, Lara y Falcón) y la geometría de src/data/mapa-ve.js (tools/mapa.mjs, Natural Earth). Línea de cada estado: wa() de site.js.
   Mapa: capas a sangre en .pres__mapa con el mismo viewBox (alto por aspect-ratio: CLS 0), de atrás adelante:
     .pres__escarcha  <svg> con la escarcha de triángulos (un path por tono, generada en tools/mapa.mjs) recortada por #pres-clip: el build
                      pone ahí solo los estados con presencia. Más clara cerca de Maracay.
@@ -15,7 +15,10 @@
                      presencia (sin JS: enlace directo de WhatsApp; con JS abre la ficha) y el contorno blanco de la costa. El estado
                      elegido se repite encima (<use>) con el filete cian.
     .pres__ondas     3 anillos (HTML, no hijos del SVG: así van al compositor) centrados en Maracay
-    .pres__sede      el isotipo oficial (chrome/Logo.astro, colores del manual sobre su disco blanco) + "Maracay · sede"
+    .pres__puntos    un punto por estado con presencia [cliente · ronda 1: "que aparezca un punto"], en su centro visual (lib/centro.js,
+                     en el build); el de la sede, en Maracay. HTML para que tenga el mismo tamaño en pantalla a cualquier ancho.
+    .pres__sede      el isotipo oficial (chrome/Logo.astro, colores del manual sobre su disco blanco) + "Maracay · sede", levantado sobre
+                     el mar con un filete hasta el punto de Maracay: así no tapa los puntos de Carabobo ni del Distrito Capital.
   Ficha: <select> "Elija su estado" (con JS; los estados chicos se tocan mal en un teléfono) o <details> con los enlaces directos (sin JS),
   y debajo el estado, la línea que lo atiende y "Escribir por WhatsApp". aria-live: el cambio se anuncia.
   Movimiento "Ondas de frío" (puerta única de base.css, ligado al scroll con el timeline --pres del mapa, linear): los anillos salen del
@@ -28,6 +31,7 @@ import Button from '../ui/Button.astro';
 import presencia from '../../data/presencia.json';
 import { MAPA, SEDE, ESTADOS, CONTORNO, DEPENDENCIAS, ESEQUIBO, ESEQUIBO_CENTRO, ESCARCHA } from '../../data/mapa-ve.js';
 import { lines, wa } from '../../data/site.js';
+import { centroVisual } from '../../lib/centro.js';
 import { ext, nuevaPestana } from '../../lib/url.js';
 
 const { w, h } = MAPA;
@@ -40,11 +44,13 @@ const estados = presencia.estados.map((e) => {
     ...e,
     d: ESTADOS[e.id],
     href: wa(e.linea, presencia.waTexto.replace('{estado}', e.nombre)),
-    atiende: e.nota || presencia.atiende.replace('{linea}', lines[e.linea].label).replace('{numero}', lines[e.linea].display.replaceAll(' ', '\u00a0')),
+    atiende: e.nota || presencia.atiende.replace('{numero}', lines[e.linea].display.replaceAll(' ', '\u00a0')),
   };
 });
 const con = estados.filter((e) => e.presencia);
 const sin = estados.filter((e) => !e.presencia);
+// el punto de cada estado, a 34 unidades del de Maracay como mínimo (Carabobo y Aragua se enciman en un teléfono si no)
+const puntos = con.map((e) => ({ id: e.id, ...(e.id === presencia.sede.estado ? SEDE : centroVisual(e.d, { ...SEDE, min: 34 })) }));
 const general = wa('servicios', presencia.waTextoGeneral);
 ---
 <section id="presencia" class="section presencia" data-theme="dark" aria-labelledby="presencia-title">
@@ -82,6 +88,9 @@ const general = wa('servicios', presencia.waTextoGeneral);
       </svg>
       <span class="pres__zona-rotulo" aria-hidden="true">{presencia.zona}</span>
       <div class="pres__ondas" aria-hidden="true"><span></span><span></span><span></span><span class="pres__frente"></span></div>
+      <div class="pres__puntos" aria-hidden="true">
+        {puntos.map((p) => <span class="pres__punto" data-punto={p.id} style={`--px:${pct(p.x, w)};--py:${pct(p.y, h)}`}></span>)}
+      </div>
       <div class="pres__sede">
         <span class="pres__iso"><Logo name={false} size={40} /></span>
         <span class="pres__rotulo label">{presencia.sede.rotulo}</span>
@@ -227,17 +236,30 @@ const general = wa('servicios', presencia.waTextoGeneral);
      √((w²+h²)/2) → 1,1 · 0,8805 · 2 = 193,7 % del ancho con el viewBox de 1000×742) y se apaga al llegar: en reposo no se ve */
   .pres__ondas .pres__frente { --d: 193.7%; --o: 0; border-width: 2px; border-color: rgb(125 221 243 / 0.7); }
 
-  /* sede: disco blanco con el isotipo en los colores del manual (sobre blanco, como en el boceto) y el rótulo encima de la costa */
-  .pres__sede { position: absolute; left: var(--sx); top: var(--sy); width: 0; height: 0; pointer-events: none; } /* el toque pasa a los estados de debajo (Aragua, Carabobo, La Guaira, Distrito Capital) */
+  /* puntos de cobertura: disco blanco con aro cian, sobre la escarcha; no reciben el toque (pasa al estado de debajo) */
+  .pres__puntos { position: absolute; inset: 0; pointer-events: none; }
+  .pres__punto {
+    position: absolute; left: var(--px); top: var(--py); translate: -50% -50%;
+    width: clamp(10px, 1.1vw, 14px); aspect-ratio: 1; border-radius: 50%; background: var(--white);
+    box-shadow: 0 0 0 3px rgb(125 221 243 / 0.9), 0 0 0 7px rgb(125 221 243 / 0.22), 0 2px 8px rgb(1 26 70 / 0.5);
+  }
+
+  /* sede: disco blanco con el isotipo en los colores del manual (sobre blanco, como en el boceto), levantado --alza sobre Maracay (en el
+     mar) con un filete que baja hasta su punto, y el rótulo a la derecha del disco */
+  .pres__sede {
+    --iso: clamp(34px, 4.4vw, 56px); --alza: calc(var(--iso) * 0.5 + clamp(24px, 3.2vw, 40px));
+    position: absolute; left: var(--sx); top: var(--sy); width: 0; height: 0; pointer-events: none; /* el toque pasa a los estados de debajo */
+  }
+  .pres__sede::before { content: ''; position: absolute; left: 0; bottom: 0; width: 2px; height: var(--alza); translate: -50% 0; background: linear-gradient(rgb(255 255 255 / 0.85), rgb(125 221 243 / 0.9)); }
   .pres__iso {
-    position: absolute; left: 0; top: 0; translate: -50% -50%; display: grid; place-items: center;
-    width: clamp(34px, 4.4vw, 56px); aspect-ratio: 1; border-radius: 50%; background: var(--white);
+    position: absolute; left: 0; top: 0; translate: -50% calc(-50% - var(--alza)); display: grid; place-items: center;
+    width: var(--iso); aspect-ratio: 1; border-radius: 50%; background: var(--white);
     box-shadow: 0 0 0 4px rgb(255 255 255 / 0.16), 0 6px 18px rgb(1 26 70 / 0.45);
     --logo-aspa: var(--cyan); --logo-noche: #2a244a;
   }
   .pres__iso :global(.logo) { width: 74%; height: auto; }
   .pres__rotulo {
-    position: absolute; left: clamp(20px, 2.6vw, 34px); bottom: clamp(10px, 1.4vw, 18px); white-space: nowrap;
+    position: absolute; left: calc(var(--iso) * 0.5 + 8px); top: calc(-1 * var(--alza)); translate: 0 -50%; white-space: nowrap;
     padding: 0.2em 0.6em; border-radius: var(--radius); background: rgb(1 26 70 / 0.78);
     font-size: clamp(0.72rem, 0.62rem + 0.4vw, 0.95rem); color: var(--white);
   }
@@ -278,6 +300,7 @@ const general = wa('servicios', presencia.waTextoGeneral);
   @keyframes pres-onda { from { scale: 0.12; opacity: 0; } 30% { opacity: 1; } }
   @keyframes pres-frente { from { scale: 0.027; opacity: 0; } 8% { opacity: 1; } 70% { opacity: 0.7; } to { opacity: 0; } }
   @keyframes pres-giro { from { rotate: -160deg; scale: 0.55; } }
+  @keyframes pres-punto { from { scale: 0; opacity: 0; } }
   @keyframes pres-cubrir { from { clip-path: circle(3% at var(--sx) var(--sy)); } to { clip-path: circle(110% at var(--sx) var(--sy)); } }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
@@ -293,6 +316,9 @@ const general = wa('servicios', presencia.waTextoGeneral);
       }
       :global(:root:not(.calm):not(.is-lite)) .pres__escarcha {
         animation: pres-cubrir linear both; animation-duration: auto; animation-timeline: --pres; animation-range: cover 15% cover 40%;
+      }
+      :global(:root:not(.calm):not(.is-lite)) .pres__punto {
+        animation: pres-punto var(--ease-brand) both; animation-duration: auto; animation-timeline: --pres; animation-range: cover 32% cover 42%;
       }
     }
   }

@@ -32,12 +32,12 @@ test('reglas principales', () => {
   assert.equal(rec('rack', 'falla').servicio.slug, 'mantenimiento');
   assert.equal(rec('climatizacion', 'diagnostico').servicio.slug, 'diagnostico');
   assert.equal(rec('unidad', 'restauracion').servicio.slug, 'restauracion');
-  // repuestos: sin servicio, a la línea de repuestos y a #repuestos
+  // repuestos: sin servicio, a #repuestos y al único número (Q3)
   const r = rec('chiller', 'repuestos');
   assert.equal(r.servicio, null);
-  assert.equal(r.linea, 'repuestos');
+  assert.equal(r.linea ?? 'servicios', 'servicios');
   assert.equal(r.href, '/#repuestos');
-  assert.match(c.enlace(c.leer({ equipo: 'chiller', necesidad: 'repuestos' })), new RegExp(`^https://wa\\.me/${whatsapp.repuestos}\\?text=Hola%20Refridi`));
+  assert.match(c.enlace(c.leer({ equipo: 'chiller', necesidad: 'repuestos' })), new RegExp(`^https://wa\\.me/${whatsapp.servicios}\\?text=Hola%20Refridi`));
   assert.match(c.enlace(c.leer({ equipo: 'chiller', necesidad: 'falla' })), new RegExp(`^https://wa\\.me/${whatsapp.servicios}\\?text=`));
   // desde una ficha (?servicio=slug): vale hasta que se elija la necesidad
   assert.equal(c.recomendar(c.leer({ servicio: 'restauracion' })).servicio.slug, 'restauracion');

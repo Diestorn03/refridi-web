@@ -8,13 +8,10 @@
   como una tarjeta al centro (el marco a pantalla completa con scale .56) y se abre hasta el borde mientras la imagen hace el contraplano
   (scale 1.3 → 1, desde 768 px): contain 0 → 52 %. Después sube el velo navy de abajo y las 3 cifras [cliente · brochure] se asientan una tras otra
   (contain 50 → 86 %). Solo scale / translate / opacity, en el compositor. POR CONFIRMAR Q21: cinco técnicos reconocibles.
-  PILARES [cliente · brochure p3]: banda navy con el mosaico de cristales del manual (p17) que crece desde abajo, columna por columna, al
-  entrar la banda, en 6 tandas (cada tanda es una capa a lo ancho con sus columnas: un div movido con los <svg> dentro; el translate sobre
-  un elemento SVG no va al compositor, y 24 capas animadas costaban ~3 ms por cuadro en TODA la página con la CPU ×4), y
-  los 4 pilares en sus círculos sobre una línea que se tiende (como en el brochure). El mosaico es dibujo nuestro sobre el patrón del
-  manual (triángulos en tonos de cian y azul), calculado en el build y sin azar en tiempo de ejecución (semilla fija).
+  PILARES [cliente · brochure p3]: banda navy con los 4 pilares en sus círculos sobre una línea que se tiende (como en el brochure).
+  Ronda 1 (2026-12-07): fuera el mosaico de cristales que crecía al pie de la banda ("Esto no me gusta", captura del cliente).
   Puerta: no-preference + min-height 600px (escena) + view() + html sin .calm ni .is-lite. Fuera (y por defecto): la foto en su marco
-  16:9 dentro del contenedor, las cifras debajo en la banda navy, el mosaico completo y los pilares quietos.
+  16:9 dentro del contenedor, las cifras debajo en la banda navy y los pilares quietos.
 */
 import Picture from '../ui/Picture.astro';
 import Realce from '../ui/Realce.astro';
@@ -35,33 +32,6 @@ const ICON = {
   Calidad: '<circle cx="12" cy="9.5" r="6"/><path d="m9.4 9.6 1.8 1.8 3.4-3.6M8.6 14.4 7 21l5-2.4 5 2.4-1.6-6.6"/>',
 };
 
-// Mosaico de cristales (manual p17): N columnas de triángulos que suben desde la base como carámbanos. Cada columna: alto en celdas
-// (1-6), celdas partidas por la diagonal en dos triángulos de tono distinto y una punta arriba. Tonos del manual: cian, cian claro,
-// azul medio, azul y blanco. Semilla fija: el mismo dibujo en cada build.
-const N = 24, CELDA = 50, ALTO = 6;
-let semilla = 7;
-const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
-const TONOS = ['#00a7c9', '#7dddf3', '#40a5c7', '#0072a3', '#124e92', '#b8eaf5', '#ffffff'];
-const tono = (fila) => TONOS[Math.min(TONOS.length - 1, Math.floor(azar() * 3) + (fila < 2 ? 0 : fila < 4 ? 1 : 3))];
-const columnas = Array.from({ length: N }, (_, c) => {
-  // alto: dos ondas (como el perfil de p17) + ruido, de 1 a ALTO celdas
-  const onda = 0.5 + 0.28 * Math.sin(c * 0.55) + 0.18 * Math.sin(c * 1.7 + 1);
-  const n = Math.max(1, Math.min(ALTO, Math.round(onda * ALTO + (azar() - 0.5) * 2)));
-  const tris = [];
-  for (let f = 0; f < n; f++) {
-    const y1 = ALTO * CELDA - f * CELDA, y0 = y1 - CELDA;
-    const diag = (c + f) % 2; // la diagonal alterna: el tejido de triángulos del manual
-    if (f === n - 1) {
-      // punta: un triángulo que apunta arriba (carámbano invertido) sobre la última celda
-      tris.push({ p: `0,${y1} ${CELDA},${y1} ${diag ? CELDA : 0},${y0}`, t: tono(f) });
-    } else {
-      tris.push({ p: diag ? `0,${y0} ${CELDA},${y0} 0,${y1}` : `0,${y0} ${CELDA},${y0} ${CELDA},${y1}`, t: tono(f) });
-      tris.push({ p: diag ? `${CELDA},${y0} ${CELDA},${y1} 0,${y1}` : `0,${y0} ${CELDA},${y1} 0,${y1}`, t: tono(f) });
-    }
-  }
-  return { tris, orden: Math.floor(azar() * 6) };
-});
-const tandas = Array.from({ length: 6 }, (_, c) => columnas.map((col, i) => ({ col, i })).filter(({ col }) => col.orden === c));
 ---
 <section id="nosotros" class="section nosotros" data-theme="light" aria-labelledby="nosotros-title">
   <div class="container">
@@ -100,15 +70,6 @@ const tandas = Array.from({ length: 6 }, (_, c) => columnas.map((col, i) => ({ c
           </li>
         ))}
       </ul>
-    </div>
-    <div class="cristales" aria-hidden="true">
-      {tandas.map((cols, c) => (
-        <div class="cristales__tanda" style={`--c:${c}`}>
-          {cols.map(({ col, i }) => (
-            <svg class="cristales__col" style={`left:${((i * 100) / N).toFixed(3)}%`} viewBox={`0 0 ${CELDA} ${ALTO * CELDA}`} preserveAspectRatio="none" focusable="false">{col.tris.map((t) => <polygon points={t.p} fill={t.t} />)}</svg>
-          ))}
-        </div>
-      ))}
     </div>
   </div>
 </section>
@@ -173,8 +134,8 @@ const tandas = Array.from({ length: 6 }, (_, c) => columnas.map((col, i) => ({ c
     }
   }
 
-  /* ---------- pilares: banda navy con el mosaico al pie ---------- */
-  .pilares { position: relative; overflow: clip; padding-block: var(--section-y) calc(var(--section-y) * 0.6 + clamp(140px, 22vw, 300px)); background: var(--bg-img) var(--bg); color: var(--fg); isolation: isolate; }
+  /* ---------- pilares: banda navy ---------- */
+  .pilares { position: relative; overflow: clip; padding-block: var(--section-y); background: var(--bg-img) var(--bg); color: var(--fg); isolation: isolate; }
   .pilares__in { position: relative; z-index: 1; display: grid; gap: clamp(36px, 5vw, 64px); }
   .pilares__head { max-width: 46rem; margin-inline: auto; text-align: center; }
   .pilares__titulo { font-size: var(--step-4); }
@@ -195,23 +156,13 @@ const tandas = Array.from({ length: 6 }, (_, c) => columnas.map((col, i) => ({ c
   .pilares__aro svg { width: 46%; height: auto; }
   .pilares__nombre { font-family: var(--font-display); font-stretch: var(--display-stretch); font-weight: 760; font-size: var(--step-2); line-height: 1.1; letter-spacing: var(--display-track); }
 
-  /* mosaico: N columnas absolutas al pie, cada una del ancho de su celda; el alto lo da el svg (6 celdas, sin deformar: 50 × 300) */
-  .cristales { position: absolute; inset: auto 0 0; height: clamp(140px, 22vw, 300px); pointer-events: none; opacity: 0.9; }
-  .cristales__tanda { position: absolute; inset: 0; }
-  .cristales__col { position: absolute; bottom: 0; width: calc(100% / 24 + 1px); height: 100%; }
-
-  /* ---------- pilares: movimiento (puerta única). Columnas: suben desde abajo en 6 tandas (--c, sin orden visible: escarcha que crece);
-     aros: se asientan escalonados (--i) y la línea se tiende detrás. Todo sobre el timeline de la banda ---------- */
-  @keyframes cristal-crecer { from { translate: 0 100%; } }
+  /* ---------- pilares: movimiento (puerta única). Aros: se asientan escalonados (--i) y la línea se tiende detrás, sobre el timeline
+     de la banda ---------- */
   @keyframes pilar-aro { from { opacity: 0; scale: 0.6; } }
   @keyframes pilar-linea { from { scale: 0 1; } }
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       :global(:root:not(.calm):not(.is-lite)) .pilares { view-timeline: --pilares block; }
-      :global(:root:not(.calm):not(.is-lite)) .cristales__tanda {
-        animation: cristal-crecer var(--ease-brand) both; animation-duration: auto; animation-timeline: --pilares;
-        animation-range: entry calc(30% + var(--c) * 7%) cover calc(48% + var(--c) * 5%);
-      }
       :global(:root:not(.calm):not(.is-lite)) .pilares__aro {
         animation: pilar-aro var(--ease-brand) both; animation-duration: auto; animation-timeline: --pilares;
         animation-range: cover calc(18% + var(--i) * 5%) cover calc(34% + var(--i) * 5%);
