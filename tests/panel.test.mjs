@@ -73,7 +73,8 @@ function github(extra = {}) {
       return res({ object: { sha: cuerpo.sha } });
     }
     if (m === 'GET' && ruta === '/commits/main') return res(g.lista[0]);
-    if (m === 'GET' && ruta === '/actions/workflows/deploy-cloudflare.yml/runs') return assert.equal(u.searchParams.get('branch'), 'main'), res({ workflow_runs: g.runs });
+    if (m === 'GET' && ruta === '/actions/workflows/deploy-cloudflare.yml/runs')
+      return assert.equal(u.searchParams.get('branch'), 'main'), g.sinActions ? res({ message: 'Resource not accessible by personal access token' }, 403) : res({ workflow_runs: g.runs });
     if (m === 'GET' && ruta === '/commits') return res(g.lista);
     return res({ message: 'Not Found' }, 404);
   };
@@ -333,6 +334,9 @@ test('estado: último commit de main y su publicación', async () => {
     assert.deepEqual(r.commit, { sha: 'c9', mensaje: 'Panel: Servicios (ana@refridi.com.ve)', fecha });
     assert.equal(r.deploy?.estado ?? null, esperado, JSON.stringify(runs));
   }
+  gh.sinActions = true; // token sin Actions read: el commit igual, el deploy sin datos
+  const sin = await api('estado');
+  assert.deepEqual([sin.status, sin.commit.sha, sin.deploy], [200, 'c9', null]);
 });
 
 test('historial: solo los guardados del panel, con qué cambió y quién', async () => {

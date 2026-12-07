@@ -288,8 +288,10 @@ async function subirFoto(req, env, correo) {
 }
 
 async function estado(env) {
-  const [c, runs] = await Promise.all([gh(env, 'GET', `/commits/${RAMA}`), gh(env, 'GET', `/actions/workflows/${DEPLOY}/runs?branch=${RAMA}&per_page=1`)]);
-  const run = runs.workflow_runs?.[0];
+  // sin el permiso Actions read (o sin el workflow) igual se muestra el último commit: deploy null
+  const runs = gh(env, 'GET', `/actions/workflows/${DEPLOY}/runs?branch=${RAMA}&per_page=1`).catch((e) => (console.error('panel:', e.message), {}));
+  const [c, { workflow_runs }] = await Promise.all([gh(env, 'GET', `/commits/${RAMA}`), runs]);
+  const run = workflow_runs?.[0];
   const commit = { sha: c.sha, mensaje: c.commit.message.split('\n')[0], fecha: c.commit.committer.date };
   // publicando: el run del último commit todavía no aparece o no ha terminado
   const deploy = run && {
