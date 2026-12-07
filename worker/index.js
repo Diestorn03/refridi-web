@@ -144,13 +144,14 @@ export async function sesion(req, env) {
   }
 }
 
-/** Medidas de un WebP (RIFF/WEBP con VP8, VP8L o VP8X, sin bytes de más ni de menos), o null si no lo es. */
-export function webp(b) {
+/** Medidas de un WebP (RIFF/WEBP con VP8, VP8L o VP8X), o null si no lo es. b: al menos los 30 bytes de la cabecera; largo: el del
+ *  archivo entero, que debe ser el que declara el RIFF (ni cortado ni con bytes de más). */
+export function webp(b, largo = b.length) {
   const tag = (o) => String.fromCharCode(...b.subarray(o, o + 4));
   const u16 = (o) => b[o] | (b[o + 1] << 8);
   const u24 = (o) => u16(o) | (b[o + 2] << 16);
   const u32 = (o) => (u24(o) | (b[o + 3] << 24)) >>> 0;
-  if (b.length < 30 || tag(0) !== 'RIFF' || tag(8) !== 'WEBP' || u32(4) + 8 !== b.length) return null;
+  if (b.length < 30 || tag(0) !== 'RIFF' || tag(8) !== 'WEBP' || u32(4) + 8 !== largo) return null;
   switch (tag(12)) {
     case 'VP8 ': return b[23] === 0x9d && b[24] === 0x01 && b[25] === 0x2a ? { w: u16(26) & 0x3fff, h: u16(28) & 0x3fff } : null;
     case 'VP8L': return b[20] === 0x2f ? { w: (u32(21) & 0x3fff) + 1, h: ((u32(21) >>> 14) & 0x3fff) + 1 } : null;
@@ -171,7 +172,7 @@ function conNotas(v, prev) {
   return out;
 }
 
-// GitHub REST con el token del Worker. Un error lleva .status (422 en el ref = main avanzó)
+// GitHub REST con el token del Worker. cuerpo: objeto, o texto JSON ya armado. Un error lleva .status (422 en el ref = main avanzó)
 async function gh(env, metodo, ruta, cuerpo) {
   const r = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}${ruta}`, {
     method: metodo,
@@ -182,7 +183,7 @@ async function gh(env, metodo, ruta, cuerpo) {
       'User-Agent': 'refridi-panel', // GitHub rechaza las peticiones sin User-Agent
       ...(cuerpo && { 'Content-Type': 'application/json' }),
     },
-    body: cuerpo && JSON.stringify(cuerpo),
+    body: typeof cuerpo === 'string' ? cuerpo : cuerpo && JSON.stringify(cuerpo),
   });
   if (!r.ok) throw Object.assign(new Error(`GitHub ${metodo} ${ruta.split('?')[0]}: ${r.status}`), { status: r.status });
   return r.json();
@@ -202,7 +203,9 @@ const leerArchivo = async (env, ruta, ref) => {
 async function guardar(env, head, archivos, mensaje) {
   const tree = [];
   for (const { ruta, texto, base64 } of archivos) {
-    const { sha } = await gh(env, 'POST', '/git/blobs', base64 ? { content: base64, encoding: 'base64' } : { content: texto, encoding: 'utf-8' });
+    // el base64 ya validado no lleva nada que escapar en JSON: concatenado, sin JSON.stringify de cientos de KB (CPU)
+    const blob = base64 ? `{"encoding":"base64","content":"${base64}"}` : { content: texto, encoding: 'utf-8' };
+    const { sha } = await gh(env, 'POST', '/git/blobs', blob);
     tree.push({ path: ruta, mode: '100644', type: 'blob', sha });
   }
   const arbol = await gh(env, 'POST', '/git/trees', { base_tree: head.tree, tree });
@@ -256,12 +259,15 @@ async function subirFoto(req, env, correo) {
   const r = RANURAS.find((x) => x.id === ranura);
   if (!r) return fallo(400, 'Esa foto no existe en la página.');
   if (!Array.isArray(archivos) || archivos.length !== r.anchos.length) return fallo(400, `Se esperan ${r.anchos.length} archivos WebP.`);
+  // CPU: el plan Free de Workers da 10 ms por petición y decodificar los 3 WebP enteros cuesta 60-230 ms. Se decodifica solo la cabecera
+  // (40 caracteres = 30 bytes), el peso sale del largo del base64 y el base64 va a GitHub tal cual llegó (validado con la regex).
   const medidas = [];
   for (const [i, b64] of archivos.entries()) {
-    const b = typeof b64 === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(b64) ? bytes(b64) : null;
-    const m = b && webp(b);
+    const ok = typeof b64 === 'string' && b64.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(b64);
+    const peso = ok && (b64.length / 4) * 3 - (b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0);
+    const m = ok && webp(bytes(b64.slice(0, 40)), peso);
     if (!m) return fallo(400, 'La foto no se pudo preparar en WebP. Pruebe con Chrome, Edge o Firefox.');
-    if (b.length > MAX_WEBP) return fallo(413, `La versión de ${r.anchos[i]} px pesa más de 600 KB. Pruebe con otra foto.`);
+    if (peso > MAX_WEBP) return fallo(413, `La versión de ${r.anchos[i]} px pesa más de 600 KB. Pruebe con otra foto.`);
     if (m.w !== r.anchos[i]) return fallo(400, `La versión ${i + 1} debe medir ${r.anchos[i]} px de ancho (mide ${m.w}).`);
     medidas.push(m);
   }
