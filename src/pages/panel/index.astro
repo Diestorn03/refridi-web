@@ -1,0 +1,234 @@
+---
+/*
+  /panel/ (Pro Max): el panel donde Refridi edita su web sin programar ("cambien textos, fotos, cursos y productos ustedes mismos").
+  Una sola pantalla que cabe en el viewport: barra lateral navy (isotipo y colecciones), barra superior (estado de publicación y sesión),
+  el editor con scroll propio y la barra de guardar. Los formularios los pinta src/scripts/panel.js desde el esquema compartido
+  (src/data/panel/esquema.js), el mismo con que valida el Worker; los estilos viven en src/styles/panel.css.
+  · Real (refridi.com.ve/panel/): Cloudflare Access pide el código por correo antes de servir esta página; el editor lee y guarda por
+    /panel/api/* (worker/index.js: cada guardado es un commit en main y la web se publica sola en ~2 min).
+  · Demostración (vista previa: PUBLIC_DEMO o github.io, sin Worker): los datos salen del build (/panel/datos/<id>.json), los cambios se
+    guardan solo en este navegador (localStorage) y una banda lo dice. Las fotos se preparan y se ven, pero no se suben.
+  Layout propio (sin Header, Footer, Lenis ni GSAP): noindex, fuera del sitemap, Disallow en robots.txt y sin enlace público.
+*/
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/figtree/wght.css';
+import '../../styles/tokens.css';
+import '../../styles/base.css';
+import '../../styles/panel.css';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import figtreeLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+import Logo from '../../components/chrome/Logo.astro';
+import { colecciones, RANURAS } from '../../data/panel/esquema.js';
+import { originales } from '../../data/fotos.js';
+import { brand, demo, services } from '../../data/site.js';
+import { url, asset, ext, nuevaPestana } from '../../lib/url.js';
+import { escarcha } from '../../lib/escarcha.js';
+import { icono } from '../../scripts/panel-iconos.js';
+
+const vistaPrevia = demo || !!Astro.site?.hostname.endsWith('github.io');
+const foto = (f) => ({ src: asset(`${f.base}-${f.widths[0]}.webp`), alt: f.alt });
+// Lo que el script necesita del build. Las fotos de la propuesta por ranura (la vista de Fotos y "Volver a la original"); franja: las
+// ranuras de servicio, que en el inicio se recortan a 4:3 (la guía de encuadre lo marca).
+const cfg = {
+  demo: vistaPrevia,
+  api: url('panel/api/'),
+  datos: url('panel/datos/'),
+  assets: asset(''),
+  web: url(),
+  salir: '/cdn-cgi/access/logout',
+  paginas: {
+    textos: url(), servicios: url('#servicios'), academia: url('#academia'), repuestos: url('#repuestos'), fotos: url(),
+    galeria: url('#trabajos'), presencia: url('#presencia'), cotizador: url('cotizador/'), despiece: url('#servicios'),
+  },
+  originales: Object.fromEntries(RANURAS.map((r) => [r.id, foto(originales[r.id])])),
+  franja: services.map((s) => s.slug),
+};
+const cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
+const frio = escarcha(17, 12, 9, 22);
+---
+<!doctype html>
+<html lang="es-VE" data-palette="marca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Panel · {brand.name}</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#011a46" />
+    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={figtreeLatin} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="pn" data-demo={vistaPrevia ? '' : undefined}>
+    <a class="skip-link" href="#pn-editor">Saltar al editor</a>
+    <div class="pn-app" id="panel">
+      <aside class="pn-lado" id="pn-lado" data-theme="dark" aria-label="Panel de contenido">
+        <div class="pn-marca">
+          <a class="pn-marca__logo" href="#inicio" aria-label={`${brand.name}: inicio del panel`}><Logo size={30} /></a>
+          <span class="pn-marca__sub">Panel de contenido</span>
+        </div>
+        <nav class="pn-nav" aria-label="Secciones del panel">
+          <ul role="list">
+            <li><a class="pn-nav__item" href="#inicio" data-vista="inicio"><Fragment set:html={icono('inicio')} /><span>Inicio</span></a></li>
+          </ul>
+          <p class="pn-nav__grupo" id="pn-nav-contenido">Contenido de la web</p>
+          <ul role="list" aria-labelledby="pn-nav-contenido">
+            {colecciones.map((c) => (
+              <li>
+                <a class="pn-nav__item" href={`#${c.id}`} data-vista={c.id}>
+                  <Fragment set:html={icono(c.id)} /><span>{c.etiqueta}</span>
+                  <span class="pn-nav__punto" hidden><span class="sr-only">(cambios sin guardar)</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="pn-nav__grupo" id="pn-nav-panel">Panel</p>
+          <ul role="list" aria-labelledby="pn-nav-panel">
+            <li><a class="pn-nav__item" href="#historial" data-vista="historial"><Fragment set:html={icono('historial')} /><span>Historial</span></a></li>
+            <li><a class="pn-nav__item" href="#ayuda" data-vista="ayuda"><Fragment set:html={icono('ayuda')} /><span>Ayuda</span></a></li>
+          </ul>
+        </nav>
+        <a class="pn-lado__web" href={url()} {...ext}><span>Ver la web</span><Fragment set:html={icono('externo', 18)} /><span class="sr-only"> {nuevaPestana}</span></a>
+        <svg class="pn-lado__escarcha" viewBox={frio.vb} aria-hidden="true" focusable="false">{frio.tris.map((t) => <polygon points={t.p} fill={t.t} opacity={t.o} />)}</svg>
+      </aside>
+      <button class="pn-velo" type="button" id="pn-velo" tabindex="-1" aria-hidden="true"></button>
+
+      <div class="pn-principal" id="pn-principal">
+        {vistaPrevia && (
+          <p class="pn-demo" id="pn-demo">
+            <strong>Modo demostración:</strong> <span>los cambios no se publican. Se guardan solo en este navegador.</span>
+            <button class="pn-demo__btn" type="button" id="pn-restablecer">Restablecer</button>
+          </p>
+        )}
+        <header class="pn-arriba">
+          <button class="pn-ib pn-arriba__menu" type="button" id="pn-abrir-menu" aria-controls="pn-lado" aria-expanded="false">
+            <Fragment set:html={icono('menu', 22)} /><span class="sr-only">Menú del panel</span>
+          </button>
+          <div class="pn-estado" id="pn-estado" role="status" data-fase="quieto">
+            <span class="pn-estado__punto" aria-hidden="true"></span><span class="pn-estado__txt">Cargando…</span>
+          </div>
+          <div class="pn-sesion">
+            <span class="pn-sesion__correo" id="pn-correo"></span>
+            <a class="pn-sesion__salir" id="pn-salir" href={cfg.salir}><Fragment set:html={icono('salir', 18)} /><span>Cerrar sesión</span></a>
+          </div>
+        </header>
+
+        <main class="pn-editor" id="pn-editor" tabindex="-1">
+          <noscript><p class="pn-sinjs">El panel necesita JavaScript. Actívelo en su navegador para editar la web.</p></noscript>
+        </main>
+
+        <footer class="pn-barra" id="pn-barra" hidden>
+          <div class="pn-barra__dentro">
+            <p class="pn-barra__txt" id="pn-barra-txt"></p>
+            <div class="pn-barra__acciones">
+              <button class="pn-btn pn-btn--sec" type="button" id="pn-descartar">Descartar cambios</button>
+              <button class="pn-btn pn-btn--pri" type="button" id="pn-guardar"><Fragment set:html={icono('check', 18)} /><span>Guardar y publicar</span></button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <div class="pn-avisos" id="pn-avisos"></div>
+    <p class="sr-only" id="pn-anuncio" aria-live="polite"></p>
+    <input class="sr-only" type="file" id="pn-archivo" accept="image/*" tabindex="-1" aria-hidden="true" />
+
+    <dialog class="pn-dlg" id="pn-recorte" aria-labelledby="pn-recorte-titulo" data-lenis-prevent>
+      <form class="pn-dlg__caja" method="dialog" id="pn-recorte-form" novalidate>
+        <header class="pn-dlg__cab">
+          <div>
+            <p class="pn-eyebrow">Nueva foto</p>
+            <h2 class="pn-dlg__titulo" id="pn-recorte-titulo"></h2>
+          </div>
+          <button class="pn-ib" type="button" data-cerrar><Fragment set:html={icono('cerrar', 22)} /><span class="sr-only">Cerrar</span></button>
+        </header>
+        <div class="pn-dlg__cuerpo" data-paso="1">
+          <div class="pn-rec__escena" id="pn-rec-escena">
+            <div class="pn-rec__marco" id="pn-rec-marco">
+              <canvas class="pn-rec__lienzo" id="pn-rec-lienzo" tabindex="0" aria-describedby="pn-rec-teclas"></canvas>
+              <div class="pn-rec__guia" aria-hidden="true"></div>
+              <div class="pn-rec__franja" aria-hidden="true" hidden><span>En el inicio se ve esta franja</span></div>
+              <div class="pn-rec__placa" aria-hidden="true" hidden><span>Aquí va la placa de datos</span></div>
+            </div>
+          </div>
+          <div class="pn-rec__lado">
+            <p class="pn-rec__ayuda" id="pn-rec-ayuda"></p>
+            <p class="pn-rec__teclas" id="pn-rec-teclas">Arrastre la foto para encuadrarla. Con el teclado: flechas para moverla, + y − para acercar.</p>
+            <div class="pn-campo">
+              <div class="pn-campo__cab"><label class="pn-label" for="pn-rec-zoom">Acercar</label></div>
+              <input class="pn-rango" type="range" id="pn-rec-zoom" min="1" max="3" step="0.01" value="1" />
+            </div>
+            <div class="pn-campo" data-ruta="__alt">
+              <div class="pn-campo__cab"><label class="pn-label" for="pn-rec-alt">Qué se ve en la foto</label><span class="pn-cuenta" id="pn-rec-alt-cuenta"></span></div>
+              <textarea class="pn-control" id="pn-rec-alt" rows="3" maxlength="160" required aria-describedby="pn-rec-alt-ayuda pn-rec-alt-error"></textarea>
+              <p class="pn-ayuda" id="pn-rec-alt-ayuda">Una frase para Google y para quien no puede ver la foto. Por ejemplo: «Técnico revisando un chiller en una azotea».</p>
+              <p class="pn-error" id="pn-rec-alt-error" hidden></p>
+            </div>
+            <p class="pn-nota pn-nota--aviso" id="pn-rec-chica" hidden></p>
+          </div>
+        </div>
+        <div class="pn-dlg__cuerpo pn-dlg__cuerpo--listo" data-paso="2" hidden>
+          <figure class="pn-rec__vista"><img id="pn-rec-vista" alt="" /></figure>
+          <div class="pn-rec__lado">
+            <p class="pn-rec__ok"><Fragment set:html={icono('check', 20)} />La foto está lista.</p>
+            <p class="pn-ayuda">Se guarda en WebP, en tres tamaños: el navegador de cada visitante baja solo el que necesita.</p>
+            <ul class="pn-rec__pesos" id="pn-rec-pesos" role="list"></ul>
+            <p class="pn-rec__alt" id="pn-rec-alt-final"></p>
+            <p class="pn-nota" id="pn-rec-demo" hidden>En la demostración la foto se ve en el panel, pero no se sube a la web.</p>
+          </div>
+        </div>
+        <p class="pn-nota pn-nota--error" id="pn-rec-error" role="alert" hidden></p>
+        <footer class="pn-dlg__pie">
+          <button class="pn-btn pn-btn--sec" type="button" data-cerrar data-paso-btn="1">Cancelar</button>
+          <button class="pn-btn pn-btn--pri" type="button" id="pn-rec-preparar" data-paso-btn="1">Preparar foto</button>
+          <button class="pn-btn pn-btn--sec" type="button" id="pn-rec-volver" data-paso-btn="2" hidden><Fragment set:html={icono('deshacer', 18)} /><span>Volver a encuadrar</span></button>
+          <button class="pn-btn pn-btn--pri" type="button" id="pn-rec-subir" data-paso-btn="2" hidden><Fragment set:html={icono('cargar', 18)} /><span>{vistaPrevia ? 'Usar en la demostración' : 'Subir y publicar'}</span></button>
+        </footer>
+      </form>
+    </dialog>
+
+    <template id="pn-ayuda">
+      <div class="pn-vista pn-vista--ayuda">
+        <header class="pn-cab">
+          <div class="pn-cab__txt">
+            <p class="pn-eyebrow">Ayuda</p>
+            <h1 class="pn-h1" tabindex="-1">Cómo usar el panel</h1>
+            <p class="pn-lead">Aquí cambia lo que dice y muestra refridi.com.ve. No hace falta saber programar: cada campo dice qué va y cuánto admite.</p>
+          </div>
+        </header>
+        <div class="pn-ayuda-rejilla">
+          <section class="pn-placa">
+            <h2 class="pn-placa__titulo">Publicar un cambio</h2>
+            <ol class="pn-pasos" role="list">
+              <li><span class="pn-pasos__n">1</span><p>Elija a la izquierda lo que quiere cambiar: textos, servicios, cursos, productos, fotos…</p></li>
+              <li><span class="pn-pasos__n">2</span><p>Escriba encima del texto actual. El contador avisa cuando se acerca al límite.</p></li>
+              <li><span class="pn-pasos__n">3</span><p>Pulse <strong>Guardar y publicar</strong> y confirme. Arriba verá «Publicando…» y, en unos 2 minutos, «Publicado».</p></li>
+            </ol>
+          </section>
+          <section class="pn-placa">
+            <h2 class="pn-placa__titulo">Fotos</h2>
+            <p>Use fotos nítidas, sin marcas de agua ni textos encima. Cada espacio pide una forma (vertical, horizontal): al elegir la foto, muévala y acérquela hasta que se vea bien en el recuadro. El panel la prepara en tres tamaños livianos.</p>
+            <p>Escriba qué se ve en la foto: lo leen Google y las personas que no pueden verla. Si aparecen personas, que estén de acuerdo.</p>
+          </section>
+          <section class="pn-placa">
+            <h2 class="pn-placa__titulo">Si se equivoca</h2>
+            <p>Mientras no guarde, <strong>Descartar cambios</strong> deja la sección como estaba. Si ya guardó, escriba el texto anterior y guarde de nuevo: en <strong>Historial</strong> ve qué se cambió y cuándo. Para recuperar una foto de la propuesta, use <strong>Volver a la original</strong>.</p>
+          </section>
+          <section class="pn-placa">
+            <h2 class="pn-placa__titulo">Lo que se pide a Kindra Project</h2>
+            <p>Los números de WhatsApp, las cifras (+40 años, 24/7), los logos de clientes y marcas, las direcciones de las páginas y el diseño no se cambian aquí, para que nada se rompa por accidente. Pídaselos a Kindra Project.</p>
+          </section>
+          <section class="pn-placa">
+            <h2 class="pn-placa__titulo">Entrar y salir</h2>
+            <p>Se entra con un código que llega al correo autorizado: no hay contraseña. En una computadora compartida, pulse <strong>Cerrar sesión</strong> al terminar.</p>
+            <p>Si dos personas editan la misma sección a la vez, el panel avisa y pide recargar, para que nadie borre sin querer el cambio del otro.</p>
+          </section>
+        </div>
+      </div>
+    </template>
+
+    <script type="application/json" id="panel-cfg" set:html={cfgJson} />
+    <script>
+      import '../../scripts/panel.js';
+    </script>
+  </body>
+</html>
