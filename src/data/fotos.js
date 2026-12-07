@@ -36,6 +36,9 @@ export const fotos = {
   sostenibilidad: foto('sostenibilidad', 1536, 1920, [480, 800, 1200, 1536], 'Tubería aislada y chillers en una azotea industrial'),
 };
 
+// Las de la propuesta, antes del reemplazo: el panel las muestra en cada ranura y vuelve a ellas con "Volver a la original"
+export const originales = { ...fotos };
+
 // Fotos que el cliente reemplazó desde el panel (fotos-panel.json, colección "fotos" de panel/esquema.js): misma ranura, otro archivo.
 // Solo WebP en 3 anchos (public/<base>-<ancho>.webp) y sin niebla: panel: true se lo dice a Picture y Vidrio. Conserva el sizes de la ranura.
 for (const [lugar, f] of Object.entries(panel)) {

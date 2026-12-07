@@ -33,8 +33,8 @@ export default defineConfig({
   site,
   base,
   trailingSlash: 'always',
-  // fuera del sitemap: la 404 y las páginas de resultado del formulario sin JS (/contacto/recibido/, /contacto/no-enviado/)
-  integrations: [...(site && !demo ? [sitemap({ filter: (page) => !/\/(404|contacto\/[^/]+)\/?$/.test(page) })] : []), cfCsp],
+  // fuera del sitemap: la 404, las páginas de resultado del formulario sin JS (/contacto/recibido/, /contacto/no-enviado/) y el panel
+  integrations: [...(site && !demo ? [sitemap({ filter: (page) => !/\/(404|contacto\/[^/]+)\/?$/.test(page) && !/\/panel\//.test(page) })] : []), cfCsp],
   build: { inlineStylesheets: 'auto' },
   devToolbar: { enabled: false },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
