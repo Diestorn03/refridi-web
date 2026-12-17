@@ -1,0 +1,122 @@
+{
+  "_fuente": "Lo que Refridi edita desde /panel/ (esquema y topes en panel.js). Lo escribe el Worker (worker/panel.js): a mano, solo con el mismo formato. Origen de cada texto: las etiquetas de site.js y fotos.js, donde se usa.",
+  "textos": {
+    "portada": "garantizamos su operatividad óptima, constante y permanente",
+    "nosotros": "Con más de 40 años de experiencia, garantizamos la continuidad operativa y la rentabilidad de su empresa. Nos especializamos en el manejo de toda la cadena de frío, desde proyectos críticos hasta mantenimiento con técnicos acreditados por FONDOIN a nivel nacional.",
+    "pilares": "Más que una empresa de servicios, somos un socio estratégico guiado por principios inquebrantables que garantizan su tranquilidad.",
+    "falla": "En la cadena de frío, el tiempo es el recurso más crítico. Un sistema detenido significa:",
+    "promesa": "Transformamos su sistema de refrigeración de un “riesgo latente” a una ventaja competitiva. Garantizamos un rendimiento óptimo y durabilidad excepcional para que su operación sea:",
+    "clientes": "Más de 50 empresas gestionadas en la industria, el comercio y la logística confían su cadena de frío a Refridi.",
+    "calidad": "No improvisamos. Nuestro personal está acreditado por FONDOIN en buenas prácticas de refrigeración industrial, y somos sede oficial de la Academia ARIR: eso nos mantiene a la vanguardia de la tecnología y de la formación técnica continua.",
+    "insumos": "Somos líderes en la comercialización de insumos de las marcas más reconocidas del mercado e importadores directos de la marca Danfoss Maneurop.",
+    "sostenibilidad": "Integramos innovación tecnológica con estándares de seguridad y eficiencia energética. Diseñamos soluciones que optimizan el rendimiento de sus equipos, prolongan su vida útil y aseguran un control térmico confiable en procesos críticos.",
+    "ambiental": "Garantizamos el cumplimiento de las leyes y normativas ambientales vigentes en materia de refrigeración industrial. Implementamos refrigerantes ecológicos de bajo impacto ambiental y buenas prácticas para prevenir fugas y recuperar gases.",
+    "cierre": "Trabaje con los que saben."
+  },
+  "servicios": {
+    "instalacion": {
+      "intro": "Instalación de chillers, cavas cuarto, túneles y climatización de almacenes. Cada proyecto empieza por el cálculo de carga térmica.",
+      "trabajos": [
+        "Instalación de chillers",
+        "Cavas cuarto y túneles",
+        "Climatización de almacenes",
+        "Cálculo de carga térmica y balance térmico",
+        "Unidades de compresión de alta eficiencia",
+        "Automatización y control térmico para evitar mermas"
+      ]
+    },
+    "especializada": {
+      "intro": "Expertos en sistemas de racks, glicol y amoníaco: las instalaciones centrales de la industria y el gran comercio, donde una falla detiene la línea entera.",
+      "trabajos": [
+        "Sistemas de racks de compresores",
+        "Refrigeración con glicol",
+        "Sistemas de amoníaco",
+        "Buenas prácticas en refrigeración, con personal acreditado por FONDOIN"
+      ]
+    },
+    "mantenimiento": {
+      "intro": "Preventivo y correctivo, las 24 horas, para asegurar la continuidad. Primero el diagnóstico, después la reparación: no ponemos parches.",
+      "trabajos": [
+        "Mantenimiento preventivo y correctivo, 24/7",
+        "Mantenimiento predictivo",
+        "Reparación de equipos de refrigeración",
+        "Tableros eléctricos de refrigeración"
+      ]
+    },
+    "diagnostico": {
+      "intro": "Evaluación técnica para optimizar la eficiencia energética. Medimos antes de reparar: se corrige la causa de la falla, no el síntoma.",
+      "trabajos": [
+        "Evaluación técnica del sistema",
+        "Medición de presiones, temperaturas y consumo eléctrico",
+        "Optimización de la eficiencia energética",
+        "Recomendaciones para prolongar la vida útil de los equipos"
+      ]
+    },
+    "restauracion": {
+      "intro": "Devolvemos a servicio equipos castigados por la corrosión y protegemos los que trabajan en zonas costeras o húmedas.",
+      "trabajos": [
+        "Tratamiento fenólico anticorrosivo para serpentines",
+        "Restauración integral de equipos",
+        "Pintura y protección de tuberías y aislamiento"
+      ]
+    }
+  },
+  "productos": [
+    {
+      "icono": "motores",
+      "nombre": "Motores ventiladores",
+      "detalle": "Kielmann KM42-515 de 1/4 HP · RGC de 1/4 a 1 HP"
+    },
+    {
+      "icono": "valvulas",
+      "nombre": "Válvulas solenoide",
+      "detalle": "DEGAR Parts"
+    },
+    {
+      "icono": "filtros",
+      "nombre": "Filtros deshidratadores",
+      "detalle": "RGC"
+    },
+    {
+      "icono": "compresores",
+      "nombre": "Compresores",
+      "detalle": "Danfoss Maneurop, Copeland, Tecumseh, Embraco y más"
+    },
+    {
+      "icono": "instrumentos",
+      "nombre": "Instrumentos",
+      "detalle": "Medidor de aislamiento UNI-T · manómetro digital Elitech MS-4000s"
+    }
+  ],
+  "cursos": [
+    {
+      "nombre": "Refrigeración Básica, Módulo 1",
+      "texto": "Los fundamentos del oficio, con certificado."
+    },
+    {
+      "nombre": "Buenas Prácticas en Refrigeración, con FONDOIN",
+      "texto": "CO2, hidrocarburos, amoníaco, psicrometría y seguridad."
+    },
+    {
+      "nombre": "Perfeccionamiento técnico",
+      "texto": "Válvulas de expansión, presostatos y carga térmica. Ciclos subcríticos y transcríticos."
+    }
+  ],
+  "fotos": {
+    "hero": "Técnico de Refridi trabajando en una unidad condensadora en una azotea",
+    "nosotros": "Cinco técnicos de Refridi con casco en la azotea de una instalación con chillers Carrier",
+    "instalacion": "Chillers Carrier con su tubería aislada en la azotea de una planta",
+    "especializada": "Soldadura con soplete de una unión de cobre en un equipo de refrigeración",
+    "mantenimiento": "Técnico de Refridi lavando el serpentín de un condensador en una azotea",
+    "diagnostico": "Compresor con sondas de presión y temperatura y una pinza amperimétrica durante un diagnóstico",
+    "restauracion": "Compresor y tuberías con recubrimiento azul durante el armado de una unidad condensadora",
+    "repuestos": "Motor ventilador Kielmann KM42-515 de 1/4 HP recién desempacado",
+    "academia": "Clase de la Academia ARIR: participantes tomando nota en el aula",
+    "academiaSoplete": "Demostración con soplete en el taller, con casco, lentes y guantes",
+    "academiaSoldadura": "Participante con casco rojo soldando una tubería de cobre",
+    "administracionA": "Tres integrantes de administración frente al letrero de Refridi, C.A.",
+    "administracionB": "Dos integrantes de administración frente al letrero de Refridi, C.A.",
+    "calidad": "Técnicos de Refridi resolviendo una tabla de presión y temperatura en la pizarra",
+    "sostenibilidad": "Tubería aislada y chillers en una azotea industrial"
+  }
+}

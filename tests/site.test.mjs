@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import * as site from '../src/data/site.js';
 import { fotos } from '../src/data/fotos.js';
+import contenido from '../src/data/contenido.json' with { type: 'json' };
 import { clientes, marcas, sellos } from '../src/data/logos.js';
 import { piezas, piezasDe, reloj } from '../src/data/galeria.js';
 
@@ -70,7 +71,11 @@ test('waText de todas las páginas dicen de dónde vienen', () => {
 });
 
 test('no hay números ni textos de otros clientes', () => {
-  const dump = JSON.stringify(site, (k, v) => (typeof v === 'function' ? v.toString() : v));
+  // sin lo que escribe el cliente en /panel/: sus palabras no se vetan (y una suya no puede frenar la publicación)
+  const suyo = [];
+  JSON.stringify(contenido, (k, v) => (typeof v === 'string' && v && suyo.push(JSON.stringify(v).slice(1, -1).toLowerCase()), v));
+  let dump = JSON.stringify(site, (k, v) => (typeof v === 'function' ? v.toString() : v)).toLowerCase(); // spares.families[].ask va con la inicial en minúscula
+  for (const t of suyo.sort((a, b) => b.length - a.length)) dump = dump.replaceAll(t, '');
   // otros proyectos del estudio (gate de higiene, PREPARACION §8)
   assert.doesNotMatch(dump, /visual ?dental|vd[:-]|ssds|renew|expertsddt|polanco|15106760418|dimensionar|Cotizar por WhatsApp|visita técnica/i);
   // CTAs vetados (CONCEPTO §8)

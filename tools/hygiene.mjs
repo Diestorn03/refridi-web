@@ -14,7 +14,7 @@ const BAD = /visual ?dental|vd[:-]|ssds|renew|expertsddt|polanco|15106760418|dim
 const BINARY = new Set(['.woff', '.woff2', '.ttf', '.otf', '.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.ico', '.mp4', '.webm', '.pdf']);
 
 const walk = (p) => (statSync(p).isDirectory() ? readdirSync(p).flatMap((n) => walk(join(p, n))) : [p]);
-const files = ['src', 'public', '.github', 'package.json'].map((p) => join(ROOT, p)).filter(existsSync).flatMap(walk).filter((f) => !BINARY.has(extname(f).toLowerCase()));
+const files = ['src', 'public', '.github', 'package.json'].map((p) => join(ROOT, p)).filter(existsSync).flatMap(walk).filter((f) => !BINARY.has(extname(f).toLowerCase()) && !f.endsWith('contenido.json')); // lo escribe el cliente en /panel/: sus palabras no se vetan ni le frenan la publicación
 
 let hits = 0;
 for (const f of files) {

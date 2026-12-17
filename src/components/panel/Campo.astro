@@ -1,0 +1,16 @@
+---
+/* Un campo del panel: etiqueta, control, ayuda y aviso. c: la entrada de data/panel.js (l, max, ayuda, opc, opciones). id = name = la clave
+   del aviso en revisar(). filas > 1 = párrafo. En las plantillas de fila (listas) el id lleva «#», que el script cambia por el número. */
+interface C { l: string; max?: number; ayuda?: string; opc?: boolean; opciones?: Record<string, string> }
+interface Props { id: string; c: C; valor?: string; filas?: number }
+const { id, c, valor = '', filas = 1 } = Astro.props;
+const comun = { id, name: id, 'aria-describedby': `${id}-err${c.ayuda ? ` ${id}-ayuda` : ''}` };
+---
+<div class="campo">
+  <label for={id}>{c.l}{c.opc && <span class="campo__opc"> (opcional)</span>}</label>
+  {c.ayuda && <p class="campo__ayuda" id={`${id}-ayuda`}>{c.ayuda}</p>}
+  {c.opciones
+    ? <select {...comun}>{Object.entries(c.opciones).map(([v, t]) => <option value={v} selected={v === valor}>{t}</option>)}</select>
+    : <textarea {...comun} rows={filas}>{valor}</textarea>}
+  <p class="campo__err" id={`${id}-err`}></p>
+</div>

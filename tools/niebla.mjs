@@ -11,13 +11,17 @@ const PUB = fileURLToPath(new URL('../public/', import.meta.url));
 const MAX = 2048;
 const LAVADO = [0.78, 52]; // salida = 0.78 · entrada + 52: baja el contraste hacia el blanco. Mando de calibración: [1, 0] = solo desenfoque
 
-let bad = 0;
-for (const [lugar, f] of Object.entries(fotos)) {
-  const src = `${PUB}${f.base}-${f.widths.at(-1)}.jpg`;
-  const out = `${PUB}${f.base}-niebla.avif`;
+export async function niebla(src, out) {
   await sharp(src).resize(96).blur(1.5).linear(...LAVADO).avif({ quality: 45 }).toFile(out);
-  const kb = statSync(out).size;
-  if (kb > MAX) bad++;
-  console.log(`${lugar.padEnd(14)} ${(kb / 1024).toFixed(2)} KB${kb > MAX ? '  > 2 KB' : ''}`);
+  return statSync(out).size;
 }
-process.exit(bad ? 1 : 0);
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  let bad = 0;
+  for (const [lugar, f] of Object.entries(fotos)) {
+    const kb = await niebla(`${PUB}${f.base}-${f.widths.at(-1)}.jpg`, `${PUB}${f.base}-niebla.avif`);
+    if (kb > MAX) bad++;
+    console.log(`${lugar.padEnd(14)} ${(kb / 1024).toFixed(2)} KB${kb > MAX ? '  > 2 KB' : ''}`);
+  }
+  process.exit(bad ? 1 : 0);
+}

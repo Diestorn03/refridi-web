@@ -1,5 +1,5 @@
 ---
-/* #academia (light, MAPA §3 #7): sección corta. Refridi es sede oficial de la Academia ARIR [cliente · brochure p7]. Los 3 programas (sin precio, fechas ni instructores: Q6), la cita literal de
+/* #academia (light, MAPA §3 #7): sección corta. Refridi es sede oficial de la Academia ARIR [cliente · brochure p7]. Los cursos (los edita el cliente desde /panel/; sin precio, fechas ni instructores: Q6), la cita literal de
    IG DV9w2lTDlk4, enlace a @arir_ve y CTA "Pedir la próxima fecha" al WhatsApp de la academia (Q3).
    Fotos [cliente · WhatsApp 2026-12-17, ronda 2]: una clase de ARIR (4:3) y, debajo, la demostración y la práctica en el taller. Desde 900 px, dos columnas que no comparten filas: titular y foto a la
    izquierda; cursos, cita y CTA a la derecha. En móvil, la foto va tras el titular. POR CONFIRMAR Q21: instructores y participantes.
@@ -14,17 +14,6 @@ import Vidrio from '../ui/Vidrio.astro';
 import { academy, social, wa } from '../../data/site.js';
 import { fotos } from '../../data/fotos.js';
 import { ext, nuevaPestana } from '../../lib/url.js';
-
-// Detalle de cada programa, alineado con academy.programs. [cliente · IG DdUkv8dFu1P, DXp3QJuFMih, DXE-G0FjnyB]
-const detail = [
-  'Los fundamentos del oficio, con certificado.',
-  'CO2, hidrocarburos, amoníaco, psicrometría y seguridad.',
-  'Ciclos subcríticos y transcríticos.',
-];
-const programs = academy.programs.map((p, i) => {
-  const [name, topics] = p.split(': ');
-  return { name, text: topics ? `${topics[0].toUpperCase()}${topics.slice(1)}. ${detail[i]}` : detail[i] };
-});
 ---
 <section id="academia" class="section academia" data-theme="light" aria-labelledby="academia-title">
   <div class="container academia__grid">
@@ -45,10 +34,10 @@ const programs = academy.programs.map((p, i) => {
 
     <div class="academia__col">
       <ul class="academia__cursos" role="list" data-stagger>
-        {programs.map((p) => (
+        {academy.programs.map((p) => (
           <li>
-            <h3 class="academia__curso">{p.name}</h3>
-            <p class="muted">{p.text}</p>
+            <h3 class="academia__curso">{p.nombre}</h3>
+            <p class="muted">{p.texto}</p>
           </li>
         ))}
       </ul>

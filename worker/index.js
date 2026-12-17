@@ -4,8 +4,10 @@
 // verificado). Sin claves ni servicios externos.
 // Dos clientes: con JS, el formulario manda `Accept: application/json` y recibe JSON; sin JS es un POST normal y la respuesta es un 303 a
 // /contacto/recibido/ o /contacto/no-enviado/. El cuerpo es el mismo en los dos (application/x-www-form-urlencoded).
+// /api/panel: el panel de edición (worker/panel.js).
 // Prueba: npm test (tests/contacto.test.mjs) y `npx wrangler dev` (README, «Formulario de contacto»).
 import { campos, correo, revisar, MIN_SEG } from '../src/data/contacto.js';
+import { panel } from './panel.js';
 
 const MAX = 10 * 1024; // bytes del cuerpo
 
@@ -64,5 +66,10 @@ export async function contacto(req, env) {
 
 export default {
   // otra ruta de /api/: la 404 del sitio (not_found_handling de los assets)
-  fetch: (req, env) => (new URL(req.url).pathname === '/api/contacto' ? contacto(req, env) : env.ASSETS.fetch(req)),
+  fetch(req, env) {
+    const { pathname } = new URL(req.url);
+    if (pathname === '/api/contacto') return contacto(req, env);
+    if (/^\/api\/panel(\/|$)/.test(pathname)) return panel(req, env);
+    return env.ASSETS.fetch(req);
+  },
 };

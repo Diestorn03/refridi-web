@@ -17,6 +17,7 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/transitions.css';
 import poppins400 from '@fontsource/poppins/files/poppins-latin-400-normal.woff2?url';
+import poppins600 from '@fontsource/poppins/files/poppins-latin-600-normal.woff2?url';
 import poppins700 from '@fontsource/poppins/files/poppins-latin-700-normal.woff2?url';
 import Header from '../components/chrome/Header.astro';
 import Footer from '../components/chrome/Footer.astro';
@@ -74,6 +75,8 @@ const jsonLd = {
     <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
     {origin && !noindex && !demo && <link rel="canonical" href={canonical} />}
     <link rel="preload" href={poppins400} as="font" type="font/woff2" crossorigin />
+    {/* 600: botones y menús; sin precargarla, la fila de botones de Instalación pasaba a dos líneas a mitad de carga (CLS 0,20) */}
+    <link rel="preload" href={poppins600} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={poppins700} as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -81,7 +84,12 @@ const jsonLd = {
     <meta property="og:locale" content="es_VE" />
     <meta property="og:site_name" content={brand.name} />
     {origin && !demo && <meta property="og:url" content={canonical} />}
-    <meta name="twitter:card" content="summary" />
+    {/* la imagen del enlace en WhatsApp y redes: el logo sobre el navy de la marca, 1200×630 (trazados de data/logo.js), sin fotos (Q25) */}
+    {origin && <meta property="og:image" content={origin + asset('img/compartir.png')} />}
+    {origin && <meta property="og:image:width" content="1200" />}
+    {origin && <meta property="og:image:height" content="630" />}
+    {origin && <meta property="og:image:alt" content="Logo de Refridi, C.A." />}
+    <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline define:vars={{ intro }}>
       // Antes del primer pintado (regla 1): html.js, html.calm ('rf-calm'), html.is-lite y html.rf-intro (pantalla de entrada: solo si esta

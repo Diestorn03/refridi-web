@@ -1,4 +1,4 @@
-// Cloudflare Workers con static assets: sirve dist/ tal cual y worker/index.js atiende solo /api/* (el formulario de #contacto → correo).
+// Cloudflare Workers con static assets: sirve dist/ tal cual y worker/index.js atiende solo /api/* (el formulario de #contacto → correo, y el panel).
 // Lo publica .github/workflows/deploy-cloudflare.yml (`wrangler deploy`, solo con la variable del repo CLOUDFLARE_DEPLOY=on).
 // Pasos en Cloudflare: README, «Deploy a Cloudflare».
 {
@@ -17,12 +17,18 @@
   // destino tiene que estar verificado en Email Routing y ser el mismo destination_address de CORREO (cambiar los dos juntos).
   "vars": {
     "CONTACTO_DE": "formulario@refridi.com.ve",
-    "CONTACTO_PARA": "refridionline@gmail.com" // POR CONFIRMAR: hoy el correo público de site.js (contact.email, Q15)
+    "CONTACTO_PARA": "refridionline@gmail.com", // POR CONFIRMAR: hoy el correo público de site.js (contact.email, Q15)
+    // Panel (README, «Panel»): vacíos = cerrado (503). Ninguno es secreto; el token va aparte: `npx wrangler secret put GITHUB_TOKEN`
+    "ACCESS_EQUIPO": "", // <equipo>.cloudflareaccess.com
+    "ACCESS_AUD": "", // Application Audience (AUD) Tag de la aplicación de Access
+    "GITHUB_REPO": "Diestorn03/refridi-web"
   },
   // Email Routing: el Worker manda el formulario a este destino verificado, sin onboarding de Email Sending y gratis en el plan Free. Sin
   // la clave de primer nivel "addresses": wrangler sincronizaría reglas de Email Routing al publicar y el token del deploy no tiene ese permiso
   "send_email": [{ "name": "CORREO", "destination_address": "refridionline@gmail.com" }],
   // solo el dominio propio: sin copia en refridi-web.<subdominio>.workers.dev ni URLs de vista previa (la vista previa es GitHub Pages)
   "workers_dev": false,
+  // el deploy conecta el dominio al Worker (registro DNS y certificado). Necesita la zona activa en Cloudflare
+  "routes": [{ "pattern": "refridi.com.ve", "custom_domain": true }],
   "preview_urls": false
 }

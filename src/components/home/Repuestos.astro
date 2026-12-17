@@ -1,6 +1,6 @@
 ---
 /* #repuestos (light, MAPA §3 #6 · CONCEPTO §4 Táctil): rejilla de familias, nunca tira horizontal. Cada tarjeta abre el WhatsApp de
-   repuestos (Q3) con "¿Tienen disponible {familia}?". Sin precios (§7). Motores ventiladores es la tarjeta destacada, con la foto del motor
+   repuestos (Q3) con "¿Tienen disponible {familia}?". Sin precios (§7). La primera (hoy, motores ventiladores) es la tarjeta destacada, con la foto del motor
    Kielmann [cliente · IG DZ43wAWOvVA]: en móvil, a lo ancho y con la foto al lado; desde 900 px, la primera columna de 3 y alto de 3 filas.
    El resto, 2 columnas con su ícono propio; la de envíos cierra a lo ancho.
    Movimiento "Anaquel" (MOVIMIENTO-V2 §5.5): las tarjetas salen del fondo del estante hacia el lector, columna por columna (data-stagger=
@@ -22,21 +22,25 @@ import { spares, social, wa, waText } from '../../data/site.js';
 import { fotos } from '../../data/fotos.js';
 import { ext, nuevaPestana } from '../../lib/url.js';
 
-const destacada = spares.families.find((f) => f.id === 'motores');
-const familias = spares.families.filter((f) => f !== destacada);
+// Los edita el cliente desde /panel/ (contenido.json): la primera es la destacada; las demás, de 1 a 11, en filas de 2 (si sobra una, va a lo ancho)
+const [destacada, ...familias] = spares.families;
+const filas = Math.ceil(familias.length / 2) + 1; // las de la destacada desde 900 px: las de las familias y la de envíos
 // Columna de cada bandeja (el escalón del anaquel). Desde 900 px: destacada 0, familias en las columnas 2 y 3, envíos 1. Debajo: destacada y
 // envíos a lo ancho (0), familias en 2 columnas.
 const col = (cd, cm) => `--cd:${cd};--cm:${cm}`;
 const tienda = social.mercadolibre; // POR CONFIRMAR
 
 // Íconos de familia: 48×48, trazo, currentColor, decorativos. Dibujo propio (vista lateral, sin el remolino del isotipo).
+const aspa = 'M24 20c-5-3-5-10 1-11 5 0 4 7-1 11';
 const glyph = {
+  motores: `<circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="4"/><path d="${aspa}"/><path d="${aspa}" transform="rotate(120 24 24)"/><path d="${aspa}" transform="rotate(240 24 24)"/>`,
   valvulas: '<path d="M4 30h10M34 30h10M4 27v6M44 27v6M24 25v-3"/><rect x="14" y="25" width="20" height="10" rx="1.5"/><rect x="16" y="8" width="16" height="14" rx="1.5"/><path d="M20 12h8M20 15h8M20 18h8M32 12h3a2 2 0 0 1 2 2v2"/>',
   filtros: '<path d="M4 24h6M38 24h6M10 24l4-7h20l4 7-4 7H14ZM19 24h10M26 21l3 3-3 3"/>',
   compresores: '<path d="M12 38V22a12 10 0 0 1 24 0v16M12 27h24M9 38h30M14 38v3M34 38v3M36 25h4v-6h4M12 31H8v6"/>',
   instrumentos: '<circle cx="24" cy="20" r="13"/><circle cx="24" cy="20" r="1.5"/><path d="m25 19 5.5-5.5M15 20h2M18.3 13.6l1.4 1.4M24 11v2M29.7 13.6 28.3 15M31 20h2M24 33v4M19 37h10M24 37v7"/>',
   envios: '<path d="M24 6 40 14v20L24 42 8 34V14ZM8 14l16 8 16-8M24 22v20M16 10l16 8v6"/>',
 };
+glyph.otro = glyph.envios;
 ---
 <section id="repuestos" class="section repuestos" data-theme="light" aria-labelledby="repuestos-title">
   <div class="container">
@@ -47,14 +51,14 @@ const glyph = {
     </header>
 
     <ul class="rep__grid" role="list" data-stagger="profundo">
-      <li class="rep__destacada" style={col(0, 0)}>
+      <li class="rep__destacada" style={`${col(0, 0)};--filas:${filas}`}>
         <a class="rep rep--foto fila" href={wa('servicios', waText.repuestosFamilia(destacada.ask))} {...ext}>
           {/* alt vacío: el enlace ya se nombra por su texto (familia, marca y modelo). sizes: 42 % de la tarjeta (≤280px) en móvil; desde 900 px,
               la columna menos el relleno (≈ 30vw, hasta 345px) */}
           <Vidrio img={fotos.repuestos} ar="4/5" alt="" class="rep__foto" sizes="(min-width: 900px) min(30vw, 345px), min(36vw, 280px)" />
           <div class="rep__txt">
             <h3 class="rep__name">{destacada.name}</h3>
-            <p class="rep__detail">{destacada.detail}</p>
+            {destacada.detail && <p class="rep__detail">{destacada.detail}</p>}
             <span class="rep__go label">{spares.cta}<Icon name="arrow-up-right" size={18} class="rep__arrow" /></span>
             <span class="sr-only"> por WhatsApp {nuevaPestana}</span>
           </div>
@@ -64,7 +68,7 @@ const glyph = {
       {familias.map((f, j) => (
         <li style={col(1 + (j % 2), j % 2)}>
           <a class="rep fila" href={wa('servicios', waText.repuestosFamilia(f.ask))} {...ext}>
-            <span class="rep__icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false" set:html={glyph[f.id]} /></span>
+            <span class="rep__icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false" set:html={glyph[f.icono]} /></span>
             <h3 class="rep__name">{f.name}</h3>
             {f.detail && <p class="rep__detail">{f.detail}</p>}
             <span class="rep__go label">{spares.cta}<Icon name="arrow-up-right" size={18} class="rep__arrow" /></span>
@@ -110,9 +114,10 @@ const glyph = {
   .rep__grid { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 20px); }
   .rep__grid > li { --c: var(--cm); display: flex; }
   .rep__grid > :is(.rep__destacada, .rep__envio) { grid-column: 1 / -1; }
+  .rep__grid > li:nth-last-child(2):nth-child(even) { grid-column: span 2; } /* familias impares: la última, a lo ancho */
   @media (min-width: 900px) {
     .rep__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .rep__grid > .rep__destacada { grid-column: 1; grid-row: 1 / span 3; }
+    .rep__grid > .rep__destacada { grid-column: 1; grid-row: 1 / span var(--filas); }
     .rep__grid > .rep__envio { grid-column: 2 / -1; }
     .rep__grid > li { --c: var(--cd); }
   }

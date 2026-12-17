@@ -41,17 +41,34 @@ npx wrangler@4.156.0 dev --port 8787            # http://localhost:8787
 
 El workflow `deploy-cloudflare.yml` construye sin `PUBLIC_DEMO` y con `SITE_URL=https://refridi.com.ve` (indexable, canonical, sitemap), corre `npm test` y `npm run check` y publica con `wrangler deploy` (Workers con static assets: `dist/` + el Worker de `/api/*`). Pasos, una sola vez (los hace Diego con el cliente):
 
-1. **Cuenta de Cloudflare a nombre de Refridi**, con un correo del cliente y verificación en dos pasos. Diego entra como miembro (Manage Account → Members → Invite, rol Administrator); la cuenta y la facturación quedan del cliente. Plan Free.
-2. **Dominio**: Add a domain → `refridi.com.ve` → plan Free. Cloudflare copia los registros DNS que encuentre (revisarlos: si el cliente tiene correo en el dominio, sus MX tienen que quedar) y da 2 servidores de nombres. En el panel de **NIC.ve** (nic.ve, con la cuenta del titular del dominio) se cambian los servidores DNS de `refridi.com.ve` por esos dos. Esperar a que Cloudflare marque la zona como Active (de horas a 1-2 días). Hoy el dominio no carga (Q1): confirmar antes quién es el titular y que esté vigente.
+1. **Correo y cuentas a nombre de Refridi**: un Gmail de la empresa, y con él la cuenta de **NIC.ve** (documento: el RIF de Refridi, C.A.) y la de **Cloudflare** (plan Free), las dos con verificación en dos pasos si la ofrecen. Diego entra a Cloudflare como miembro (Manage Account → Members → Invite, rol Administrator).
+2. **Dominio**: en NIC.ve, registrar `refridi.com.ve`. Quien hace el registro queda como titular, y pasarlo después a otro cuesta una transferencia: por eso se hace desde la cuenta de Refridi. La reserva dura 5 días sin pagar; el registro, 1 año. En Cloudflare, Add a domain → `refridi.com.ve` → Free → da 2 servidores de nombres, que se ponen como DNS del dominio en NIC.ve. Esperar a que Cloudflare marque la zona como Active (de horas a 1-2 días).
 3. **Email Routing**: en la zona, Email → Email Routing → Enable (agrega sus MX y el SPF; si el dominio ya recibe correo en otro servicio, NO activarlo sin hablarlo: reemplaza esos MX). Destination addresses → agregar el buzón que recibe el formulario (hoy `refridionline@gmail.com`, POR CONFIRMAR) y abrir el enlace de verificación que llega a ese buzón. Si el destino cambia: `CONTACTO_PARA` y `destination_address` en `wrangler.jsonc`, los dos.
 4. **Token y cuenta**: My Profile → API Tokens → Create Token → plantilla **Edit Cloudflare Workers** → Account Resources: la cuenta de Refridi; Zone Resources: `refridi.com.ve` → crear y copiar. El Account ID está en la portada de la cuenta (Workers & Pages, columna derecha).
-5. **GitHub** (Settings → Secrets and variables → Actions): secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`; variable `CLOUDFLARE_DEPLOY` = `on`. Después, Actions → "Deploy a Cloudflare (producción)" → Run workflow (o un push a `main`).
-6. **Dominio en el Worker**: Workers & Pages → `refridi-web` → Settings → Domains & Routes → Add → Custom domain → `refridi.com.ve`. Para `www`: Rules → Redirect Rules → plantilla "Redirect from WWW to root" (el canonical es sin www).
+5. **GitHub** (Settings → Secrets and variables → Actions): secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`; variable `CLOUDFLARE_DEPLOY` = `on`. Después, Actions → "Deploy a Cloudflare (producción)" → Run workflow. Desde ahí, cada push a `main` prueba, construye y publica solo.
+6. **Dominio en el Worker**: lo conecta el propio deploy (`routes` en `wrangler.jsonc`: registro DNS y certificado). Si el primero falla por permisos en ese paso, agregar al token Zone → DNS → Edit. Para `www`: Rules → Redirect Rules → plantilla "Redirect from WWW to root" (el canonical es sin www).
 7. **Límite del formulario**: Security → WAF → Rate limiting rules → Create: si URI Path equals `/api/contacto` y Request Method equals `POST`, por IP, 3 peticiones cada 10 s → Block 10 s (el plan Free admite 1 regla con período de 10 s). El Worker no limita por IP.
 8. **SSL/TLS**: Edge Certificates → Always Use HTTPS. HSTS, solo cuando HTTPS funcione en el dominio (y entonces también en `public/_headers`).
 9. **Probar**: enviar el formulario en `https://refridi.com.ve/#contacto` → el correo llega al destino y "Responder" va a quien escribió. Probar también con JS apagado (debe llevar a "Recibimos su mensaje").
 10. **Antes de anunciarlo**: capital social en `legal.capital` (site.js), destino del formulario confirmado y, si se quiere, apagar la vista previa de GitHub Pages.
 11. **Analítica**: la sección siguiente.
+
+## Panel
+
+En `/panel/` el cliente cambia textos, servicios, productos, cursos y las 15 fotos fijas de la página, sin programar. Cada guardado es un commit en `main` (`src/data/contenido.json` y, si hay fotos, `src/data/fotos-panel/`) y el deploy publica solo. Si dos personas editan a la vez, la segunda recibe un aviso y no pisa a la primera. Todavía no edita: galería de trabajos, logos, teléfono, correo, horario, mapa ni cotizador.
+
+Entra quien esté en la lista de correos de Cloudflare Access, con un código que llega a su correo. El Worker vuelve a comprobar esa firma en cada pedido; sin configurar, responde 503. En la vista previa (GitHub Pages) el panel se abre y se prueba, pero no guarda.
+
+Activarlo (después de los pasos de «Deploy a Cloudflare», con el dominio ya funcionando):
+
+1. Cloudflare → **Zero Trust**: elegir el nombre del equipo (`<equipo>.cloudflareaccess.com`) y el plan Free (hasta 50 usuarios; puede pedir una tarjeta). Agregar **One-time PIN** como método de entrada.
+2. Access → Applications → Add → **Self-hosted**, con cuatro destinos: `refridi.com.ve/panel`, `refridi.com.ve/panel/*`, `refridi.com.ve/api/panel` y `refridi.com.ve/api/panel/*` (una ruta con `/*` no cubre la de arriba). Política: Allow → Emails → los correos que pueden editar.
+3. `wrangler.jsonc`: `ACCESS_EQUIPO` (el nombre del equipo) y `ACCESS_AUD` (el AUD Tag de la aplicación).
+4. GitHub → Settings → Developer settings → **Fine-grained token**: solo este repo, permiso Contents: Read and write. Vence (máximo un año): anotar la fecha, porque al vencer el panel deja de guardar.
+5. Cloudflare → Workers & Pages → `refridi-web` → Settings → Variables and Secrets → Add → **Secret** `GITHUB_TOKEN` con ese token. Nunca en el repo.
+6. Probar en una ventana privada: `/panel/` pide el código, un correo fuera de la lista no entra, y un cambio guardado sale publicado.
+
+Qué se edita y con qué topes: `src/data/panel.js`. Para deshacer un cambio del cliente: `git revert` de su commit («Panel: …»).
 
 ## Analítica
 
@@ -68,6 +85,7 @@ Para apagarla: borrar la variable y volver a publicar. En local: `PUBLIC_CF_ANAL
 ## Dónde está cada cosa
 
 - `src/data/site.js`: todo lo que el sitio dice (NAP, RIF, WhatsApp por línea, cifras, servicios, sectores, promesa, calidad, repuestos, academia). Cada dato pendiente lleva `POR CONFIRMAR Qn`.
+- `src/data/contenido.json` + `panel.js`: lo que edita el cliente desde `/panel/` y su esquema; los leen `site.js` y `fotos.js`. `worker/panel.js` lo guarda, `tools/fotos-panel.mjs` saca los tamaños de las fotos subidas (en cada build) y lo prueba `tests/panel.test.mjs`.
 - `src/data/logos.js`: los logos del brochure (36 clientes tras la ronda 2, 26 marcas, FONDOIN y ARIR).
 - `src/data/presencia.json`: el mapa de presencia del home (#presencia): textos, sede y, por estado, si tiene presencia (lleva un punto en su centro visual, `src/lib/centro.js`). La geometría (`src/data/mapa-ve.js`, Natural Earth) y la escarcha se regeneran con `node tools/mapa.mjs` (la cabecera dice cómo bajar los insumos).
 - `src/data/contacto.js` + `worker/index.js` + `wrangler.jsonc`: el formulario de contacto (campos y validación, el Worker que lo manda por correo, la configuración de Cloudflare).
@@ -84,10 +102,10 @@ Para apagarla: borrar la variable y volver a publicar. En local: `PUBLIC_CF_ANAL
 
 | Q | Qué falta | Mientras tanto |
 |---|---|---|
-| Q1 | Dominio `refridi.com.ve` (hoy no carga) | GitHub Pages, sin dominio; el logo va sin la línea "www" |
+| Q1 | Dominio `refridi.com.ve`: registro a nombre de Refridi, en curso | GitHub Pages, sin dominio; el logo va sin la línea "www" |
 | Q5 | Repuestos: a quién venden | Familias del IG y las 26 marcas del brochure, sin precios |
 | Q10 | Año de fundación | "+40 años" (brochure), sin año en el JSON-LD |
-| Q13 | ¿El permiso del brochure vale para la web? | 36 logos de clientes en #clientes: los del brochure, menos los 2 que tachó el cliente en la ronda 1, más los 3 que mandó en la ronda 2. POR CONFIRMAR: Hotel Pipo e Industrias Diana llegaron sin comentario, se entienden como clientes |
+| Q13 | ¿El permiso del brochure vale para la web? | 36 logos de clientes en #clientes: los del brochure, menos los 2 que tachó el cliente en la ronda 1, más los 3 que mandó en la ronda 2 (Hotel Pipo e Industrias Diana, confirmados como clientes el 2026-12-17) |
 | Q15 | Dirección, horario y correo vigentes | Los de Google, Cylex e IG (el roll-up del manual de 2023 dice L-V 8:00 a 5:00 pm) |
 | Q16 | Tú o usted | Usted |
 | Q19 | Temperatura de referencia | El registro de #criterio va sin cifras |

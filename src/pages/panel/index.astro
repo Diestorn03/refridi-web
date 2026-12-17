@@ -1,0 +1,357 @@
+---
+/* Panel de edición (Pro Max): textos, servicios, productos, cursos y fotos, sin programar. Los campos, los topes y la validación salen de
+   data/panel.js; guardar pasa por worker/panel.js, que hace un commit y con eso el sitio se publica solo. En producción la ruta está
+   detrás de Cloudflare Access (README, «Panel»). En la vista previa (formularioActivo) se puede probar todo, pero no guarda.
+   Página suelta, sin Base.astro: ni cabecera, ni pie, ni motor de movimiento. noindex y fuera del sitemap. */
+import '@fontsource/poppins/latin-400.css';
+import '@fontsource/poppins/latin-600.css';
+import '@fontsource/poppins/latin-700.css';
+import '../../styles/tokens.css';
+import '../../styles/base.css';
+import Logo from '../../components/chrome/Logo.astro';
+import Campo from '../../components/panel/Campo.astro';
+import contenido from '../../data/contenido.json';
+import { textos, servicios, servicio, listas, fotosPanel, ALT } from '../../data/panel.js';
+import { fotos } from '../../data/fotos.js';
+import { formularioActivo } from '../../data/site.js';
+import { url, asset } from '../../lib/url.js';
+
+const activo = formularioActivo(Astro.site);
+const c = contenido as any;
+const renglones = (max: number) => (max > 100 ? Math.ceil(max / 90) : 1);
+---
+<!doctype html>
+<html lang="es-VE" data-palette="marca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Panel · Refridi</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <form id="panel" data-api={activo ? url('/api/panel') : undefined} novalidate>
+      <header class="barra">
+        <div class="container barra__in">
+          <Logo size={30} />
+          <p class="barra__estado" role="status" data-estado></p>
+          <button class="btn btn--solid btn--sm" type="submit">Guardar cambios</button>
+        </div>
+      </header>
+
+      <main class="container">
+        <h1>Panel de la página</h1>
+        <p class="lead">Cambie lo que necesite y toque «Guardar cambios». La página se actualiza sola en unos minutos.</p>
+        {!activo && <p class="nota"><strong>Vista previa:</strong> puede probar todo, pero aquí no se guarda nada. El panel se activa al publicar en refridi.com.ve.</p>}
+        <p class="nota nota--error" role="alert" data-error hidden></p>
+
+        {/* apagado mientras llega lo último guardado */}
+        <fieldset data-todo disabled={activo}>
+          <legend class="sr-only">Contenido de la página</legend>
+
+          <details name="panel" open>
+            <summary><h2>Textos</h2></summary>
+            <div class="cuerpo">
+              {Object.entries(textos).map(([k, t]) => <Campo id={`textos.${k}`} c={t} valor={c.textos[k]} filas={renglones(t.max)} />)}
+            </div>
+          </details>
+
+          <details name="panel">
+            <summary><h2>Servicios</h2></summary>
+            <div class="cuerpo">
+              {Object.entries(servicios).map(([s, nombre]) => (
+                <section class="tarjeta" aria-label={nombre}>
+                  <h3>{nombre}</h3>
+                  <Campo id={`servicios.${s}.intro`} c={servicio.intro} valor={c.servicios[s].intro} filas={3} />
+                  <Campo id={`servicios.${s}.trabajos`} c={servicio.trabajos} valor={c.servicios[s].trabajos.join('\n')} filas={6} />
+                </section>
+              ))}
+            </div>
+          </details>
+
+          {Object.entries(listas).map(([k, l]) => (
+            <details name="panel">
+              <summary><h2>{l.l}</h2></summary>
+              <div class="cuerpo" data-lista={k}>
+                <p class="campo__ayuda">{l.ayuda}</p>
+                <p class="campo__err" id={`${k}-err`}></p>
+                <ol role="list" data-filas></ol>
+                <button class="btn btn--sm btn--linea" type="button" data-agregar>{`Agregar ${l.uno}`}</button>
+                <template>
+                  <li class="tarjeta">
+                    <div class="tarjeta__cab">
+                      <h3 tabindex="-1"></h3>
+                      <button class="btn btn--sm btn--linea" type="button" data-subir>Subir<span class="sr-only"></span></button>
+                      <button class="btn btn--sm btn--linea" type="button" data-quitar>Quitar<span class="sr-only"></span></button>
+                    </div>
+                    {Object.entries(l.campos).map(([n, f]: [string, any]) => <Campo id={`${k}.#.${n}`} c={f} filas={renglones(f.max)} />)}
+                  </li>
+                </template>
+              </div>
+            </details>
+          ))}
+
+          <details name="panel">
+            <summary><h2>Fotos</h2></summary>
+            <div class="cuerpo fotos">
+              {Object.entries(fotosPanel).map(([l, nombre]) => {
+                const f = (fotos as any)[l];
+                return (
+                  <section class="tarjeta" aria-label={nombre} data-foto={l}>
+                    <h3>{nombre}</h3>
+                    <img src={asset(`${f.base}-${f.widths[0]}.jpg`)} alt="" width={f.w} height={f.h} loading="lazy" style={`aspect-ratio: ${f.w} / ${f.h}`} />
+                    <canvas width={f.w} height={f.h} role="img" aria-label="La foto nueva, como va a quedar" hidden></canvas>
+                    <div class="campo" data-encuadre hidden>
+                      <label for={`encuadre.${l}`}>Mover el recorte</label>
+                      <input id={`encuadre.${l}`} type="range" min="0" max="100" value="50" />
+                    </div>
+                    <div class="campo">
+                      <label for={`archivo.${l}`}>Cambiar la foto</label>
+                      <input id={`archivo.${l}`} type="file" accept="image/*" aria-describedby={`archivo.${l}-err`} />
+                      <p class="campo__err" id={`archivo.${l}-err`}></p>
+                    </div>
+                    <button class="btn btn--sm btn--linea" type="button" data-dejar hidden>Dejar la foto que estaba</button>
+                    <Campo id={`fotos.${l}`} c={ALT} valor={c.fotos[l]} filas={2} />
+                  </section>
+                );
+              })}
+            </div>
+          </details>
+        </fieldset>
+
+        <p class="pie"><a class="link" href={url()} target="_blank" rel="noopener">Ver la página<span class="sr-only"> (se abre en una pestaña nueva)</span></a>{activo && <a class="link" href="/cdn-cgi/access/logout">Salir del panel</a>}</p>
+      </main>
+    </form>
+
+    <script>
+      import contenido from '../../data/contenido.json';
+      import { revisar, servicios, listas, medidas } from '../../data/panel.js';
+
+      type Filas = Record<string, string>[];
+      const form = document.querySelector<HTMLFormElement>('#panel')!;
+      const api = form.dataset.api;
+      const $ = <T extends Element = HTMLElement>(s: string, en: ParentNode = form) => en.querySelector<T>(s)!;
+      const id = (s: string) => document.getElementById(s) as HTMLTextAreaElement;
+      const boton = $<HTMLButtonElement>('[type=submit]'), todo = $<HTMLFieldSetElement>('[data-todo]');
+      let version = '', cambios = false, ocupado = false, intentado = false;
+
+      const estado = (t: string) => ($('[data-estado]').textContent = t);
+      const error = (t = '') => { const p = $('[data-error]'); p.textContent = t; p.hidden = !t; if (t) p.scrollIntoView({ block: 'center' }); };
+      const tocar = () => { cambios = true; estado('Cambios sin guardar'); if (intentado) marcar(revisar(leer()).errores); };
+
+      /* ---------- productos y cursos: filas que se agregan, se quitan y suben ---------- */
+      const caja = (k: string) => $(`[data-lista="${k}"]`);
+      const filas = (k: string): Filas => [...$('[data-filas]', caja(k)).children].map((li) =>
+        Object.fromEntries([...li.querySelectorAll<HTMLInputElement>('[name]')].map((e) => [e.name.split('.')[2], e.value])));
+      function pintar(k: keyof typeof listas, datos: Filas) {
+        const { uno, min, tope } = listas[k], c = caja(k), molde = $<HTMLTemplateElement>('template', c).innerHTML;
+        $('[data-filas]', c).innerHTML = datos.map((_, i) => molde.replaceAll('#', String(i))).join('');
+        datos.forEach((d, i) => {
+          for (const [n, v] of Object.entries(d)) id(`${k}.${i}.${n}`).value = v;
+          const li = $('[data-filas]', c).children[i], nombre = `${uno} ${i + 1}`;
+          $('h3', li).textContent = nombre[0].toUpperCase() + nombre.slice(1);
+          li.querySelectorAll('button .sr-only').forEach((s) => (s.textContent = ` el ${nombre}`));
+          $<HTMLButtonElement>('[data-subir]', li).hidden = i === 0;
+          $<HTMLButtonElement>('[data-quitar]', li).hidden = datos.length <= min;
+        });
+        $<HTMLButtonElement>('[data-agregar]', c).hidden = datos.length >= tope;
+      }
+      for (const k of Object.keys(listas) as (keyof typeof listas)[]) {
+        caja(k).addEventListener('click', (e) => {
+          const b = (e.target as Element).closest('button');
+          if (!b) return;
+          const d = filas(k), i = [...$('[data-filas]', caja(k)).children].indexOf(b.closest('li')!);
+          let foco = i;
+          if ('agregar' in b.dataset) foco = d.push('icono' in listas[k].campos ? { icono: 'otro' } : {}) - 1;
+          else if ('subir' in b.dataset) d.splice(foco = i - 1, 0, ...d.splice(i, 1));
+          else { if (!confirm(`¿Quitar «${d[i].nombre || `${listas[k].uno} ${i + 1}`}»?`)) return; d.splice(i, 1); foco = Math.max(0, i - 1); }
+          pintar(k, d);
+          $('h3', $('[data-filas]', caja(k)).children[foco]).focus();
+          tocar();
+        });
+      }
+
+      /* ---------- todo el formulario ↔ contenido.json ---------- */
+      function poner(c: any) {
+        for (const [k, v] of Object.entries(c.textos)) id(`textos.${k}`).value = v as string;
+        for (const s of Object.keys(servicios)) {
+          id(`servicios.${s}.intro`).value = c.servicios[s].intro;
+          id(`servicios.${s}.trabajos`).value = c.servicios[s].trabajos.join('\n');
+        }
+        for (const k of Object.keys(listas) as (keyof typeof listas)[]) pintar(k, c[k]);
+        for (const [k, v] of Object.entries(c.fotos)) id(`fotos.${k}`).value = v as string;
+      }
+      const grupo = (g: string) => Object.fromEntries([...form.querySelectorAll<HTMLTextAreaElement>(`[name^="${g}."]`)].map((e) => [e.name.split('.')[1], e.value]));
+      const leer = () => ({
+        textos: grupo('textos'), fotos: grupo('fotos'), productos: filas('productos'), cursos: filas('cursos'),
+        servicios: Object.fromEntries(Object.keys(servicios).map((s) => [s, { intro: id(`servicios.${s}.intro`).value, trabajos: id(`servicios.${s}.trabajos`).value.split('\n') }])),
+      });
+      function marcar(errores: Record<string, string>) {
+        form.querySelectorAll<HTMLElement>('.campo__err:not([id^="archivo."])').forEach((p) => {
+          const k = p.id.slice(0, -4);
+          p.textContent = errores[k] ?? '';
+          document.getElementsByName(k)[0]?.setAttribute('aria-invalid', String(!!errores[k]));
+        });
+      }
+
+      /* ---------- fotos: se recortan aquí al tamaño exacto del hueco ---------- */
+      type Nueva = { bmp: ImageBitmap; id?: string };
+      const nuevas = new Map<string, Nueva>();
+      for (const s of form.querySelectorAll<HTMLElement>('[data-foto]')) {
+        const l = s.dataset.foto!, { w, h } = medidas(l as any);
+        const lienzo = $<HTMLCanvasElement>('canvas', s), rango = $<HTMLInputElement>('[type=range]', s), archivo = $<HTMLInputElement>('[type=file]', s);
+        const ver = (si: boolean) => { $('img', s).hidden = si; lienzo.hidden = !si; $('[data-dejar]', s).hidden = !si; if (!si) $('[data-encuadre]', s).hidden = true; };
+        const dibujar = () => {
+          const n = nuevas.get(l)!, e = Math.max(w / n.bmp.width, h / n.bmp.height), p = +rango.value / 100, x = lienzo.getContext('2d')!;
+          n.id = undefined; // cambió: hay que volver a subirla
+          x.fillStyle = '#fff'; // un PNG con transparencia
+          x.fillRect(0, 0, w, h);
+          x.drawImage(n.bmp, (w - n.bmp.width * e) * p, (h - n.bmp.height * e) * p, n.bmp.width * e, n.bmp.height * e);
+        };
+        archivo.addEventListener('change', async () => {
+          const f = archivo.files?.[0], aviso = id(`archivo.${l}-err`);
+          if (!f) return;
+          aviso.textContent = '';
+          try {
+            const bmp = await createImageBitmap(f), e = Math.max(w / bmp.width, h / bmp.height);
+            if (e > 2) { aviso.textContent = `Esta foto es muy pequeña (${bmp.width} × ${bmp.height}) y se vería borrosa. Use una de al menos ${Math.ceil(w / 2)} × ${Math.ceil(h / 2)}.`; archivo.value = ''; return; }
+            nuevas.get(l)?.bmp.close();
+            nuevas.set(l, { bmp });
+            rango.value = '50';
+            dibujar();
+            ver(true);
+            $('[data-encuadre]', s).hidden = Math.abs(bmp.width * e - w) < 2 && Math.abs(bmp.height * e - h) < 2;
+            tocar();
+            estado('Foto cambiada: revise también qué se ve en ella');
+          } catch {
+            aviso.textContent = 'No se pudo abrir esta foto. Guárdela como JPG o PNG y vuelva a elegirla.';
+            archivo.value = '';
+          }
+        });
+        rango.addEventListener('input', dibujar);
+        $('[data-dejar]', s).addEventListener('click', () => { nuevas.get(l)?.bmp.close(); nuevas.delete(l); archivo.value = ''; ver(false); archivo.focus(); });
+      }
+      const base64 = (l: string) => new Promise<string>((ok, no) => $<HTMLCanvasElement>(`[data-foto="${l}"] canvas`).toBlob((b) => {
+        if (!b) return no(new Error('toBlob'));
+        const r = new FileReader();
+        r.onload = () => ok((r.result as string).split(',')[1]);
+        r.onerror = no;
+        r.readAsDataURL(b);
+      }, 'image/jpeg', 0.86));
+
+      /* ---------- API ---------- */
+      const VENCIDA = 'Su sesión venció. Abra el panel en otra pestaña, entre con su código y vuelva a guardar aquí: lo que escribió no se pierde.';
+      async function pedir(ruta = '', body?: string) {
+        let r: Response;
+        try { r = await fetch(api + ruta, { method: body === undefined ? 'GET' : 'POST', body, redirect: 'manual' }); } // Access redirige a su entrada
+        catch { throw new Error('No hay conexión. Revise su internet y vuelva a intentarlo: lo que escribió sigue aquí.'); }
+        if (r.type === 'opaqueredirect' || r.status === 403) throw new Error(VENCIDA);
+        const j = await r.json().catch(() => null);
+        if (!j?.ok) throw Object.assign(new Error(j?.error ?? 'No se pudo completar. Espere un minuto y vuelva a intentarlo.'), { errores: j?.errores });
+        return j;
+      }
+
+      const avisar = (errores: Record<string, string>) => {
+        marcar(errores);
+        const k = Object.keys(errores)[0], campo = document.getElementsByName(k)[0] ?? $('[data-agregar]', caja(k));
+        campo.closest('details')!.open = true;
+        campo.focus();
+        estado('Revise los campos marcados');
+      };
+
+      form.addEventListener('input', (e) => { if ((e.target as HTMLInputElement).type !== 'file') tocar(); });
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (ocupado || todo.disabled) return;
+        error();
+        intentado = true;
+        const { contenido: c, errores } = revisar(leer());
+        if (Object.keys(errores).length) return avisar(errores);
+        marcar({});
+        if (!api) return estado('Vista previa: todo está bien, pero aquí no se guarda');
+        ocupado = true;
+        boton.setAttribute('aria-disabled', 'true');
+        todo.disabled = true; // lo que se guarda es lo que se ve
+        try {
+          let i = 0;
+          for (const [l, n] of nuevas) {
+            estado(`Subiendo foto ${++i} de ${nuevas.size}…`);
+            n.id ??= (await pedir(`/foto/${l}`, await base64(l))).id;
+          }
+          estado('Guardando…');
+          version = (await pedir('', JSON.stringify({ contenido: c, version, fotos: Object.fromEntries([...nuevas].map(([l, n]) => [l, n.id])) }))).version;
+          nuevas.clear(); // en pantalla se queda la nueva
+          form.querySelectorAll<HTMLElement>('[data-dejar], [data-encuadre]').forEach((b) => (b.hidden = true));
+          form.querySelectorAll<HTMLInputElement>('[type=file]').forEach((a) => (a.value = ''));
+          cambios = intentado = false;
+          estado('Guardado. La página se actualiza en unos 3 minutos');
+        } catch (x: any) {
+          todo.disabled = false;
+          if (x.errores) avisar(x.errores);
+          else estado('No se guardó');
+          error(x.message);
+        }
+        todo.disabled = ocupado = false;
+        boton.removeAttribute('aria-disabled');
+      });
+      addEventListener('beforeunload', (e) => { if (cambios && api) e.preventDefault(); });
+
+      if (!api) poner(contenido);
+      else {
+        estado('Cargando…');
+        pedir().then((j) => { version = j.version; poner(j.contenido); todo.disabled = false; estado(''); }, (x) => { estado(''); error(x.message === VENCIDA ? 'Su sesión venció. Recargue la página para entrar de nuevo.' : x.message); });
+      }
+    </script>
+
+    <style is:global>
+      .barra { position: sticky; top: 0; z-index: var(--z-header); background: var(--paper); border-bottom: 1px solid var(--line); }
+      .barra__in { display: flex; align-items: center; gap: 12px 20px; min-height: var(--header-h); }
+      .barra__estado { flex: 1; text-align: right; font-size: var(--step--1); line-height: 1.3; color: var(--muted); }
+      main.container { --container: 820px; padding-block: clamp(28px, 5vw, 56px); overflow-x: visible; }
+      h1 { font-size: var(--step-3); }
+      .lead { margin-top: 0.75rem; }
+      .nota { margin-top: 1.25rem; padding: 14px 16px; background: var(--surface); border-radius: var(--radius); }
+      .nota--error { border: 1px solid var(--danger); color: var(--danger); font-weight: 600; }
+      fieldset { min-width: 0; margin: clamp(24px, 4vw, 40px) 0 0; padding: 0; border: 0; }
+      fieldset:disabled { opacity: 0.6; }
+      details { border-top: 1px solid var(--line); }
+      details:last-of-type { border-bottom: 1px solid var(--line); }
+      summary { display: flex; align-items: center; justify-content: space-between; min-height: 64px; cursor: pointer; list-style: none; }
+      summary::-webkit-details-marker { display: none; }
+      summary::after { content: ''; width: 10px; height: 10px; margin: -4px 6px 0; border: solid var(--link); border-width: 0 2px 2px 0; rotate: 45deg; }
+      [open] > summary::after { margin-top: 4px; rotate: -135deg; }
+      summary h2 { font-size: var(--step-2); }
+      .cuerpo { display: grid; gap: 22px; padding: 4px 0 32px; }
+      .cuerpo [data-filas] { display: grid; gap: 22px; list-style: none; }
+      .cuerpo > .btn { justify-self: start; }
+      .tarjeta { display: grid; gap: 16px; align-content: start; padding: clamp(14px, 3vw, 22px); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+      .tarjeta h3 { flex: 1; font-size: var(--step-1); }
+      .tarjeta__cab { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .btn--linea { border-color: var(--line); color: var(--link); justify-self: start; }
+      .btn--linea:hover { border-color: var(--link); }
+      .btn[hidden] { display: none; }
+      .campo { display: grid; gap: 6px; min-width: 0; }
+      .campo[hidden] { display: none; }
+      .campo label { font-weight: 600; font-size: var(--step--1); line-height: 1.3; }
+      .campo__opc { font-weight: 400; color: var(--muted); }
+      .campo p { margin: 0; }
+      .campo__ayuda { font-size: var(--step--1); line-height: 1.4; color: var(--muted); }
+      .campo__err { font-size: var(--step--1); font-weight: 600; line-height: 1.35; color: var(--danger); }
+      .campo__err:empty { display: none; }
+      .campo :is(textarea, select) { width: 100%; min-height: 48px; padding: 11px 13px; background: var(--paper); border: 1px solid var(--muted); border-radius: var(--radius); line-height: 1.45; resize: vertical; field-sizing: content; }
+      .campo :is(textarea, select)[aria-invalid='true'] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+      .campo [type='range'] { width: 100%; height: var(--tap); accent-color: var(--link); }
+      .campo [type='file'] { width: 100%; font-size: var(--step--1); color: var(--muted); }
+      .campo [type='file']::file-selector-button { min-height: var(--tap); margin-right: 12px; padding: 0 1rem; background: none; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; font-weight: 600; color: var(--link); cursor: pointer; }
+      .fotos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+      .fotos :is(img, canvas) { width: 100%; height: auto; border-radius: var(--radius); background: var(--surface); }
+      .fotos :is(img, canvas)[hidden] { display: none; }
+      .pie { display: flex; gap: 24px; margin-top: 32px; }
+      @media (max-width: 559px) {
+        .barra__in { flex-wrap: wrap; justify-content: space-between; padding-block: 10px; }
+        .barra__estado { order: 3; flex-basis: 100%; text-align: left; }
+        .barra__estado:empty { display: none; }
+      }
+    </style>
+  </body>
+</html>
