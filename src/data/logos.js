@@ -2,7 +2,7 @@
 // [cliente · brochure p11 "Nuestros clientes", p10 "Insumos de primer nivel" y p7 "Calidad que se puede certificar"]. Las marcas son de
 // sus dueños. POR CONFIRMAR Q13: el brochure las muestra; falta que ese permiso valga también para la web. w/h: los del archivo (CLS 0).
 // Orden: el del brochure, por filas. Ronda 1 (2026-12-07): fuera Multi Alimentos Cojedes y Quinta Gran Gala Royal, tachados por el
-// cliente; falta sumar Pollos La Caridad (espera el logo).
+// cliente. Ronda 2 (2026-12-17): suman, al final, los 3 logos que mandó por WhatsApp.
 const l = (id, name, w, h) => ({ id, name, src: `img/logos/${id}.webp`, w, h });
 
 export const clientes = [
@@ -39,6 +39,9 @@ export const clientes = [
   l('mocasa', 'Molinos Carabobo', 280, 117),
   l('bellagio', 'Bellagio Casino', 266, 140),
   l('grupo-dh', 'Grupo DH', 280, 78),
+  l('pollos-la-caridad', 'Pollos La Caridad', 161, 140),
+  l('hotel-pipo', 'Hotel Pipo', 260, 140),
+  l('industrias-diana', 'Industrias Diana', 140, 140),
 ];
 
 export const marcas = [

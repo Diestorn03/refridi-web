@@ -1,7 +1,7 @@
 ---
 /* #academia (light, MAPA §3 #7): sección corta. Refridi es sede oficial de la Academia ARIR [cliente · brochure p7]. Los 3 programas (sin precio, fechas ni instructores: Q6), la cita literal de
    IG DV9w2lTDlk4, enlace a @arir_ve y CTA "Pedir la próxima fecha" al WhatsApp de la academia (Q3).
-   Foto [cliente · IG DXE-G0FjnyB]: una clase de ARIR (4:3). Desde 900 px, dos columnas que no comparten filas: titular y foto a la
+   Fotos [cliente · WhatsApp 2026-12-17, ronda 2]: una clase de ARIR (4:3) y, debajo, la demostración y la práctica en el taller. Desde 900 px, dos columnas que no comparten filas: titular y foto a la
    izquierda; cursos, cita y CTA a la derecha. En móvil, la foto va tras el titular. POR CONFIRMAR Q21: instructores y participantes.
    Movimiento v2 "Aula en dos planos" (MOVIMIENTO-V2 §5.6), todo CSS dentro de la puerta única (§4.1): desde 900 px las columnas van a
    distinta velocidad con el timeline --aula; foto en Vidrio (paso); H2 que se contrae (contrae.js); cursos escalonados con su regla
@@ -9,6 +9,7 @@
    con reglas y barra completas. */
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
+import Picture from '../ui/Picture.astro';
 import Vidrio from '../ui/Vidrio.astro';
 import { academy, social, wa } from '../../data/site.js';
 import { fotos } from '../../data/fotos.js';
@@ -36,6 +37,9 @@ const programs = academy.programs.map((p, i) => {
       {/* sizes: el contenedor (92vw) en móvil; 5/12 de la fila desde 900 px (38vw, hasta 490px) */}
       <div data-reveal style="--i:1">
         <Vidrio img={fotos.academia} ar="4/3" sizes="(min-width: 900px) min(38vw, 490px), 92vw" />
+      </div>
+      <div class="academia__par" data-reveal style="--i:2">
+        {[fotos.academiaSoplete, fotos.academiaSoldadura].map((f) => <Picture img={f} sizes="(min-width: 900px) min(19vw, 240px), 46vw" class="academia__foto" />)}
       </div>
     </div>
 
@@ -74,6 +78,9 @@ const programs = academy.programs.map((p, i) => {
     .academia__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(40px, 6vw, 96px); align-items: start; }
   }
   .academia .lead { margin-top: 1.25rem; }
+  /* la demostración y la práctica, bajo la clase: más cerca de ella que el resto de la columna */
+  .academia__par { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: calc(12px - clamp(28px, 4vw, 48px)); }
+  .academia__par :global(.academia__foto) { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); }
 
   .academia__cursos { list-style: none; border-top: 1px solid var(--line); }
   /* la regla inferior es un ::after (no border) para poder tenderla con scale */

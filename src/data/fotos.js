@@ -1,4 +1,5 @@
-// Fotos de Refridi en la propuesta: las de su IG (permiso de Diego, 2026-10-07) y las del brochure de septiembre de 2026 (2026-10-21).
+// Fotos de Refridi en la propuesta: las de su IG (permiso de Diego, 2026-10-07) y las del brochure de septiembre de 2026 (2026-10-21)
+// y las que mandó por WhatsApp en la ronda 2 (2026-12-17).
 // Recortes de insumos/fotos.py, copiados a public/img/fotos/<lugar>-<ancho>.{avif,webp,jpg} + <lugar>-niebla.avif (tools/niebla.mjs); se
 // pintan con ui/Vidrio.astro (o ui/Picture.astro).
 // w/h: el recorte de origen (CLS 0). widths: escalones por debajo del 90 % del recorte + el nativo (fotos.py).
@@ -16,18 +17,23 @@ export const fotos = {
   nosotros: foto('nosotros', 2160, 1215, [800, 1200, 1600, 2160], 'Cinco técnicos de Refridi con casco en la azotea de una instalación con chillers Carrier', '100vw'),
   // [cliente · brochure p8] · POR CONFIRMAR Q18 y Q25
   instalacion: foto('instalacion', 1536, 1920, [480, 800, 1200, 1536], 'Chillers Carrier con su tubería aislada en la azotea de una planta'),
-  // [cliente · brochure p7] · POR CONFIRMAR Q21 (de espaldas)
-  especializada: foto('especializada', 960, 1200, [480, 800, 960], 'Técnico de Refridi conectando un juego de manómetros a un rack de refrigeración'),
+  // [cliente · IG DalcKh8KM2k] · sin la cara del técnico. Ronda 2: era la de restauración; la del brochure p7 mostraba la gorra hacia atrás
+  especializada: foto('especializada', 850, 1062, [480, 850], 'Soldadura con soplete de una unión de cobre en un equipo de refrigeración'),
   // [cliente · IG DYQZ9Y3u2-B] · POR CONFIRMAR Q21: técnico de perfil, con casco y tapabocas
   mantenimiento: foto('mantenimiento', 1215, 1519, [480, 800, 1215], 'Técnico de Refridi lavando el serpentín de un condensador en una azotea'),
   // [cliente · IG CU7v2SUAElR]
   diagnostico: foto('diagnostico', 819, 1024, [480, 819], 'Compresor con sondas de presión y temperatura y una pinza amperimétrica durante un diagnóstico'),
-  // [cliente · IG DalcKh8KM2k] · el recorte deja fuera la cara del técnico
-  restauracion: foto('restauracion', 850, 1062, [480, 850], 'Soldadura con soplete de una unión de cobre en un equipo de refrigeración'),
+  // [cliente · WhatsApp 2026-12-17, ronda 2] cuadro de su video del tratamiento fenólico
+  restauracion: foto('restauracion', 576, 720, [480, 576], 'Compresor y tuberías con recubrimiento azul durante el armado de una unidad condensadora'),
   // [cliente · IG DZ43wAWOvVA]
   repuestos: foto('repuestos', 720, 900, [480, 720], 'Motor ventilador Kielmann KM42-515 de 1/4 HP recién desempacado'),
-  // [cliente · IG DXE-G0FjnyB] · POR CONFIRMAR Q21: instructores y participantes reconocibles
-  academia: foto('academia', 1202, 901, [480, 800, 1202], 'Clase de la Academia ARIR con instructores frente a los participantes'),
+  // [cliente · WhatsApp 2026-12-17, ronda 2] #academia: la clase y, debajo, la demostración y la práctica · POR CONFIRMAR Q21
+  academia: foto('academia', 960, 720, [480, 800, 960], 'Clase de la Academia ARIR: participantes tomando nota en el aula'),
+  academiaSoplete: foto('academia-soplete', 576, 720, [480, 576], 'Demostración con soplete en el taller, con casco, lentes y guantes'),
+  academiaSoldadura: foto('academia-soldadura', 810, 1012, [480, 810], 'Participante con casco rojo soldando una tubería de cobre'),
+  // [cliente · WhatsApp 2026-12-17, ronda 2] el equipo de administración: solo al pie del llamado de #contacto · POR CONFIRMAR Q21
+  administracionA: foto('administracion-a', 810, 608, [480, 810], 'Tres integrantes de administración frente al letrero de Refridi, C.A.'),
+  administracionB: foto('administracion-b', 700, 608, [480, 700], 'Dos integrantes de administración frente al letrero de Refridi, C.A.'),
   // [cliente · IG CYb6yk2rnoK] · POR CONFIRMAR Q21 (de espaldas). #calidad, primer bloque
   calidad: foto('calidad', 864, 1080, [480, 864], 'Técnicos de Refridi resolviendo una tabla de presión y temperatura en la pizarra'),
   // [cliente · brochure p8, la misma foto que instalación en otro recorte] · POR CONFIRMAR Q25. #calidad, bloque de sostenibilidad

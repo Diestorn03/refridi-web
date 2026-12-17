@@ -1,19 +1,19 @@
 ---
 /*
-  Galería de trabajos (src/data/galeria.js): rejilla editorial de fotos y reels del IG + visor propio. La usan #trabajos (home) y
+  Galería de trabajos (src/data/galeria.js): rejilla editorial de fotos y videos + visor propio. La usan #trabajos (home) y
   "En obra" de la ficha de servicio. UNA por página (el visor lleva id fijo). <Galeria piezas={piezas} />
   Rejilla, ≥600 px: filas justificadas (flex), sin recortar: cada pieza crece en proporción a su r (ancho / alto) desde una base
     r × --fila, así las de una fila comparten alto y cada foto o reel conserva su formato. La ficha final "Ver más en Instagram"
     (flex-grow 999) se come el resto de la última fila: nunca queda una fila coja ni una pieza sola estirada; si la última venía
     llena, baja sola y queda en banda baja (container query).
     <600 px: 2 columnas iguales en 4:5 (object-fit: cover) y la ficha final a lo ancho.
-    Cada miniatura: la escarcha del Vidrio, estática, en el marco (sin su escena: serían 24 animaciones más ligadas al scroll en el
+    Cada miniatura: la escarcha del Vidrio, estática, en el marco (sin su escena: serían 32 animaciones más ligadas al scroll en el
     home), velo navy abajo con el servicio y, en los videos, la placa ▶ con la duración.
-  Sin JS cada miniatura es un enlace al post de Instagram (pestaña nueva). Con JS abre el visor:
+  Sin JS cada miniatura es un enlace al post de Instagram o, si la pieza no salió de ahí (ig: null), a su archivo (pestaña nueva). Con JS abre el visor:
     <dialog> modal (showModal: el resto queda inerte; Esc lo cierra), data-lenis-prevent, Lenis parado y el html sin scroll mientras
     está abierto. Anterior / siguiente con los botones, ← → (salvo con el foco en el video: ahí las flechas lo adelantan) y deslizando
-    el dedo (pointer events; no desde la franja de controles del video). Contador "3 / 12", pie, servicio (enlace a su ficha si no es
-    la página actual), "Ver en Instagram". Cierran Esc, el botón y un clic en el vacío de la escena; el foco vuelve a la miniatura.
+    el dedo (pointer events; no desde la franja de controles del video). Contador "3 / 16", pie, servicio (enlace a su ficha si no es
+    la página actual), "Ver en Instagram" (si la pieza tiene post). Cierran Esc, el botón y un clic en el vacío de la escena; el foco vuelve a la miniatura.
     Video: el <video> se crea al abrir su pieza (preload none: antes no se baja nada), con controles; arranca solo salvo reduced/calm
     y se pausa y se retira al pasar o al cerrar. Foto: el <picture> de la miniatura, clonado con el sizes del visor (el navegador
     baja el ancho que toca del mismo srcset).
@@ -40,7 +40,8 @@ const frost = asset('img/frost.svg');
       <li class="galeria__item" style={`--r:${p.r}`}>
         <a
           class="galeria__link"
-          href={p.ig}
+          href={p.ig ?? asset(video ? p.archivos.video : `${p.archivos.imagen}-${p.archivos.anchos.at(-1)}.jpg`)}
+          data-ig={p.ig ? '' : undefined}
           {...ext}
           data-pieza={i}
           data-texto={p.texto}
@@ -130,7 +131,8 @@ const frost = asset('img/frost.svg');
       if (media instanceof HTMLVideoElement) { media.className = 'visor__media'; if (!env.reduced) media.play().catch(() => {}); }
       cuenta.innerHTML = `<span aria-hidden="true"><b>${i + 1}</b> / ${n}</span><span class="sr-only">Pieza ${i + 1} de ${n}</span>`;
       texto.textContent = d.texto || '';
-      ig.href = a.href;
+      ig.hidden = d.ig === undefined;
+      if (!ig.hidden) ig.href = a.href;
       srvTxt.textContent = d.srv || '';
       srv.hidden = !d.srv;
       if (d.srvHref) srv.href = d.srvHref; else srv.removeAttribute('href');
@@ -274,6 +276,7 @@ const frost = asset('img/frost.svg');
   .visor__srv[hidden], .visor__srv:not([href]) :global(.icon) { display: none; }
   .visor__texto { font-size: var(--step-0); line-height: 1.4; max-width: 40ch; }
   .visor__ig { display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tap); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+  .visor__ig[hidden] { display: none; }
   .visor__nav { grid-area: nav; display: flex; justify-content: flex-end; gap: 8px; }
   .visor__btn, .visor__cerrar {
     display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius);

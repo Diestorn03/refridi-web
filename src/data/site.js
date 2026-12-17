@@ -169,7 +169,7 @@ export const promise = {
   seal: 'Adiós paradas no planificadas',
 };
 
-// Servicios: las 4 "Soluciones integrales 360°" del brochure (p5), en su orden, + Restauración (IG; Q4: ¿sigue?). `name` es el rótulo
+// Servicios: las 4 "Soluciones integrales 360°" del brochure (p5), en su orden, + Tratamiento fenólico y restauración (IG; confirmado en la ronda 2). `name` es el rótulo
 // viajero (Archivo de ancho normal, sin código ni mayúsculas). Solo las 4 primeras líneas de trabajos van en la fila del home.
 export const solutions = { title: 'Soluciones integrales 360°', coverage: 'Con alcance en todo el territorio nacional' }; // [cliente · brochure p5]
 export const services = [
@@ -249,14 +249,14 @@ export const services = [
   },
   {
     slug: 'restauracion',
-    name: 'Restauración y protección',
+    name: 'Tratamiento fenólico y restauración', // ronda 2: el tratamiento fenólico, por delante (servicio principal)
     title: 'Tratamiento fenólico y restauración de equipos · Refridi',
-    h1: 'Tratamiento fenólico anticorrosivo y restauración de equipos de refrigeración',
+    h1: 'Tratamiento fenólico y restauración de equipos de refrigeración',
     description: 'Tratamiento fenólico anticorrosivo para serpentines en zonas costeras o húmedas, restauración integral de equipos y pintura de tuberías y aislamiento.',
     intro: 'Devolvemos a servicio equipos castigados por la corrosión y protegemos los que trabajan en zonas costeras o húmedas.', // [redactado]
     trabajos: [
-      'Restauración integral de equipos',
       'Tratamiento fenólico anticorrosivo para serpentines',
+      'Restauración integral de equipos',
       'Pintura y protección de tuberías y aislamiento',
     ],
     // [redactado sobre IG DbHL0NFFiKL y Db34Hmllo7K]

@@ -14,7 +14,7 @@
                    Rótulos de fase (Falla · Recuperación · Consigna mantenida) que aparecen cuando el cursor llega a su tramo; la escarcha
                    de la consigna sube al alcanzarla (contain 66 → 76 %).
       .estado      dos bloques en la misma celda: la falla (texto + 3 pérdidas con su X roja, una por una mientras sube la curva) y la
-                   promesa (contain 36 → 46 % se cruzan; "Constante y permanente." en la caja cian, que se tiende al llegar a la consigna,
+                   promesa (contain 36 → 46 % se cruzan; "Constante y permanente." en la caja cian,
                    y el sello "Adiós paradas no planificadas" al final).
   Entrada: mientras el sticky sube (entry 30 → 100 %), el registro llega desde 10vh a .92 y el texto desde 6vh.
   Cierre: la pregunta y el CTA de mantenimiento ("Reportar una falla", WhatsApp de servicios). Es también el respiro entre esta escena y el
@@ -267,11 +267,6 @@ const FASES = [
       }
       :global(:root:not(.calm):not(.is-lite)) .estado--promesa {
         animation: estado-entrar var(--ease-brand) both; animation-duration: auto; animation-timeline: --pull; animation-range: contain 38% contain 46%;
-      }
-      /* la caja de "Constante y permanente" se tiende al llegar a la consigna: con el timeline de la escena (dentro del sticky el suyo
-         propio no avanza) */
-      :global(:root:not(.calm):not(.is-lite)) .estado--promesa :global(.realce__w)::before {
-        animation-timeline: --pull; animation-range: contain calc(66% + var(--i, 0) * 4%) contain calc(72% + var(--i, 0) * 4%);
       }
       :global(:root:not(.calm):not(.is-lite)) .sello {
         animation: sello-entrar var(--ease-brand) both; animation-duration: auto; animation-timeline: --pull; animation-range: contain 78% contain 86%;

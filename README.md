@@ -18,7 +18,7 @@ Varios dev servers a la vez: `VITE_CACHE_DIR=.vite-<id> npx astro dev --port <pu
 
 Deploy: cada push a `main` publica la vista previa en GitHub Pages (`.github/workflows/deploy.yml`, con noindex, la marca "Vista previa" y el formulario de contacto sin envío). El sitio real va en Cloudflare (`.github/workflows/deploy-cloudflare.yml`, más abajo): solo corre con la variable del repo `CLOUDFLARE_DEPLOY=on`. GitHub Pages ignora `public/_headers`: la vista previa va sin cabeceras de seguridad.
 
-Fotos y logos: Diego autorizó el 2026-10-07 usar las fotos del IG del cliente y el 2026-10-21 pasó el manual de marca y el brochure. Los recortes publicados están en `public/img/fotos/` (datos en `src/data/fotos.js`, `<picture>` en `src/components/ui/Picture.astro`) y los logos de clientes, marcas y sellos en `public/img/logos/` (`src/data/logos.js`). La galería de trabajos (#trabajos y "En obra" en las fichas; Diego autorizó el material del IG otra vez el 2026-12-05) publica 6 fotos y 6 reels en `public/img/ig/` y `public/video/` (datos en `src/data/galeria.json`, rejilla y visor en `src/components/ui/Galeria.astro`). Los originales y los scripts que los preparan (`insumos/fotos.py`, `insumos/logos.py`, `insumos/logo.py`, `insumos/ig.py`, `insumos/galeria.py`) siguen en `.gitignore` y no se suben. Tampoco se suben los documentos internos (`PREPARACION.md`, `docs/*` salvo `docs/QA-PROPUESTA.md`).
+Fotos y logos: Diego autorizó el 2026-10-07 usar las fotos del IG del cliente y el 2026-10-21 pasó el manual de marca y el brochure. Los recortes publicados están en `public/img/fotos/` (datos en `src/data/fotos.js`, `<picture>` en `src/components/ui/Picture.astro`) y los logos de clientes, marcas y sellos en `public/img/logos/` (`src/data/logos.js`). La galería de trabajos (#trabajos y "En obra" en las fichas; Diego autorizó el material del IG otra vez el 2026-12-05) publica 16 piezas (7 fotos y 9 videos, del IG y del material que mandó el cliente el 2026-12-17, ronda 2) en `public/img/ig/` y `public/video/` (datos en `src/data/galeria.json`, rejilla y visor en `src/components/ui/Galeria.astro`). Los originales y los scripts que los preparan (`insumos/fotos.py`, `insumos/logos.py`, `insumos/logo.py`, `insumos/ig.py`, `insumos/galeria.py`) siguen en `.gitignore` y no se suben. Tampoco se suben los documentos internos (`PREPARACION.md`, `docs/*` salvo `docs/QA-PROPUESTA.md`).
 
 ## Formulario de contacto
 
@@ -68,12 +68,12 @@ Para apagarla: borrar la variable y volver a publicar. En local: `PUBLIC_CF_ANAL
 ## Dónde está cada cosa
 
 - `src/data/site.js`: todo lo que el sitio dice (NAP, RIF, WhatsApp por línea, cifras, servicios, sectores, promesa, calidad, repuestos, academia). Cada dato pendiente lleva `POR CONFIRMAR Qn`.
-- `src/data/logos.js`: los logos del brochure (33 clientes tras la ronda 1, 26 marcas, FONDOIN y ARIR).
+- `src/data/logos.js`: los logos del brochure (36 clientes tras la ronda 2, 26 marcas, FONDOIN y ARIR).
 - `src/data/presencia.json`: el mapa de presencia del home (#presencia): textos, sede y, por estado, si tiene presencia (lleva un punto en su centro visual, `src/lib/centro.js`). La geometría (`src/data/mapa-ve.js`, Natural Earth) y la escarcha se regeneran con `node tools/mapa.mjs` (la cabecera dice cómo bajar los insumos).
 - `src/data/contacto.js` + `worker/index.js` + `wrangler.jsonc`: el formulario de contacto (campos y validación, el Worker que lo manda por correo, la configuración de Cloudflare).
 - `analitica()` en `src/data/site.js` + `astro.config.mjs` (CSP) + `Base.astro` (beacon): Cloudflare Web Analytics, solo con su token y en producción.
 - `src/layouts/Legal.astro`, `src/pages/aviso-legal.astro`, `src/pages/privacidad.astro`: las páginas legales (enlazadas en el pie y, la privacidad, desde el formulario).
-- `src/data/galeria.json`: las piezas del IG de la galería (foto o video, archivos, alt, pie, enlace al post y servicio); `galeria.js` deriva lo demás.
+- `src/data/galeria.json`: las piezas de la galería (foto o video, archivos, alt, pie, enlace al post de IG o null, y servicio); `galeria.js` deriva lo demás.
 - `src/data/cotizador.json` + `cotizador.js`: el cotizador (`/cotizador/`): pasos, equipos, necesidades, reglas de recomendación (la primera que coincide manda) y el mensaje de WhatsApp que arma; lo prueba `tests/cotizador.test.mjs`.
 - `src/data/despiece.json`: textos y rótulos de la escena Despiece del home, un acto por equipo (unidad condensadora y chiller; dibujos en `src/components/ui/Equipo.astro` y `Chiller.astro`).
 - `src/styles/tokens.css`: la paleta del manual, los temas (`light` / `brand` / `dark`), tipo, espacio y la curva `brand`.
@@ -85,25 +85,25 @@ Para apagarla: borrar la variable y volver a publicar. En local: `PUBLIC_CF_ANAL
 | Q | Qué falta | Mientras tanto |
 |---|---|---|
 | Q1 | Dominio `refridi.com.ve` (hoy no carga) | GitHub Pages, sin dominio; el logo va sin la línea "www" |
-| Q4 | ¿Restauración sigue como servicio? | Las 4 soluciones del brochure con su página + Restauración (del IG) |
 | Q5 | Repuestos: a quién venden | Familias del IG y las 26 marcas del brochure, sin precios |
 | Q10 | Año de fundación | "+40 años" (brochure), sin año en el JSON-LD |
-| Q13 | ¿El permiso del brochure vale para la web? | 33 logos de clientes en #clientes: los del brochure menos los 2 que tachó el cliente en la ronda 1 |
+| Q13 | ¿El permiso del brochure vale para la web? | 36 logos de clientes en #clientes: los del brochure, menos los 2 que tachó el cliente en la ronda 1, más los 3 que mandó en la ronda 2. POR CONFIRMAR: Hotel Pipo e Industrias Diana llegaron sin comentario, se entienden como clientes |
 | Q15 | Dirección, horario y correo vigentes | Los de Google, Cylex e IG (el roll-up del manual de 2023 dice L-V 8:00 a 5:00 pm) |
 | Q16 | Tú o usted | Usted |
 | Q19 | Temperatura de referencia | El registro de #criterio va sin cifras |
 | Q20 | Citar reseñas de Google | Solo la valoración (4,5 ★, 48 opiniones) con enlace |
-| Q21 | Personas en las fotos | Hero, #nosotros, #calidad, Academia y 2 fichas muestran personas: marcadas en `src/data/fotos.js`; en #trabajos y "En obra" de las fichas, casi todas las piezas del IG (`src/data/galeria.json`) |
+| Q21 | Personas en las fotos | Hero, #nosotros, #calidad, Academia, #contacto (administración) y 1 ficha muestran personas: marcadas en `src/data/fotos.js`; en #trabajos y "En obra" de las fichas, casi todas las piezas (`src/data/galeria.json`) |
 | Q22 | Pin de Google Maps | Enlace de búsqueda por dirección |
 | Q25 | ¿Fotos reales o hechas con IA? Dos del brochure (portada y chillers) traen la marca de agua de Gemini | Recortadas sin la marca, en el hero, la ficha de proyectos y #calidad |
 | — | Buzón que recibe el formulario de contacto | Un Gmail nuevo que crea el equipo (ronda 1), al que también reenvía `contacto@refridi.com.ve`. Mientras no exista, `refridionline@gmail.com` en `wrangler.jsonc` |
-| — | Logo de Pollos La Caridad (ronda 1: sumarlo a #clientes) | Sin el logo |
 | — | Capital social suscrito y pagado (aviso legal, Código de Comercio art. 225) | `legal.capital = null`: marcado en la vista previa, omitido en producción |
 | — | Tienda de Mercado Libre | `social.mercadolibre = null`: sin "Tienda" ni enlaces a Mercado Libre |
 | — | Revisión de /aviso-legal/ y /privacidad/ por el cliente o su abogado | Publicadas como `[redactado]` |
 | — | Cotizador: equipos, necesidades, reglas y el "porque" de cada recomendación | `[redactado]` sobre el brochure (p5) y las fichas, en `src/data/cotizador.json` |
 | — | Textos nuevos de la Pro Max: pies de la galería, rótulos del despiece (unidad y chiller), mapa de presencia | `[redactado]`, sin aprobar, en sus JSON de `src/data/` |
 
+Respondidas en la ronda 2 (2026-12-17): Q4 (el tratamiento fenólico anticorrosivo es un servicio principal; la ficha pasa a llamarse "Tratamiento fenólico y restauración") y el logo de Pollos La Caridad.
+
 Respondidas en la ronda 1 (2026-12-07): Q3 (un solo número, 0424 133 8650), Q26 (Poppins en toda la web) y los estados del mapa (Aragua, Carabobo, Distrito Capital, Guárico, Lara y Falcón).
 
-Respondidas con el manual y el brochure (2026-10-21): Q6 (sede oficial de la Academia ARIR), Q7 (logo en vector), Q9 (Refridi, C.A., RIF J-30634792-5), Q11 (mantenimiento 24/7, preventivo y correctivo), Q12 (alcance en todo el territorio nacional), Q14 (personal acreditado por FONDOIN) y, en parte, Q4, Q5, Q10 y Q13.
+Respondidas con el manual y el brochure (2026-10-21): Q6 (sede oficial de la Academia ARIR), Q7 (logo en vector), Q9 (Refridi, C.A., RIF J-30634792-5), Q11 (mantenimiento 24/7, preventivo y correctivo), Q12 (alcance en todo el territorio nacional), Q14 (personal acreditado por FONDOIN) y, en parte, Q5, Q10 y Q13.

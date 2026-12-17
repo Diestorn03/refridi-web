@@ -19,8 +19,10 @@
    regla se tiende. Fuera de la puerta: banda estática, campo completo y sin vaho. */
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
+import Picture from '../ui/Picture.astro';
 import { home, contact, lines, wa, formularioActivo } from '../../data/site.js';
 import { campos } from '../../data/contacto.js';
+import { fotos } from '../../data/fotos.js';
 import { url, ext, nuevaPestana as newTab } from '../../lib/url.js';
 
 interface Props { cta?: string; waText?: string }
@@ -50,6 +52,12 @@ const filas = [
           <span class="num">{ratingNum}</span><span aria-hidden="true" class="contacto__star">★</span><span class="sr-only">de 5 estrellas</span>{ratingRest}<span class="sr-only"> {newTab}</span>
         </a>
       </p>
+      {/* [cliente · ronda 2] el equipo de administración, en un lugar discreto. Las proporciones de las fotos reparten el ancho: mismo alto */}
+      <figure class="contacto__equipo" data-reveal style="--i:3">
+        <Picture img={fotos.administracionA} sizes="(min-width: 900px) 22vw, 50vw" class="contacto__foto" />
+        <Picture img={fotos.administracionB} sizes="(min-width: 900px) 19vw, 43vw" class="contacto__foto" />
+        <figcaption class="label">Nuestro equipo de administración</figcaption>
+      </figure>
     </div>
 
     <form
@@ -260,6 +268,9 @@ const filas = [
 
   .contacto__rating { margin-top: 1.5rem; }
   .contacto__star { color: var(--stroke); }
+  .contacto__equipo { display: grid; grid-template-columns: 1.332fr 1.151fr; gap: 8px; max-width: 34rem; margin: 2rem 0 0; }
+  .contacto__equipo :global(.contacto__foto) { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); }
+  .contacto__equipo figcaption { grid-column: 1 / -1; font-size: var(--step--1); color: var(--muted); }
 
   /* ---------- la placa del formulario: papel claro sobre el azul, con la raya cian arriba (la del antetítulo) ----------
      Alias del tema light a mano (sin data-theme: sería zona del header). Bordes de campo en --muted (graphite: 8,1:1, tools/contrast.mjs). */

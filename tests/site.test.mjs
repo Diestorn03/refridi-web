@@ -92,7 +92,7 @@ test('cada foto tiene sus archivos (3 formatos por ancho + niebla) y su alt', ()
 });
 
 test('logos del brochure: archivo, nombre y tamaño', () => {
-  assert.equal(clientes.length, 33, 'clientes del brochure p11, menos los 2 que tachó el cliente en la ronda 1');
+  assert.equal(clientes.length, 36, 'clientes del brochure p11, menos los 2 que tachó el cliente en la ronda 1, más los 3 de la ronda 2');
   assert.equal(marcas.length, 26, 'marcas del brochure p10');
   const all = [...clientes, ...marcas, ...Object.values(sellos)];
   assert.equal(new Set(all.map((l) => l.id)).size, all.length, 'ids únicos');
@@ -103,14 +103,14 @@ test('logos del brochure: archivo, nombre y tamaño', () => {
   }
 });
 
-test('galería del IG: archivos, alt, texto, enlace y servicio', () => {
-  assert.ok(piezas.length >= 10 && piezas.length <= 12, `10-12 piezas (${piezas.length})`);
+test('galería: archivos, alt, texto, enlace y servicio', () => {
+  assert.ok(piezas.length >= 12 && piezas.length <= 16, `12-16 piezas (${piezas.length})`);
   assert.equal(new Set(piezas.map((p) => p.id)).size, piezas.length, 'ids únicos');
   for (const p of piezas) {
     assert.ok(['foto', 'video'].includes(p.tipo), `${p.id}: tipo`);
     assert.ok(p.alt?.trim() && p.texto?.trim(), `${p.id}: alt y texto`);
     assert.ok(p.texto.length <= 140, `${p.id}: texto corto (${p.texto.length})`);
-    assert.match(p.ig, /^https:\/\/www\.instagram\.com\/(p|reel)\/[\w-]+\/$/, `${p.id}: enlace al post`);
+    if (p.ig !== null) assert.match(p.ig, /^https:\/\/www\.instagram\.com\/(p|reel)\/[\w-]+\/$/, `${p.id}: enlace al post`);
     assert.ok(p.servicio === null || p.servicio === 'academia' || site.serviceBySlug(p.servicio), `${p.id}: servicio ${p.servicio}`);
     assert.equal(!!p.destino, p.servicio !== null, `${p.id}: destino`);
     assert.equal(p.archivos.anchos.at(-1), p.w, `${p.id}: el último ancho es el nativo`);

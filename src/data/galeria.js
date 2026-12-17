@@ -1,4 +1,4 @@
-// Galería de trabajos: fotos y reels del IG de Refridi (#trabajos en el home y "En obra" en cada ficha de servicio). Los datos, editables
+// Galería de trabajos: fotos y videos de Refridi, del IG y de los que mandó el cliente (#trabajos en el home y "En obra" en cada ficha de servicio). Los datos, editables
 // desde el panel que viene, en galeria.json (origen y pendientes en su _fuente); aquí solo lo que se deriva de ellos.
 // Archivos: public/img/ig/<id>-<ancho>.{avif,webp,jpg} (la foto o el póster del video) y public/video/<id>.mp4 (insumos/galeria.py).
 // Sin imports de Astro/Vite: lo prueba tests/site.test.mjs.
