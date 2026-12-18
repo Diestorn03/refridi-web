@@ -19,3 +19,6 @@ docs/*
 # wrangler dev (correos de prueba, estado local, secretos locales)
 .wrangler/
 .dev.vars
+
+# fotos de la galería subidas desde el panel: las genera tools/fotos-panel.mjs en cada build
+public/img/galeria/

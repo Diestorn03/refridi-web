@@ -2,10 +2,11 @@
 // y aquí se vuelve a comprobar su firma: sin ella, 403, aunque Access esté mal puesto. Lo que se guarda es un commit en el repo, con un
 // token de GitHub que solo puede escribir en este repo; el push a `main` publica el sitio (deploy-cloudflare.yml).
 //   GET  /api/panel                → { contenido, version }   lo último guardado (puede estar aún publicándose)
-//   POST /api/panel/foto/<lugar>   cuerpo: el JPEG en base64 → { id }   la deja en GitHub sin publicar; se publica al guardar
+//   POST /api/panel/foto/<lugar>   cuerpo: el JPEG en base64 → { id }   la deja en GitHub sin publicar; se publica al guardar. lugar: una
+//                                  de las fotos fijas o una foto nueva de la galería (su id)
 //   POST /api/panel                { contenido, version, fotos: { lugar: id } } → { ok, version }
 // Prueba: tests/panel.test.mjs.
-import { revisar, rutaFoto, medidas, fotosPanel } from '../src/data/panel.js';
+import { revisar, rutaFoto, medidas, fotosPanel, nueva } from '../src/data/panel.js';
 
 const RUTA = 'src/data/contenido.json';
 const MAX_JSON = 100 * 1024;
@@ -65,11 +66,15 @@ async function actual(env) {
 async function guardar(env, entrada) {
   const { contenido, errores } = revisar(entrada.contenido);
   if (Object.keys(errores).length) return falla(400, 'Revise los campos marcados.', { errores });
-  const fotos = Object.entries(Object(entrada.fotos));
-  if (fotos.some(([l, id]) => !Object.hasOwn(fotosPanel, l) || !SHA.test(id))) return falla(400, 'Una de las fotos no llegó bien. Vuelva a elegirla.');
+  const fotos = Object.entries(Object(entrada.fotos)), subidas = Object.fromEntries(fotos);
+  const nuevas = contenido.galeria.map((g) => g.id).filter(nueva), malaFoto = () => falla(400, 'Una de las fotos no llegó bien. Vuelva a elegirla.');
+  if (fotos.some(([l, id]) => !(Object.hasOwn(fotosPanel, l) || nuevas.includes(l)) || !SHA.test(id))) return malaFoto();
   const choque = () => falla(409, 'Alguien más guardó cambios mientras usted editaba. Copie lo que escribió, recargue la página y vuelva a ponerlo.');
   const hoy = await actual(env);
   if (hoy.version !== entrada.version) return choque();
+  // una foto nueva de la galería llega con este guardado o ya estaba guardada: si no, el build no tendría su archivo
+  const antes = new Set((hoy.contenido.galeria ?? []).map((g) => g.id));
+  if (nuevas.some((i) => !antes.has(i) && !Object.hasOwn(subidas, i))) return malaFoto();
 
   const texto = `${JSON.stringify({ _fuente: hoy.contenido._fuente, ...contenido }, null, 2)}\n`;
   const { sha: arbol } = await github(env, 'git/trees', {
@@ -88,7 +93,7 @@ async function guardar(env, entrada) {
 }
 
 async function subirFoto(req, env, lugar) {
-  if (!Object.hasOwn(fotosPanel, lugar)) return falla(404, 'Esa foto no existe.');
+  if (!Object.hasOwn(fotosPanel, lugar) && !nueva(lugar)) return falla(404, 'Esa foto no existe.');
   const b64 = await req.text();
   if (b64.length > MAX_FOTO) return falla(413, 'La foto pesa demasiado.');
   const { w, h } = medidas(lugar);

@@ -1,7 +1,8 @@
 // Qué se edita en /panel/ y con qué topes. Lo usan la página (src/pages/panel/index.astro), que pinta el formulario y avisa; el Worker
-// (worker/panel.js), que valida igual antes de guardar; y tests/panel.test.mjs. Los valores viven en contenido.json y los leen site.js y
-// fotos.js. Los topes (caracteres) son lo que aguanta cada hueco del diseño, con margen sobre el texto de hoy. Sin DOM ni Astro.
+// (worker/panel.js), que valida igual antes de guardar; y tests/panel.test.mjs. Los valores viven en contenido.json y los leen site.js,
+// fotos.js y galeria.js. Los topes (caracteres) son lo que aguanta cada hueco del diseño, con margen sobre el texto de hoy. Sin DOM ni Astro.
 import { fotos } from './fotos.js';
+import catalogo from './galeria.json' with { type: 'json' };
 
 export const textos = {
   portada: { l: 'Portada: la frase grande', max: 80, ayuda: 'Va después de «Refrigeración industrial y comercial».' },
@@ -26,6 +27,15 @@ export const servicios = {
 };
 export const servicio = { intro: { l: 'Presentación', max: 220 }, trabajos: { l: 'Trabajos que incluye', max: 90, min: 3, tope: 8, ayuda: 'Uno por línea. En la portada salen los 4 primeros.' } };
 
+export const ALT = { l: 'Qué se ve en la foto', max: 140, ayuda: 'Lo leen Google y las personas que no pueden ver la imagen.' };
+
+// Galería de trabajos (data/galeria.js): las piezas son las del catálogo (galeria.json, fotos y videos) y las fotos que se suben aquí, que
+// el panel recorta a GALERIA (4:5, como la rejilla en el teléfono) y tools/fotos-panel.mjs pasa a public/img/galeria/<id>-<ancho>.*
+export const GALERIA = { w: 1200, h: 1500, anchos: [480, 800, 1200] };
+/** ¿Es una foto subida desde el panel? Su id lo pone el navegador: «n» + la hora en milisegundos. */
+export const nueva = (id) => /^n\d{13}$/.test(id);
+const enCatalogo = new Set(catalogo.piezas.map((p) => p.id));
+
 // listas a las que se les puede agregar y quitar filas. iconos: los dibujos de home/Repuestos.astro
 export const listas = {
   productos: {
@@ -36,6 +46,16 @@ export const listas = {
     l: 'Cursos', uno: 'curso', min: 1, tope: 8, ayuda: 'Salen en la sección de la Academia ARIR.',
     campos: { nombre: { l: 'Nombre', max: 70 }, texto: { l: 'De qué trata', max: 140 } },
   },
+  // cada fila lleva además su id (el archivo), que no se edita
+  galeria: {
+    l: 'Galería de trabajos', uno: 'trabajo', agregar: 'Agregar una foto', min: 6, tope: 20,
+    ayuda: 'El orden es el de la página. Los videos nuevos se los pide a Kindra: hay que prepararlos para la web.',
+    campos: {
+      texto: { l: 'Pie de foto', max: 140, ayuda: 'Sale al abrir la foto o el video.' },
+      alt: ALT,
+      servicio: { l: 'Servicio', ayuda: 'La foto sale también en la página de ese servicio, y lleva a ella.', opciones: { ...servicios, academia: 'Academia ARIR', '': 'Ninguno' } },
+    },
+  },
 };
 
 export const fotosPanel = {
@@ -43,10 +63,9 @@ export const fotosPanel = {
   academia: 'Academia: la clase', academiaSoplete: 'Academia: demostración', academiaSoldadura: 'Academia: práctica',
   administracionA: 'Equipo de administración, izquierda', administracionB: 'Equipo de administración, derecha',
 };
-export const ALT = { l: 'Qué se ve en la foto', max: 140, ayuda: 'Lo leen Google y las personas que no pueden ver la imagen.' };
 /** Dónde queda en el repo la foto que sube el panel (la recorta al tamaño exacto del hueco); tools/fotos-panel.mjs saca de ahí los tamaños. */
-export const rutaFoto = (lugar) => `src/data/fotos-panel/${lugar}.jpg`;
-export const medidas = (lugar) => ({ w: fotos[lugar].w, h: fotos[lugar].h });
+export const rutaFoto = (lugar) => `src/data/${nueva(lugar) ? 'galeria' : 'fotos'}-panel/${lugar}.jpg`;
+export const medidas = (lugar) => (nueva(lugar) ? { w: GALERIA.w, h: GALERIA.h } : { w: fotos[lugar].w, h: fotos[lugar].h });
 
 /** Una línea, sin caracteres de control ni espacios dobles. Lo que no es texto queda vacío. */
 const limpio = (v) => (typeof v === 'string' ? v.normalize('NFC').replace(/[\s\p{Cc}]+/gu, ' ').trim() : '');
@@ -77,9 +96,11 @@ export function revisar(entrada) {
     ...cada(listas, (k, { campos, min, tope, uno }) => {
       const filas = Array.isArray(e[k]) ? e[k] : [];
       if (filas.length < min || filas.length > tope) { errores[k] = `Puede haber de ${min} a ${tope} ${uno}s (hay ${filas.length}).`; return []; }
-      return filas.map((f, i) => cada(campos, (n, c) => campo(`${k}.${i}.${n}`, f?.[n], c)));
+      return filas.map((f, i) => ({ ...(k === 'galeria' && { id: limpio(f?.id) }), ...cada(campos, (n, c) => campo(`${k}.${i}.${n}`, f?.[n], c)) }));
     }),
     fotos: cada(fotosPanel, (k) => campo(`fotos.${k}`, e.fotos?.[k], ALT)),
   };
+  const ids = contenido.galeria.map((g) => g.id);
+  if (ids.some((i) => !enCatalogo.has(i) && !nueva(i)) || new Set(ids).size < ids.length) errores.galeria ??= 'Una de las fotos no llegó bien. Recargue la página y vuelva a hacer el cambio.';
   return { contenido, errores };
 }

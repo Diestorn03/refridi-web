@@ -1,5 +1,5 @@
 {
-  "_fuente": "Lo que Refridi edita desde /panel/ (esquema y topes en panel.js). Lo escribe el Worker (worker/panel.js): a mano, solo con el mismo formato. Origen de cada texto: las etiquetas de site.js y fotos.js, donde se usa.",
+  "_fuente": "Lo que Refridi edita desde /panel/ (esquema y topes en panel.js). Lo escribe el Worker (worker/panel.js): a mano, solo con el mismo formato. Origen de cada texto: las etiquetas de site.js, fotos.js y galeria.json, donde se usa. galeria: el orden de la rejilla; id = una pieza de galeria.json o una foto subida desde el panel (src/data/galeria-panel/<id>.jpg); servicio vacío = sin servicio.",
   "textos": {
     "portada": "garantizamos su operatividad óptima, constante y permanente",
     "nosotros": "Con más de 40 años de experiencia, garantizamos la continuidad operativa y la rentabilidad de su empresa. Nos especializamos en el manejo de toda la cadena de frío, desde proyectos críticos hasta mantenimiento con técnicos acreditados por FONDOIN a nivel nacional.",
@@ -118,5 +118,103 @@
     "administracionB": "Dos integrantes de administración frente al letrero de Refridi, C.A.",
     "calidad": "Técnicos de Refridi resolviendo una tabla de presión y temperatura en la pizarra",
     "sostenibilidad": "Tubería aislada y chillers en una azotea industrial"
-  }
+  },
+  "galeria": [
+    {
+      "id": "cava-racks",
+      "texto": "Cavas, controladores Danfoss y racks de compresores: ingeniería en movimiento.",
+      "alt": "Rack de tres compresores azules bajo una unidad condensadora, en un recorrido por cavas, controladores y equipos de Refridi",
+      "servicio": "especializada"
+    },
+    {
+      "id": "altura",
+      "texto": "Trabajo en altura con casco, arnés y línea de vida sobre los condensadores.",
+      "alt": "Técnico de Refridi con casco y arnés de seguridad sobre los ventiladores de un condensador, con el cielo de fondo",
+      "servicio": "mantenimiento"
+    },
+    {
+      "id": "fenolico",
+      "texto": "Tratamiento fenólico anticorrosivo: cada pieza se recubre antes de volver a armar el equipo.",
+      "alt": "Compresor y tuberías recubiertos de azul durante el armado de una unidad condensadora, en un video del tratamiento fenólico anticorrosivo",
+      "servicio": "restauracion"
+    },
+    {
+      "id": "exhibidor",
+      "texto": "Refrigeración comercial: los exhibidores se revisan en el sitio.",
+      "alt": "Técnico de Refridi con casco revisando un exhibidor refrigerado de supermercado",
+      "servicio": "mantenimiento"
+    },
+    {
+      "id": "pinza-testo",
+      "texto": "Antes de entregar, cada instalación se revisa con instrumentos.",
+      "alt": "Termómetro de pinza testo 115i sujeto a una tubería de cobre junto a una válvula de servicio",
+      "servicio": "diagnostico"
+    },
+    {
+      "id": "manos-expertas",
+      "texto": "Del controlador del chiller a la soldadura de la tubería: manos expertas en cada detalle.",
+      "alt": "Soldadura con soplete de una tubería de cobre, en un recorrido por el controlador de un chiller Carrier, tableros y ductos",
+      "servicio": "instalacion"
+    },
+    {
+      "id": "restauracion-integral",
+      "texto": "Restauración integral: limpieza, reemplazo de componentes y protección anticorrosiva para equipos paralizados.",
+      "alt": "Técnico de Refridi con casco y protección auditiva trabajando en el serpentín abierto de una unidad condensadora",
+      "servicio": "restauracion"
+    },
+    {
+      "id": "refrigeracion-comercial",
+      "texto": "Exhibidores y neveras de supermercado: el frío que mantiene fresca la mercancía.",
+      "alt": "Pasillo de refrigerados de un supermercado, en un recorrido por exhibidores de verduras, frutas y congelados",
+      "servicio": "mantenimiento"
+    },
+    {
+      "id": "supervisor",
+      "texto": "La continuidad de la producción empieza en el tablero: diagnóstico y ajuste de los sistemas eléctricos.",
+      "alt": "Supervisor de Refridi con casco, de espaldas, frente a un tablero de control abierto",
+      "servicio": "diagnostico"
+    },
+    {
+      "id": "unidades",
+      "texto": "Unidades condensadoras y tableros de control para refrigeración comercial.",
+      "alt": "Unidad condensadora azul con su compresor y tuberías de cobre, en un recorrido por unidades y tableros de control",
+      "servicio": "instalacion"
+    },
+    {
+      "id": "diagnostico-camara",
+      "texto": "Diagnóstico con instrumentos dentro de la cámara: primero se mide, después se repara.",
+      "alt": "Manómetro digital conectado con mangueras dentro de una cámara de embutidos",
+      "servicio": "diagnostico"
+    },
+    {
+      "id": "chillers-100tr",
+      "texto": "Chillers de 100 toneladas: corrección de fugas, cambio de filtro y aceite, y medición de amperaje al arrancar.",
+      "alt": "Técnico de Refridi entre los compresores de dos chillers Carrier en una azotea",
+      "servicio": "mantenimiento"
+    },
+    {
+      "id": "academia-simulador",
+      "texto": "Academia ARIR: Buenas Prácticas en Refrigeración, con práctica en simuladores.",
+      "alt": "Demostración en un simulador de refrigeración de la Academia ARIR, con un participante en primer plano",
+      "servicio": "academia"
+    },
+    {
+      "id": "planta",
+      "texto": "Tuberías, compresores y filtros revisados en planta: el aliado del sector productivo.",
+      "alt": "Técnico de Refridi con casco trabajando junto a un compresor, en un recorrido por las tuberías de una planta industrial",
+      "servicio": "especializada"
+    },
+    {
+      "id": "cava-cuarto",
+      "texto": "En la cadena de frío, la temperatura no se negocia: cavas cuarto y unidades condensadoras bajo control.",
+      "alt": "Cava cuarto con estanterías y un evaporador de tres ventiladores, en un recorrido por cavas y unidades condensadoras",
+      "servicio": "instalacion"
+    },
+    {
+      "id": "academia-practica",
+      "texto": "Formación con FONDOIN: teoría en el aula y práctica de soldadura en el taller.",
+      "alt": "Participante con casco azul preparando una tubería de cobre en la práctica de un curso con FONDOIN",
+      "servicio": "academia"
+    }
+  ]
 }

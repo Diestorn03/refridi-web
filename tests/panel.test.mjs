@@ -33,6 +33,12 @@ test('revisar(): limpia, avisa por campo y no deja pasar claves de más', () => 
   assert.deepEqual(malo((c) => { c.servicios.instalacion.trabajos = ['a', 'b', ' ']; }), ['servicios.instalacion.trabajos']);
   assert.deepEqual(malo((c) => { c.productos[1].icono = 'constructor'; }), ['productos.1.icono']);
   assert.deepEqual(malo((c) => { c.cursos = []; }), ['cursos']);
+  assert.deepEqual(malo((c) => { c.galeria[0].servicio = 'otro'; }), ['galeria.0.servicio']);
+  assert.deepEqual(malo((c) => { c.galeria[1].id = 'no-existe'; }), ['galeria']);
+  assert.deepEqual(malo((c) => { c.galeria[1].id = c.galeria[0].id; }), ['galeria'], 'repetida');
+  assert.deepEqual(malo((c) => { c.galeria[1].id = '../x'; }), ['galeria']);
+  assert.deepEqual(malo((c) => { c.galeria.length = 5; }), ['galeria']);
+  assert.deepEqual(malo((c) => { c.galeria.push({ id: 'n0000000000001', texto: 'Nueva', alt: 'Una cava', servicio: '' }); }), []);
   assert.ok(Object.keys(revisar(null).errores).length > 20);
 });
 
@@ -118,14 +124,22 @@ test('guardar: un solo commit con el texto y las fotos, sin pisar a otra persona
   const { id } = await (await pedir(token, { ruta: '/foto/academia', body: jpg('academia') })).json();
   assert.equal(id, sha(jpg('academia')));
 
-  const nuevo = copia((c) => { c.textos.cierre = 'Hablemos hoy.'; });
-  const guardar = (o, mas) => pedir(token, { body: JSON.stringify({ contenido: nuevo, version, fotos: { academia: id }, ...o }), ...mas });
+  // una foto nueva de la galería: 1200 × 1500 (aquí, solo la cabecera de un JPEG de ese tamaño)
+  const nid = 'n0000000000001', cab = Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, 1500 >> 8, 1500 & 255, 1200 >> 8, 1200 & 255, 3, 0, 0, 0, 0, 0, 0]).toString('base64');
+  assert.equal((await pedir(token, { ruta: `/foto/${nid}`, body: jpg('academia') })).status, 400);
+  assert.equal((await pedir(token, { ruta: '/foto/n123', body: cab })).status, 404);
+  const gid = (await (await pedir(token, { ruta: `/foto/${nid}`, body: cab })).json()).id;
+
+  const nuevo = copia((c) => { c.textos.cierre = 'Hablemos hoy.'; c.galeria.unshift({ id: nid, texto: 'Cava nueva', alt: 'Una cava recién instalada', servicio: 'instalacion' }); });
+  const guardar = (o, mas) => pedir(token, { body: JSON.stringify({ contenido: nuevo, version, fotos: { academia: id, [nid]: gid }, ...o }), ...mas });
   assert.equal((await guardar({}, { origin: 'https://otro.example' })).status, 403);
   assert.equal((await guardar({}, { origin: null })).status, 403);
   assert.equal((await pedir(token, { body: 'x' })).status, 400);
   assert.equal((await pedir(token, { body: 'null' })).status, 400);
   assert.equal((await guardar({ fotos: { '../x': id } })).status, 400);
   assert.equal((await guardar({ fotos: { academia: 'x' } })).status, 400);
+  assert.equal((await guardar({ fotos: { academia: id } })).status, 400, 'una pieza nueva sin su foto');
+  assert.equal((await guardar({ fotos: { [nid]: gid, n0000000000002: gid } })).status, 400, 'una foto sin su pieza');
   const malo = await guardar({ contenido: copia((c) => { c.textos.cierre = ''; }) });
   assert.equal(malo.status, 400);
   assert.deepEqual(Object.keys((await malo.json()).errores), ['textos.cierre']);
@@ -134,10 +148,12 @@ test('guardar: un solo commit con el texto y las fotos, sin pisar a otra persona
 
   const bien = await guardar();
   assert.equal(bien.status, 200);
-  assert.deepEqual(git.arbol.tree.map((a) => a.path), ['src/data/contenido.json', rutaFoto('academia')]);
+  assert.deepEqual(git.arbol.tree.map((a) => a.path), ['src/data/contenido.json', rutaFoto('academia'), `src/data/galeria-panel/${nid}.jpg`]);
   assert.deepEqual(JSON.parse(git.texto), { _fuente, ...nuevo });
-  assert.equal(git.mensaje, 'Panel: contenido y fotos (academia)');
-  assert.equal((await bien.json()).version, sha(git.texto), 'la versión nueva sirve para volver a guardar');
+  assert.equal(git.mensaje, `Panel: contenido y fotos (academia, ${nid})`);
+  const v2 = (await bien.json()).version;
+  assert.equal(v2, sha(git.texto), 'la versión nueva sirve para volver a guardar');
+  assert.equal((await guardar({ version: v2, fotos: {} })).status, 200, 'ya guardada, la foto nueva no se vuelve a subir');
   assert.equal((await guardar()).status, 409, 'la vieja, ya no');
 
   mock.restoreAll();
@@ -146,4 +162,9 @@ test('guardar: un solo commit con el texto y las fotos, sin pisar a otra persona
   assert.equal(git.texto, JSON.stringify(contenido));
 });
 
-test('medidas(): el hueco de cada foto', () => assert.deepEqual(medidas('academia'), { w: 960, h: 720 }));
+test('medidas() y rutaFoto(): el hueco y el archivo de cada foto, fija o nueva de la galería', () => {
+  assert.deepEqual(medidas('academia'), { w: 960, h: 720 });
+  assert.deepEqual(medidas('n0000000000001'), { w: 1200, h: 1500 });
+  assert.equal(rutaFoto('academia'), 'src/data/fotos-panel/academia.jpg');
+  assert.equal(rutaFoto('n0000000000001'), 'src/data/galeria-panel/n0000000000001.jpg');
+});

@@ -6,7 +6,8 @@ import * as site from '../src/data/site.js';
 import { fotos } from '../src/data/fotos.js';
 import contenido from '../src/data/contenido.json' with { type: 'json' };
 import { clientes, marcas, sellos } from '../src/data/logos.js';
-import { piezas, piezasDe, reloj } from '../src/data/galeria.js';
+import { piezas, piezasDe, pieza, reloj } from '../src/data/galeria.js';
+import { listas, rutaFoto, nueva } from '../src/data/panel.js';
 
 const { wa, whatsapp, waText, normalizeDemo, services, sectors } = site;
 const pub = (p) => new URL(`../public/${p}`, import.meta.url);
@@ -109,7 +110,8 @@ test('logos del brochure: archivo, nombre y tamaño', () => {
 });
 
 test('galería: archivos, alt, texto, enlace y servicio', () => {
-  assert.ok(piezas.length >= 12 && piezas.length <= 16, `12-16 piezas (${piezas.length})`);
+  const { min, tope } = listas.galeria;
+  assert.ok(piezas.length >= min && piezas.length <= tope, `${min}-${tope} piezas (${piezas.length})`);
   assert.equal(new Set(piezas.map((p) => p.id)).size, piezas.length, 'ids únicos');
   for (const p of piezas) {
     assert.ok(['foto', 'video'].includes(p.tipo), `${p.id}: tipo`);
@@ -119,6 +121,8 @@ test('galería: archivos, alt, texto, enlace y servicio', () => {
     assert.ok(p.servicio === null || p.servicio === 'academia' || site.serviceBySlug(p.servicio), `${p.id}: servicio ${p.servicio}`);
     assert.equal(!!p.destino, p.servicio !== null, `${p.id}: destino`);
     assert.equal(p.archivos.anchos.at(-1), p.w, `${p.id}: el último ancho es el nativo`);
+    // las subidas desde el panel: sus tamaños los saca el build (tools/fotos-panel.mjs), que corre después de npm test
+    if (nueva(p.id)) { assert.ok(existsSync(new URL(`../${rutaFoto(p.id)}`, import.meta.url)), rutaFoto(p.id)); continue; }
     for (const w of p.archivos.anchos) for (const ext of ['avif', 'webp', 'jpg']) assert.ok(existsSync(pub(`${p.archivos.imagen}-${w}.${ext}`)), `${p.archivos.imagen}-${w}.${ext}`);
     if (p.tipo === 'video') {
       assert.ok(existsSync(pub(p.archivos.video)), p.archivos.video);
@@ -126,6 +130,9 @@ test('galería: archivos, alt, texto, enlace y servicio', () => {
     }
   }
   assert.ok(piezasDe('instalacion').length <= 3 && piezasDe('instalacion').every((p) => p.servicio === 'instalacion'));
+  const n = pieza({ id: 'n0000000000001', texto: 'Cava nueva', alt: 'Una cava', servicio: '' });
+  assert.deepEqual([n.tipo, n.img.base, n.img.widths.at(-1), n.r, n.ig, n.servicio, n.destino], ['foto', 'img/galeria/n0000000000001', 1200, 0.8, null, null, null]);
+  assert.equal(pieza({ id: 'altura', texto: 'x', alt: 'y', servicio: 'academia' }).destino.path, '/#academia');
   assert.equal(reloj(10.2), '0:10');
   assert.equal(reloj(59.6), '1:00');
 });

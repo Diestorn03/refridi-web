@@ -56,7 +56,7 @@ El workflow `deploy-cloudflare.yml` construye sin `PUBLIC_DEMO` y con `SITE_URL=
 
 ## Panel
 
-En `/panel/` el cliente cambia textos, servicios, productos, cursos y las 15 fotos fijas de la página, sin programar. Cada guardado es un commit en `main` (`src/data/contenido.json` y, si hay fotos, `src/data/fotos-panel/`) y el deploy publica solo. Si dos personas editan a la vez, la segunda recibe un aviso y no pisa a la primera. Todavía no edita: galería de trabajos, logos, teléfono, correo, horario, mapa ni cotizador.
+En `/panel/` el cliente cambia textos, servicios, productos, cursos, la galería de trabajos y las 15 fotos fijas de la página, sin programar. En la galería ordena, quita y edita el pie, el alt y el servicio de cada pieza, y agrega fotos (el panel las recorta a 4:5); los videos nuevos los preparamos nosotros (`insumos/galeria.py` → `galeria.json`). Cada guardado es un commit en `main` (`src/data/contenido.json` y, si hay fotos, `src/data/fotos-panel/` o `src/data/galeria-panel/`) y el deploy publica solo: `tools/fotos-panel.mjs` saca los tamaños en el build. Si dos personas editan a la vez, la segunda recibe un aviso y no pisa a la primera. Todavía no edita: logos, teléfono, correo, horario, mapa ni cotizador.
 
 Entra quien esté en la lista de correos de Cloudflare Access, con un código que llega a su correo. El Worker vuelve a comprobar esa firma en cada pedido; sin configurar, responde 503. En la vista previa (GitHub Pages) el panel se abre y se prueba, pero no guarda.
 

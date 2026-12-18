@@ -1,5 +1,5 @@
 ---
-/* Panel de edición (Pro Max): textos, servicios, productos, cursos y fotos, sin programar. Los campos, los topes y la validación salen de
+/* Panel de edición (Pro Max): textos, servicios, productos, cursos, galería y fotos, sin programar. Los campos, los topes y la validación salen de
    data/panel.js; guardar pasa por worker/panel.js, que hace un commit y con eso el sitio se publica solo. En producción la ruta está
    detrás de Cloudflare Access (README, «Panel»). En la vista previa (formularioActivo) se puede probar todo, pero no guarda.
    Página suelta, sin Base.astro: ni cabecera, ni pie, ni motor de movimiento. noindex y fuera del sitemap. */
@@ -11,14 +11,17 @@ import '../../styles/base.css';
 import Logo from '../../components/chrome/Logo.astro';
 import Campo from '../../components/panel/Campo.astro';
 import contenido from '../../data/contenido.json';
-import { textos, servicios, servicio, listas, fotosPanel, ALT } from '../../data/panel.js';
+import { textos, servicios, servicio, listas, fotosPanel, ALT, GALERIA } from '../../data/panel.js';
 import { fotos } from '../../data/fotos.js';
+import catalogo from '../../data/galeria.json';
 import { formularioActivo } from '../../data/site.js';
 import { url, asset } from '../../lib/url.js';
 
 const activo = formularioActivo(Astro.site);
 const c = contenido as any;
 const renglones = (max: number) => (max > 100 ? Math.ceil(max / 90) : 1);
+// galería: la miniatura de cada pieza del catálogo y si es video (las subidas desde el panel, en img/galeria/)
+const minis = JSON.stringify(Object.fromEntries(catalogo.piezas.map((p) => [p.id, [asset(`${p.archivos.imagen}-${p.archivos.anchos[0]}.jpg`), p.tipo === 'video']])));
 ---
 <!doctype html>
 <html lang="es-VE" data-palette="marca">
@@ -72,11 +75,13 @@ const renglones = (max: number) => (max > 100 ? Math.ceil(max / 90) : 1);
           {Object.entries(listas).map(([k, l]) => (
             <details name="panel">
               <summary><h2>{l.l}</h2></summary>
-              <div class="cuerpo" data-lista={k}>
+              <div class="cuerpo" data-lista={k} {...(k === 'galeria' && { 'data-minis': minis, 'data-nuevas': asset('img/galeria/') })}>
                 <p class="campo__ayuda">{l.ayuda}</p>
                 <p class="campo__err" id={`${k}-err`}></p>
                 <ol role="list" data-filas></ol>
-                <button class="btn btn--sm btn--linea" type="button" data-agregar>{`Agregar ${l.uno}`}</button>
+                <button class="btn btn--sm btn--linea" type="button" data-agregar>{'agregar' in l ? l.agregar : `Agregar ${l.uno}`}</button>
+                {k === 'galeria' && <input type="file" accept="image/*" aria-label="Foto nueva para la galería" hidden data-archivo />}
+                {k === 'galeria' && <p class="campo__err" id="archivo.galeria-err" role="alert"></p>}
                 <template>
                   <li class="tarjeta">
                     <div class="tarjeta__cab">
@@ -84,6 +89,20 @@ const renglones = (max: number) => (max > 100 ? Math.ceil(max / 90) : 1);
                       <button class="btn btn--sm btn--linea" type="button" data-subir>Subir<span class="sr-only"></span></button>
                       <button class="btn btn--sm btn--linea" type="button" data-quitar>Quitar<span class="sr-only"></span></button>
                     </div>
+                    {k === 'galeria' && (
+                      <Fragment>
+                        <input type="hidden" id={`${k}.#.id`} name={`${k}.#.id`} />
+                        <div class="mini">
+                          <img alt="" loading="lazy" />
+                          <canvas width={GALERIA.w} height={GALERIA.h} role="img" aria-label="La foto nueva, como va a quedar" hidden></canvas>
+                          <span class="mini__video" data-video hidden>Video</span>
+                        </div>
+                        <div class="campo" data-encuadre hidden>
+                          <label for={`encuadre.${k}.#`}>Mover el recorte</label>
+                          <input id={`encuadre.${k}.#`} type="range" min="0" max="100" value="50" />
+                        </div>
+                      </Fragment>
+                    )}
                     {Object.entries(l.campos).map(([n, f]: [string, any]) => <Campo id={`${k}.#.${n}`} c={f} filas={renglones(f.max)} />)}
                   </li>
                 </template>
@@ -100,7 +119,7 @@ const renglones = (max: number) => (max > 100 ? Math.ceil(max / 90) : 1);
                   <section class="tarjeta" aria-label={nombre} data-foto={l}>
                     <h3>{nombre}</h3>
                     <img src={asset(`${f.base}-${f.widths[0]}.jpg`)} alt="" width={f.w} height={f.h} loading="lazy" style={`aspect-ratio: ${f.w} / ${f.h}`} />
-                    <canvas width={f.w} height={f.h} role="img" aria-label="La foto nueva, como va a quedar" hidden></canvas>
+                    <canvas width={f.w} height={f.h} role="img" aria-label="La foto nueva, como va a quedar" hidden data-lienzo={l}></canvas>
                     <div class="campo" data-encuadre hidden>
                       <label for={`encuadre.${l}`}>Mover el recorte</label>
                       <input id={`encuadre.${l}`} type="range" min="0" max="100" value="50" />
@@ -125,7 +144,7 @@ const renglones = (max: number) => (max > 100 ? Math.ceil(max / 90) : 1);
 
     <script>
       import contenido from '../../data/contenido.json';
-      import { revisar, servicios, listas, medidas } from '../../data/panel.js';
+      import { revisar, servicios, listas, medidas, GALERIA } from '../../data/panel.js';
 
       type Filas = Record<string, string>[];
       const form = document.querySelector<HTMLFormElement>('#panel')!;
@@ -139,7 +158,29 @@ const renglones = (max: number) => (max > 100 ? Math.ceil(max / 90) : 1);
       const error = (t = '') => { const p = $('[data-error]'); p.textContent = t; p.hidden = !t; if (t) p.scrollIntoView({ block: 'center' }); };
       const tocar = () => { cambios = true; estado('Cambios sin guardar'); if (intentado) marcar(revisar(leer()).errores); };
 
-      /* ---------- productos y cursos: filas que se agregan, se quitan y suben ---------- */
+      /* ---------- fotos nuevas: se recortan aquí al tamaño exacto (w × h del lienzo) y se suben al guardar ---------- */
+      type Nueva = { bmp: ImageBitmap; p: number; id?: string }; // p: dónde va el recorte (0-1) · id: el blob ya subido
+      const nuevas = new Map<string, Nueva>(); // clave: el lugar de la foto fija o el id de la foto nueva de la galería
+      const encuadrar = (lienzo: HTMLCanvasElement, n: Nueva) => {
+        const { width: w, height: h } = lienzo, e = Math.max(w / n.bmp.width, h / n.bmp.height), x = lienzo.getContext('2d')!;
+        x.fillStyle = '#fff'; // un PNG con transparencia
+        x.fillRect(0, 0, w, h);
+        x.drawImage(n.bmp, (w - n.bmp.width * e) * n.p, (h - n.bmp.height * e) * n.p, n.bmp.width * e, n.bmp.height * e);
+      };
+      const justa = (b: ImageBitmap, w: number, h: number) => { const e = Math.max(w / b.width, h / b.height); return Math.abs(b.width * e - w) < 2 && Math.abs(b.height * e - h) < 2; };
+      async function abrir(f: File, w: number, h: number, aviso: HTMLElement) {
+        aviso.textContent = '';
+        try {
+          const bmp = await createImageBitmap(f);
+          if (Math.max(w / bmp.width, h / bmp.height) <= 2) return bmp;
+          aviso.textContent = `Esta foto es muy pequeña (${bmp.width} × ${bmp.height}) y se vería borrosa. Use una de al menos ${Math.ceil(w / 2)} × ${Math.ceil(h / 2)}.`;
+          bmp.close();
+        } catch { aviso.textContent = 'No se pudo abrir esta foto. Guárdela como JPG o PNG y vuelva a elegirla.'; }
+        return null;
+      }
+      const soltar = (l?: string) => { if (l) { nuevas.get(l)?.bmp.close(); nuevas.delete(l); } };
+
+      /* ---------- productos, cursos y galería: filas que se agregan, se quitan y suben ---------- */
       const caja = (k: string) => $(`[data-lista="${k}"]`);
       const filas = (k: string): Filas => [...$('[data-filas]', caja(k)).children].map((li) =>
         Object.fromEntries([...li.querySelectorAll<HTMLInputElement>('[name]')].map((e) => [e.name.split('.')[2], e.value])));
@@ -155,16 +196,56 @@ const renglones = (max: number) => (max > 100 ? Math.ceil(max / 90) : 1);
           $<HTMLButtonElement>('[data-quitar]', li).hidden = datos.length <= min;
         });
         $<HTMLButtonElement>('[data-agregar]', c).hidden = datos.length >= tope;
+        if (k === 'galeria') [...$('[data-filas]', c).children].forEach(mini);
       }
+
+      // galería: la miniatura de la pieza, o el lienzo con el recorte si la foto es nueva y no se ha guardado
+      const gal = caja('galeria'), minis: Record<string, [string, boolean]> = JSON.parse(gal.dataset.minis!);
+      const idDe = (li: Element) => $<HTMLInputElement>('[name$=".id"]', li).value;
+      function mini(li: Element) {
+        const gid = idDe(li), n = nuevas.get(gid), lienzo = $<HTMLCanvasElement>('canvas', li), [src, video] = minis[gid] ?? [`${gal.dataset.nuevas}${gid}-480.jpg`, false];
+        $('img', li).hidden = !!n;
+        lienzo.hidden = !n;
+        lienzo.dataset.lienzo = gid;
+        $('[data-video]', li).hidden = !video;
+        $('[data-encuadre]', li).hidden = !n || justa(n.bmp, GALERIA.w, GALERIA.h);
+        if (n) { $<HTMLInputElement>('[type=range]', li).value = String(n.p * 100); encuadrar(lienzo, n); }
+        else $<HTMLImageElement>('img', li).src = src;
+      }
+      gal.addEventListener('input', (e) => {
+        const r = e.target as HTMLInputElement, li = r.closest('li');
+        if (r.type !== 'range' || !li) return;
+        const n = nuevas.get(idDe(li))!;
+        n.p = +r.value / 100;
+        n.id = undefined; // cambió: hay que volver a subirla
+        encuadrar($<HTMLCanvasElement>('canvas', li), n);
+      });
+      const archivoGal = $<HTMLInputElement>('[data-archivo]', gal);
+      archivoGal.addEventListener('change', async () => {
+        const f = archivoGal.files?.[0];
+        archivoGal.value = '';
+        if (!f) return;
+        const bmp = await abrir(f, GALERIA.w, GALERIA.h, id('archivo.galeria-err'));
+        if (!bmp) return $('[data-agregar]', gal).focus();
+        const nid = `n${Date.now()}`, d = filas('galeria');
+        nuevas.set(nid, { bmp, p: 0.5 });
+        d.push({ id: nid, texto: '', alt: '', servicio: '' });
+        pintar('galeria', d);
+        $('h3', $('[data-filas]', gal).lastElementChild!).focus();
+        tocar();
+        estado('Foto agregada: escriba el pie y qué se ve en ella');
+      });
       for (const k of Object.keys(listas) as (keyof typeof listas)[]) {
         caja(k).addEventListener('click', (e) => {
           const b = (e.target as Element).closest('button');
           if (!b) return;
           const d = filas(k), i = [...$('[data-filas]', caja(k)).children].indexOf(b.closest('li')!);
           let foco = i;
-          if ('agregar' in b.dataset) foco = d.push('icono' in listas[k].campos ? { icono: 'otro' } : {}) - 1;
-          else if ('subir' in b.dataset) d.splice(foco = i - 1, 0, ...d.splice(i, 1));
-          else { if (!confirm(`¿Quitar «${d[i].nombre || `${listas[k].uno} ${i + 1}`}»?`)) return; d.splice(i, 1); foco = Math.max(0, i - 1); }
+          if ('agregar' in b.dataset) {
+            if (k === 'galeria') return archivoGal.click(); // la fila se crea cuando llega la foto
+            foco = d.push('icono' in listas[k].campos ? { icono: 'otro' } : {}) - 1;
+          } else if ('subir' in b.dataset) d.splice(foco = i - 1, 0, ...d.splice(i, 1));
+          else { if (!confirm(`¿Quitar «${d[i].nombre || d[i].texto || `${listas[k].uno} ${i + 1}`}»?`)) return; soltar(d.splice(i, 1)[0].id); foco = Math.max(0, i - 1); }
           pintar(k, d);
           $('h3', $('[data-filas]', caja(k)).children[foco]).focus();
           tocar();
@@ -183,7 +264,7 @@ const renglones = (max: number) => (max > 100 ? Math.ceil(max / 90) : 1);
       }
       const grupo = (g: string) => Object.fromEntries([...form.querySelectorAll<HTMLTextAreaElement>(`[name^="${g}."]`)].map((e) => [e.name.split('.')[1], e.value]));
       const leer = () => ({
-        textos: grupo('textos'), fotos: grupo('fotos'), productos: filas('productos'), cursos: filas('cursos'),
+        textos: grupo('textos'), fotos: grupo('fotos'), ...Object.fromEntries(Object.keys(listas).map((k) => [k, filas(k)])),
         servicios: Object.fromEntries(Object.keys(servicios).map((s) => [s, { intro: id(`servicios.${s}.intro`).value, trabajos: id(`servicios.${s}.trabajos`).value.split('\n') }])),
       });
       function marcar(errores: Record<string, string>) {
@@ -194,44 +275,30 @@ const renglones = (max: number) => (max > 100 ? Math.ceil(max / 90) : 1);
         });
       }
 
-      /* ---------- fotos: se recortan aquí al tamaño exacto del hueco ---------- */
-      type Nueva = { bmp: ImageBitmap; id?: string };
-      const nuevas = new Map<string, Nueva>();
+      /* ---------- fotos fijas: se cambia la de cada hueco ---------- */
       for (const s of form.querySelectorAll<HTMLElement>('[data-foto]')) {
         const l = s.dataset.foto!, { w, h } = medidas(l as any);
         const lienzo = $<HTMLCanvasElement>('canvas', s), rango = $<HTMLInputElement>('[type=range]', s), archivo = $<HTMLInputElement>('[type=file]', s);
         const ver = (si: boolean) => { $('img', s).hidden = si; lienzo.hidden = !si; $('[data-dejar]', s).hidden = !si; if (!si) $('[data-encuadre]', s).hidden = true; };
-        const dibujar = () => {
-          const n = nuevas.get(l)!, e = Math.max(w / n.bmp.width, h / n.bmp.height), p = +rango.value / 100, x = lienzo.getContext('2d')!;
-          n.id = undefined; // cambió: hay que volver a subirla
-          x.fillStyle = '#fff'; // un PNG con transparencia
-          x.fillRect(0, 0, w, h);
-          x.drawImage(n.bmp, (w - n.bmp.width * e) * p, (h - n.bmp.height * e) * p, n.bmp.width * e, n.bmp.height * e);
-        };
         archivo.addEventListener('change', async () => {
-          const f = archivo.files?.[0], aviso = id(`archivo.${l}-err`);
+          const f = archivo.files?.[0];
           if (!f) return;
-          aviso.textContent = '';
-          try {
-            const bmp = await createImageBitmap(f), e = Math.max(w / bmp.width, h / bmp.height);
-            if (e > 2) { aviso.textContent = `Esta foto es muy pequeña (${bmp.width} × ${bmp.height}) y se vería borrosa. Use una de al menos ${Math.ceil(w / 2)} × ${Math.ceil(h / 2)}.`; archivo.value = ''; return; }
-            nuevas.get(l)?.bmp.close();
-            nuevas.set(l, { bmp });
-            rango.value = '50';
-            dibujar();
-            ver(true);
-            $('[data-encuadre]', s).hidden = Math.abs(bmp.width * e - w) < 2 && Math.abs(bmp.height * e - h) < 2;
-            tocar();
-            estado('Foto cambiada: revise también qué se ve en ella');
-          } catch {
-            aviso.textContent = 'No se pudo abrir esta foto. Guárdela como JPG o PNG y vuelva a elegirla.';
-            archivo.value = '';
-          }
+          const bmp = await abrir(f, w, h, id(`archivo.${l}-err`));
+          if (!bmp) { archivo.value = ''; return; }
+          soltar(l);
+          const n = { bmp, p: 0.5 };
+          nuevas.set(l, n);
+          rango.value = '50';
+          encuadrar(lienzo, n);
+          ver(true);
+          $('[data-encuadre]', s).hidden = justa(bmp, w, h);
+          tocar();
+          estado('Foto cambiada: revise también qué se ve en ella');
         });
-        rango.addEventListener('input', dibujar);
-        $('[data-dejar]', s).addEventListener('click', () => { nuevas.get(l)?.bmp.close(); nuevas.delete(l); archivo.value = ''; ver(false); archivo.focus(); });
+        rango.addEventListener('input', () => { const n = nuevas.get(l)!; n.p = +rango.value / 100; n.id = undefined; encuadrar(lienzo, n); });
+        $('[data-dejar]', s).addEventListener('click', () => { soltar(l); archivo.value = ''; ver(false); archivo.focus(); });
       }
-      const base64 = (l: string) => new Promise<string>((ok, no) => $<HTMLCanvasElement>(`[data-foto="${l}"] canvas`).toBlob((b) => {
+      const base64 = (l: string) => new Promise<string>((ok, no) => $<HTMLCanvasElement>(`canvas[data-lienzo="${l}"]`).toBlob((b) => {
         if (!b) return no(new Error('toBlob'));
         const r = new FileReader();
         r.onload = () => ok((r.result as string).split(',')[1]);
@@ -344,6 +411,10 @@ const renglones = (max: number) => (max > 100 ? Math.ceil(max / 90) : 1);
       .campo [type='file'] { width: 100%; font-size: var(--step--1); color: var(--muted); }
       .campo [type='file']::file-selector-button { min-height: var(--tap); margin-right: 12px; padding: 0 1rem; background: none; border: 1px solid var(--line); border-radius: var(--radius); font: inherit; font-weight: 600; color: var(--link); cursor: pointer; }
       .fotos { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+      .mini { position: relative; justify-self: start; }
+      .mini :is(img, canvas) { display: block; width: auto; max-width: 100%; height: 200px; object-fit: cover; border-radius: var(--radius); background: var(--surface); }
+      .mini :is(img, canvas, span)[hidden] { display: none; }
+      .mini__video { position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: var(--radius); background: rgb(0 0 0 / 0.7); color: #fff; font-size: var(--step--1); font-weight: 600; }
       .fotos :is(img, canvas) { width: 100%; height: auto; border-radius: var(--radius); background: var(--surface); }
       .fotos :is(img, canvas)[hidden] { display: none; }
       .pie { display: flex; gap: 24px; margin-top: 32px; }
