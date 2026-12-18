@@ -32,6 +32,7 @@ Probarlo en local, con el Worker de verdad (no pide cuenta de Cloudflare):
 
 ```bash
 npm run build                                   # sin PUBLIC_DEMO: el formulario envía
+echo 'CONTACTO_PARA="prueba@example.com"' > .dev.vars   # el destino (en Cloudflare es un secreto)
 npx wrangler@4.156.0 dev --port 8787            # http://localhost:8787
 ```
 
@@ -43,7 +44,7 @@ El workflow `deploy-cloudflare.yml` construye sin `PUBLIC_DEMO` y con `SITE_URL=
 
 1. **Correo y cuentas a nombre de Refridi**: un Gmail de la empresa, y con él la cuenta de **NIC.ve** (documento: el RIF de Refridi, C.A.) y la de **Cloudflare** (plan Free), las dos con verificación en dos pasos si la ofrecen. Diego entra a Cloudflare como miembro (Manage Account → Members → Invite, rol Administrator).
 2. **Dominio**: en NIC.ve, registrar `refridi.com.ve`. Quien hace el registro queda como titular, y pasarlo después a otro cuesta una transferencia: por eso se hace desde la cuenta de Refridi. La reserva dura 5 días sin pagar; el registro, 1 año. En Cloudflare, Add a domain → `refridi.com.ve` → Free → da 2 servidores de nombres, que se ponen como DNS del dominio en NIC.ve. Esperar a que Cloudflare marque la zona como Active (de horas a 1-2 días).
-3. **Email Routing**: en la zona, Email → Email Routing → Enable (agrega sus MX y el SPF; si el dominio ya recibe correo en otro servicio, NO activarlo sin hablarlo: reemplaza esos MX). Destination addresses → agregar el buzón que recibe el formulario (hoy `refridionline@gmail.com`, POR CONFIRMAR) y abrir el enlace de verificación que llega a ese buzón. Si el destino cambia: `CONTACTO_PARA` y `destination_address` en `wrangler.jsonc`, los dos.
+3. **Email Routing**: en la zona, Email → Email Routing → Enable (agrega sus MX y el SPF; si el dominio ya recibe correo en otro servicio, NO activarlo sin hablarlo: reemplaza esos MX). Routing rules → `contacto@refridi.com.ve` → Send to → el Gmail de Refridi Web, y abrir el enlace de verificación que llega a ese buzón. Ese mismo Gmail recibe el formulario: Workers & Pages → `refridi-web` → Settings → Variables and Secrets → Add → **Secret** `CONTACTO_PARA` con la dirección (después del primer deploy). No va en el repo: es la cuenta que administra el dominio.
 4. **Token y cuenta**: My Profile → API Tokens → Create Token → plantilla **Edit Cloudflare Workers** → Account Resources: la cuenta de Refridi; Zone Resources: `refridi.com.ve` → crear y copiar. El Account ID está en la portada de la cuenta (Workers & Pages, columna derecha).
 5. **GitHub** (Settings → Secrets and variables → Actions): secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`; variable `CLOUDFLARE_DEPLOY` = `on`. Después, Actions → "Deploy a Cloudflare (producción)" → Run workflow. Desde ahí, cada push a `main` prueba, construye y publica solo.
 6. **Dominio en el Worker**: lo conecta el propio deploy (`routes` en `wrangler.jsonc`: registro DNS y certificado). Si el primero falla por permisos en ese paso, agregar al token Zone → DNS → Edit. Para `www`: Rules → Redirect Rules → plantilla "Redirect from WWW to root" (el canonical es sin www).
@@ -113,7 +114,7 @@ Para apagarla: borrar la variable y volver a publicar. En local: `PUBLIC_CF_ANAL
 | Q21 | Personas en las fotos | Hero, #nosotros, #calidad, Academia, #contacto (administración) y 1 ficha muestran personas: marcadas en `src/data/fotos.js`; en #trabajos y "En obra" de las fichas, casi todas las piezas (`src/data/galeria.json`) |
 | Q22 | Pin de Google Maps | Enlace de búsqueda por dirección |
 | Q25 | ¿Fotos reales o hechas con IA? Dos del brochure (portada y chillers) traen la marca de agua de Gemini | Recortadas sin la marca, en el hero, la ficha de proyectos y #calidad |
-| — | Buzón que recibe el formulario de contacto | Un Gmail nuevo que crea el equipo (ronda 1), al que también reenvía `contacto@refridi.com.ve`. Mientras no exista, `refridionline@gmail.com` en `wrangler.jsonc` |
+| — | Buzón que recibe el formulario de contacto | El Gmail de Refridi Web que crea el equipo (2026-12-18), al que también reenvía `contacto@refridi.com.ve`. Va como secreto `CONTACTO_PARA` en Cloudflare, no en el repo |
 | — | Capital social suscrito y pagado (aviso legal, Código de Comercio art. 225) | `legal.capital = null`: marcado en la vista previa, omitido en producción |
 | — | Tienda de Mercado Libre | `social.mercadolibre = null`: sin "Tienda" ni enlaces a Mercado Libre |
 | — | Revisión de /aviso-legal/ y /privacidad/ por el cliente o su abogado | Publicadas como `[redactado]` |

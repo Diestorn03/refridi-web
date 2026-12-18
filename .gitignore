@@ -16,5 +16,6 @@ PREPARACION.md
 docs/*
 !docs/QA-PROPUESTA.md
 
-# wrangler dev (correos de prueba, estado local)
+# wrangler dev (correos de prueba, estado local, secretos locales)
 .wrangler/
+.dev.vars

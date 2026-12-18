@@ -13,19 +13,20 @@
     // la 404 del sitio, con estado 404 (sin esto, un 404 vacío)
     "not_found_handling": "404-page"
   },
-  // Remitente y destino del correo del formulario. El remitente es del dominio con Email Routing (solo se puede enviar desde él); el
-  // destino tiene que estar verificado en Email Routing y ser el mismo destination_address de CORREO (cambiar los dos juntos).
+  // Remitente del correo del formulario: del dominio con Email Routing (solo se puede enviar desde él). El destino, CONTACTO_PARA, es un
+  // secreto de Cloudflare (el Gmail que administra el dominio no va en el repo público): `npx wrangler secret put CONTACTO_PARA`, y tiene
+  // que estar verificado en Email Routing. Sin él, el formulario responde 503. En `wrangler dev`, en .dev.vars (ignorado por git).
   "vars": {
     "CONTACTO_DE": "formulario@refridi.com.ve",
-    "CONTACTO_PARA": "refridionline@gmail.com", // POR CONFIRMAR: hoy el correo público de site.js (contact.email, Q15)
     // Panel (README, «Panel»): vacíos = cerrado (503). Ninguno es secreto; el token va aparte: `npx wrangler secret put GITHUB_TOKEN`
     "ACCESS_EQUIPO": "", // <equipo>.cloudflareaccess.com
     "ACCESS_AUD": "", // Application Audience (AUD) Tag de la aplicación de Access
     "GITHUB_REPO": "Diestorn03/refridi-web"
   },
-  // Email Routing: el Worker manda el formulario a este destino verificado, sin onboarding de Email Sending y gratis en el plan Free. Sin
-  // la clave de primer nivel "addresses": wrangler sincronizaría reglas de Email Routing al publicar y el token del deploy no tiene ese permiso
-  "send_email": [{ "name": "CORREO", "destination_address": "refridionline@gmail.com" }],
+  // Email Routing: el Worker manda el formulario a CONTACTO_PARA. Sin destination_address solo puede enviar a direcciones verificadas en
+  // Email Routing, sin onboarding de Email Sending y gratis en el plan Free. Sin la clave de primer nivel "addresses": wrangler
+  // sincronizaría reglas de Email Routing al publicar y el token del deploy no tiene ese permiso
+  "send_email": [{ "name": "CORREO" }],
   // solo el dominio propio: sin copia en refridi-web.<subdominio>.workers.dev ni URLs de vista previa (la vista previa es GitHub Pages)
   "workers_dev": false,
   // el deploy conecta el dominio al Worker (registro DNS y certificado). Necesita la zona activa en Cloudflare

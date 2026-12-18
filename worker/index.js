@@ -1,7 +1,7 @@
 // Worker del sitio en Cloudflare (wrangler.jsonc). Solo corre para /api/* (assets.run_worker_first): las páginas y archivos de dist/ se
 // sirven sin pasar por aquí. POST /api/contacto recibe el formulario de #contacto (components/home/Contacto.astro), lo valida con las
-// mismas reglas que el navegador (src/data/contacto.js) y lo manda por correo con Email Routing (binding CORREO, restringido al destino
-// verificado). Sin claves ni servicios externos.
+// mismas reglas que el navegador (src/data/contacto.js) y lo manda por correo con Email Routing (binding CORREO: solo a direcciones
+// verificadas; el destino es el secreto CONTACTO_PARA). Sin claves ni servicios externos.
 // Dos clientes: con JS, el formulario manda `Accept: application/json` y recibe JSON; sin JS es un POST normal y la respuesta es un 303 a
 // /contacto/recibido/ o /contacto/no-enviado/. El cuerpo es el mismo en los dos (application/x-www-form-urlencoded).
 // /api/panel: el panel de edición (worker/panel.js).
