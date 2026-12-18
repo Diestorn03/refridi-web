@@ -4,8 +4,8 @@ name: Deploy a Cloudflare (producción)
 # (wrangler.jsonc, worker/index.js). Build de producción: sin PUBLIC_DEMO (indexable, canonical y sitemap) y sin PAGES_BASE (en la raíz).
 # Solo corre si la variable del repo CLOUDFLARE_DEPLOY vale "on" (Settings → Secrets and variables → Actions → Variables). Sin ella, el job
 # se salta (no falla) y queda solo la vista previa de GitHub Pages (deploy.yml).
-# Necesita los secretos CLOUDFLARE_API_TOKEN (token con la plantilla "Edit Cloudflare Workers", acotado a la cuenta y a la zona
-# refridi.com.ve) y CLOUDFLARE_ACCOUNT_ID. Pasos en Cloudflare: README, «Deploy a Cloudflare».
+# Necesita los secretos CLOUDFLARE_API_TOKEN (token con la plantilla "Edit Cloudflare Workers", más Zone → DNS → Edit,
+# acotado a la cuenta y a sus zonas) y CLOUDFLARE_ACCOUNT_ID. Pasos en Cloudflare: README, «Deploy a Cloudflare».
 # Acciones fijadas por SHA (las mismas de deploy.yml) y wrangler con versión exacta: los pasos de Cloudflare corren con su token.
 
 on:

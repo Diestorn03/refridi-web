@@ -27,9 +27,10 @@
   // Email Routing, sin onboarding de Email Sending y gratis en el plan Free. Sin la clave de primer nivel "addresses": wrangler
   // sincronizaría reglas de Email Routing al publicar y el token del deploy no tiene ese permiso
   "send_email": [{ "name": "CORREO" }],
-  // solo el dominio propio: sin copia en refridi-web.<subdominio>.workers.dev ni URLs de vista previa (la vista previa es GitHub Pages)
-  "workers_dev": false,
+  // Mientras la zona refridi.com.ve no esté Active, el sitio sale en refridi-web.<subdominio>.workers.dev. Cuando lo esté: "workers_dev"
+  // en false (solo el dominio propio, sin copia en workers.dev) y descomentar "routes" (README, «Deploy a Cloudflare», paso 6)
+  "workers_dev": true,
   // el deploy conecta el dominio al Worker (registro DNS y certificado). Necesita la zona activa en Cloudflare
-  "routes": [{ "pattern": "refridi.com.ve", "custom_domain": true }],
+  // "routes": [{ "pattern": "refridi.com.ve", "custom_domain": true }],
   "preview_urls": false
 }
