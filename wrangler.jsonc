@@ -1,4 +1,5 @@
-// Cloudflare Workers con static assets: sirve dist/ tal cual y worker/index.js atiende solo /api/* (el formulario de #contacto → correo, y el panel).
+// Cloudflare Workers con static assets: sirve dist/ tal cual y worker/index.js atiende /api/* (el formulario de #contacto → correo, y el panel)
+// y /video/* (los videos por partes, como los pide iOS).
 // Lo publica .github/workflows/deploy-cloudflare.yml (`wrangler deploy`, solo con la variable del repo CLOUDFLARE_DEPLOY=on).
 // Pasos en Cloudflare: README, «Deploy a Cloudflare».
 {
@@ -8,8 +9,8 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // el Worker corre antes que los archivos solo en /api/*; el resto de las rutas son los archivos de dist/
-    "run_worker_first": ["/api/*"],
+    // el Worker corre antes que los archivos solo en estas rutas; el resto son los archivos de dist/
+    "run_worker_first": ["/api/*", "/video/*"],
     // la 404 del sitio, con estado 404 (sin esto, un 404 vacío)
     "not_found_handling": "404-page"
   },
@@ -18,17 +19,15 @@
   // que estar verificado en Email Routing. Sin él, el formulario responde 503. En `wrangler dev`, en .dev.vars (ignorado por git).
   "vars": {
     "CONTACTO_DE": "formulario@refridi.com.ve",
-    // Panel (README, «Panel»): vacíos = cerrado (503). Ninguno es secreto; el token va aparte: `npx wrangler secret put GITHUB_TOKEN`
-    "ACCESS_EQUIPO": "", // <equipo>.cloudflareaccess.com
-    "ACCESS_AUD": "", // Application Audience (AUD) Tag de la aplicación de Access
+    // Panel (README, «Panel»): el repo donde guarda. La clave (PANEL_CLAVE) y el token (GITHUB_TOKEN) son secretos; sin ellos, cerrado (503)
     "GITHUB_REPO": "Diestorn03/refridi-web"
   },
   // Email Routing: el Worker manda el formulario a CONTACTO_PARA. Sin destination_address solo puede enviar a direcciones verificadas en
   // Email Routing, sin onboarding de Email Sending y gratis en el plan Free. Sin la clave de primer nivel "addresses": wrangler
   // sincronizaría reglas de Email Routing al publicar y el token del deploy no tiene ese permiso
   "send_email": [{ "name": "CORREO" }],
-  // Mientras la zona refridi.com.ve no esté Active, el sitio sale en refridi-web.<subdominio>.workers.dev. Cuando lo esté: "workers_dev"
-  // en false (solo el dominio propio, sin copia en workers.dev) y descomentar "routes" (README, «Deploy a Cloudflare», paso 6)
+  // Mientras la zona refridi.com.ve no esté Active, el sitio sale en refridi-web.<subdominio>.workers.dev. Cuando lo esté: README,
+  // «Deploy a Cloudflare», paso 6, en dos commits (primero "routes"; "workers_dev" en false, cuando el dominio ya responda)
   "workers_dev": true,
   // el deploy conecta el dominio al Worker (registro DNS y certificado). Necesita la zona activa en Cloudflare
   // "routes": [{ "pattern": "refridi.com.ve", "custom_domain": true }],

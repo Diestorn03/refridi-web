@@ -108,7 +108,7 @@ const redes = [
 </script>
 
 <style>
-  .pie { background: var(--bg-img) var(--bg); color: var(--fg); padding-block: clamp(56px, 7vw, 96px) max(24px, env(safe-area-inset-bottom)); view-timeline: --pie block; }
+  .pie { margin-top: -1px; /* sin raya clara entre el pie y la sección de arriba */ background: var(--bg-img) var(--bg); color: var(--fg); padding-block: clamp(56px, 7vw, 96px) max(24px, env(safe-area-inset-bottom)); view-timeline: --pie block; }
 
   .pie__grid { display: grid; gap: 40px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); }
   @media (min-width: 1100px) { .pie__grid { grid-template-columns: 1.3fr 1fr 1.15fr 1fr 1fr; } }

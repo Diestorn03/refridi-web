@@ -130,10 +130,12 @@ const filas = [
             <p><strong>No pudimos enviar su mensaje.</strong> <span data-r-error></span> Puede enviarlo por WhatsApp, ya redactado:</p>
             <Button href={wa('servicios', text)} size="sm" icon="whatsapp" iconPosition="start" data-r-wa>Enviar por WhatsApp</Button>
           </div>
-          <div class="form__r form__r--vista" data-r="vista" hidden>
-            <p><strong>Vista previa:</strong> el formulario se activa al publicar en refridi.com.ve. Mientras tanto, envíenos su mensaje por WhatsApp:</p>
-            <Button href={wa('servicios', text)} size="sm" icon="whatsapp" iconPosition="start" data-r-wa>Enviar por WhatsApp</Button>
-          </div>
+          {!activo && (
+            <div class="form__r form__r--vista" data-r="vista" hidden>
+              <p><strong>Vista previa:</strong> el formulario se activa al publicar en refridi.com.ve. Mientras tanto, envíenos su mensaje por WhatsApp:</p>
+              <Button href={wa('servicios', text)} size="sm" icon="whatsapp" iconPosition="start" data-r-wa>Enviar por WhatsApp</Button>
+            </div>
+          )}
         </div>
       </div>
     </form>
@@ -167,7 +169,6 @@ const filas = [
 <script>
   import '../../scripts/contrae.js';
   import { onPage } from '../../scripts/engine.js';
-  import { wa } from '../../data/site.js';
   import { revisar, mensajeWa } from '../../data/contacto.js';
 
   // Formulario: valida con las reglas del Worker, envía con fetch y muestra el resultado. Sin data-form="api" (vista previa) no envía nada.
@@ -193,7 +194,9 @@ const filas = [
     };
     const mostrar = (r: string, datos?: Record<string, string>, error = '') => {
       form.querySelectorAll<HTMLElement>('[data-r]').forEach((p) => (p.hidden = p.dataset.r !== r));
-      if (datos) form.querySelectorAll<HTMLAnchorElement>('[data-r-wa]').forEach((a) => (a.href = wa('servicios', mensajeWa(datos))));
+      // el número sale del propio enlace: wa() de site.js traería al navegador contenido.json entero, y lo que crezca en el panel
+      // acabaría pasando el tope de JS y frenando la publicación
+      if (datos) form.querySelectorAll<HTMLAnchorElement>('[data-r-wa]').forEach((a) => (a.href = `${a.href.split('?')[0]}?text=${encodeURIComponent(mensajeWa(datos))}`));
       form.querySelector('[data-r-error]')!.textContent = error;
     };
     // tras el primer intento, los avisos se corrigen mientras escribe
@@ -237,7 +240,7 @@ const filas = [
 
   .contacto__datos { margin: 0; border-top: 1px solid var(--line); }
   .contacto__datos > div {
-    display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 4px 16px; align-items: baseline;
+    display: grid; grid-template-columns: clamp(7rem, 10vw, 8.5rem) minmax(0, 1fr); gap: 4px 16px; align-items: baseline;
     position: relative; padding-block: 14px;
   }
   /* la regla inferior es un ::after (no border) para poder tenderla con scale */

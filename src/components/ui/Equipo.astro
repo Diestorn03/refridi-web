@@ -54,13 +54,13 @@ const plano = (cx: number, n: string) => {
 ---
 <div class={`uc-caja uc-caja--${encuadre}`} style={`aspect-ratio:${VW}/${VH};--aletas:url(#${aletas})`} aria-hidden="true">
   <div class="uc-marco" style={marco}>
-    <!-- losa -->
+    {/* losa */}
     <div {...capa('losa')}><svg {...lienzo('losa')}>
       <polygon class="uc__losa-top" points="238,250 584.4,450 376.6,570 30.2,370" />
       <polygon class="uc__losa-a" points="30.2,370 376.6,570 376.6,584 30.2,384" />
       <polygon class="uc__losa-b" points="376.6,570 584.4,450 584.4,464 376.6,584" />
     </svg>{rotulos.losa && <span class="chip chip--losa">{rotulos.losa}</span>}</div>
-    <!-- base (fija): el hueco del gabinete con el compresor dentro; la silueta, DEBAJO de las piezas (al separarse no las cruza) -->
+    {/* base (fija): el hueco del gabinete con el compresor dentro; la silueta, DEBAJO de las piezas (al separarse no las cruza) */}
     <svg {...capa('base', false)}>
       <defs><pattern id={aletas} width="5" height="8" patternUnits="userSpaceOnUse"><path class="uc__aleta" d="M2.5 0V8" /></pattern></defs>
       <polygon class="uc__interior" points="64.8,150 238,50 549.8,230 549.8,450 376.6,550 376.6,330" />
@@ -68,14 +68,14 @@ const plano = (cx: number, n: string) => {
       <ellipse class="uc__comp-top" cx="367.9" cy="239" rx="49" ry="28.3" />
       <path class="uc__silueta" d={SILUETA} />
     </svg>
-    <!-- tapa -->
+    {/* tapa */}
     <div {...capa('tapa')}><svg {...lienzo('tapa')}>
       <g transform="matrix(.866 .5 .866 -.5 64.8 150)">
         <rect class="uc__tapa" width="360" height="200" />
         <rect class="uc__fino" x="14" y="14" width="332" height="172" />
       </g>
     </svg>{rotulos.tapa && <span class="chip chip--tapa">{rotulos.tapa}</span>}</div>
-    <!-- lateral: serpentín con aletas, horquillas y conexiones -->
+    {/* lateral: serpentín con aletas, horquillas y conexiones */}
     <div {...capa('serp')}><svg {...lienzo('serp')}>
       <g transform="matrix(.866 -.5 0 1 376.6 330)">
         <rect class="uc__lado" width="200" height="220" />
@@ -88,7 +88,7 @@ const plano = (cx: number, n: string) => {
         <circle class="uc__cara" cx="70" cy="186" r="6" />
       </g>
     </svg>{rotulos.serp && <span class="chip chip--serp">{rotulos.serp}</span>}</div>
-    <!-- frente (fijo): cara, aros y huecos con las aletas del serpentín detrás -->
+    {/* frente (fijo): cara, aros y huecos con las aletas del serpentín detrás */}
     <svg {...capa('frente', false)}>
       <g transform={FRENTE}>
         <rect class="uc__cara" width="360" height="220" />
@@ -103,8 +103,8 @@ const plano = (cx: number, n: string) => {
         {[[8, 8], [352, 8], [8, 196], [352, 196]].map(([x, y]) => <circle class="uc__tornillo" cx={x} cy={y} r="2.2" />)}
       </g>
     </svg>
-    <!-- ventiladores: las aspas, planas en su propio <svg> dentro de un div con la matriz del frente (el giro es el rotate del div: en un
-         elemento SVG no va al compositor); encima, buje y rejilla -->
+    {/* ventiladores: las aspas, planas en su propio <svg> dentro de un div con la matriz del frente (el giro es el rotate del div: en un
+         elemento SVG no va al compositor); encima, buje y rejilla */}
     {fans.map((cx, n) => (
       <div {...capa(`fan${n}`)}>
         <div class="uc__plano" style={plano(cx, `fan${n}`)}>
@@ -116,7 +116,7 @@ const plano = (cx: number, n: string) => {
         {rotulos[`fan${n}`] && <span class={`chip chip--fan${n}`}>{rotulos[`fan${n}`]}</span>}
       </div>
     ))}
-    <!-- tubería: línea de líquido (desnuda) y succión (aislada, con juntas del aislante); salen del lateral y suben fuera del marco -->
+    {/* tubería: línea de líquido (desnuda) y succión (aislada, con juntas del aislante); salen del lateral y suben fuera del marco */}
     <div {...capa('tubos')}><svg {...lienzo('tubos')}>
       <g class="uc__tubos">
         <path class="uc__liq-a" d="M437.2 481 600 575V-700" />

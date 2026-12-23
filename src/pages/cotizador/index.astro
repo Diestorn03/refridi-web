@@ -187,7 +187,7 @@ const linea = lines.servicios;
           <div class="resumen__rec solo-js" aria-live="polite" data-rec>
             <h2 class="resumen__titulo">Le recomendamos</h2>
             <p class="resumen__servicio" data-rec-titulo data-vacio="Elija su equipo y lo que necesita">Elija su equipo y lo que necesita</p>
-            <p class="resumen__porque" data-rec-porque data-vacio="Con esas dos respuestas le decimos qué servicio le corresponde y qué línea lo atiende.">Con esas dos respuestas le decimos qué servicio le corresponde y qué línea lo atiende.</p>
+            <p class="resumen__porque" data-rec-porque data-vacio="Con esas dos respuestas le decimos qué servicio le corresponde.">Con esas dos respuestas le decimos qué servicio le corresponde.</p>
             <a class="resumen__ficha" href="#" data-rec-href hidden><span data-rec-enlace>Ver el servicio</span><Icon name="arrow-right" size={18} class="resumen__ficha-icon" /></a>
           </div>
           <div class="resumen__rec resumen__sinjs">
@@ -435,7 +435,7 @@ const linea = lines.servicios;
   }
   .carta__icono { display: block; width: clamp(38px, 3.4vw, 46px); margin-bottom: 0.4rem; color: var(--link); }
   .carta__icono :global(svg) { width: 100%; height: auto; }
-  .carta__nombre { font-family: var(--font-display); font-stretch: 100%; font-weight: 650; font-size: clamp(1rem, 0.94rem + 0.3vw, 1.15rem); line-height: 1.15; color: var(--fg); hyphens: auto; overflow-wrap: break-word; }
+  .carta__nombre { font-family: var(--font-display); font-stretch: 100%; font-weight: 650; font-size: clamp(0.875rem, min(4.6vw, 0.94rem + 0.3vw), 1.15rem); line-height: 1.15; color: var(--fg); hyphens: manual; overflow-wrap: break-word; }
   .carta__detalle { font-size: var(--step--1); line-height: 1.4; color: var(--muted); }
   .carta:has(:checked) { background: var(--paper); border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link), 0 14px 30px -20px rgb(1 26 70 / 0.55); }
   .carta:has(:checked)::after { opacity: 1; scale: 1; }
@@ -506,7 +506,7 @@ const linea = lines.servicios;
   .resumen__sol { padding-top: 4px; }
   .resumen__sub { margin-bottom: 6px; font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); line-height: 1.3; letter-spacing: 0.01em; color: var(--muted); }
   .resumen__lista { margin: 0; border-top: 1px solid var(--line); }
-  .resumen__fila { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 48px; padding-block: 4px; border-bottom: 1px solid var(--line); font-size: var(--step--1); }
+  .resumen__fila { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; min-height: 48px; padding-block: 4px; border-bottom: 1px solid var(--line); font-size: var(--step--1); }
   .resumen__fila dt { color: var(--muted); }
   .resumen__fila dd { margin: 0; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
   .resumen__fila dd.is-vacio { font-weight: 400; color: var(--muted); }

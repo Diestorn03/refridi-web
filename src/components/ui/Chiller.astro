@@ -72,7 +72,7 @@ const tomas = [130, 70]; // z de las tomas de agua (la del fondo primero)
 ---
 <div class="ch-caja" style={`--aletas:url(#${aletas})`} aria-hidden="true">
   <div class="ch-marco" style={marco}>
-    <!-- base (fija): bancada, piso, testero izquierdo y serpentín del fondo por dentro; la silueta, DEBAJO de las piezas -->
+    {/* base (fija): bancada, piso, testero izquierdo y serpentín del fondo por dentro; la silueta, DEBAJO de las piezas */}
     <svg {...lienzo('base')} style={situar('base')}>
       <defs><pattern id={aletas} width="5" height="8" patternUnits="userSpaceOnUse"><path class="ch__aleta" d="M2.5 0V8" /></pattern></defs>
       <polygon class="ch__losa-top" points={poli([-8, 230, -8], [528, 230, -8], [528, 230, 208], [-8, 230, 208])} />
@@ -91,7 +91,7 @@ const tomas = [130, 70]; // z de las tomas de agua (la del fondo primero)
       </g>
       <path class="ch__silueta" d={linea([0, 0, 0], [0, 0, 200], [520, 0, 200], [520, 230, 200], [520, 230, 0], [0, 230, 0]) + 'Z'} />
     </svg>
-    <!-- compresores scroll en tándem: riel, cuerpos con domo y caja de bornes, descarga (arriba), succión aislada (delante), aceite -->
+    {/* compresores scroll en tándem: riel, cuerpos con domo y caja de bornes, descarga (arriba), succión aislada (delante), aceite */}
     <div {...capa('comp')}><svg {...lienzo('comp')}>
       <polygon class="ch__losa-top" points={poli([92, 224, 66], [236, 224, 66], [236, 224, 134], [92, 224, 134])} />
       <g transform={FRENTE(66)}><rect class="ch__base" x="92" y="224" width="144" height="6" /></g>
@@ -112,8 +112,8 @@ const tomas = [130, 70]; // z de las tomas de agua (la del fondo primero)
         {['a', 'b', 'c'].map((k) => <path class={`ch__suc-${k}`} d={linea([128, 182, 72], [128, 182, 58], [250, 182, 58]) + linea([200, 182, 72], [200, 182, 58])} />)}
       </g>
     </svg>{rotulos.comp && <span class="chip chip--comp">{rotulos.comp}</span>}</div>
-    <!-- evaporador de casco y tubo (inundado, 2 pasos: el agua por los tubos, con las dos tomas en la caja de agua del extremo; la succión
-         sale por arriba del casco): cunas, cajas de agua, casco aislado con juntas y tomas de agua hasta el testero -->
+    {/* evaporador de casco y tubo (inundado, 2 pasos: el agua por los tubos, con las dos tomas en la caja de agua del extremo; la succión
+         sale por arriba del casco): cunas, cajas de agua, casco aislado con juntas y tomas de agua hasta el testero */}
     <div {...capa('evap')}><svg {...lienzo('evap')}>
       {[286, 392].map((x) => <g transform={FRENTE(74)}><rect class="ch__base" x={x - 11} y="212" width="22" height="18" /></g>)}
       <path class="ch__acero" d={cabeza[0].cuerpo} />
@@ -127,7 +127,7 @@ const tomas = [130, 70]; // z de las tomas de agua (la del fondo primero)
       </g>
       <g class="ch__tubos ch__tubos--s">{['a', 'b', 'c'].map((k) => <path class={`ch__suc-${k}`} d={linea([268, 160, 100], [268, 126, 100], [252, 126, 100])} />)}</g>
     </svg>{rotulos.evap && <span class="chip chip--evap">{rotulos.evap}</span>}</div>
-    <!-- tablero: módulo del extremo (tapa, franja del frente, testero con el tablero de control y el panel de los pasamuros) -->
+    {/* tablero: módulo del extremo (tapa, franja del frente, testero con el tablero de control y el panel de los pasamuros) */}
     <div {...capa('tablero')}><svg {...lienzo('tablero')}>
       <g transform={PLANTA(0)}><rect class="ch__tapa" x="452" width="68" height="200" /></g>
       <g transform={FRENTE(0)}>
@@ -151,7 +151,7 @@ const tomas = [130, 70]; // z de las tomas de agua (la del fondo primero)
         {tomas.map((z) => <g><circle class="ch__hueco" cx={z} cy="192" r="17" /><circle class="ch__fino" cx={z} cy="192" r="20" /></g>)}
       </g>
     </svg>{rotulos.tablero && <span class="chip chip--tablero">{rotulos.tablero}</span>}</div>
-    <!-- agua helada: entrada y salida aisladas (juntas del aislante), acople ranurado al salir y manómetro; salen del marco -->
+    {/* agua helada: entrada y salida aisladas (juntas del aislante), acople ranurado al salir y manómetro; salen del marco */}
     <div {...capa('agua')}><svg {...lienzo('agua')}>
       <g class="ch__tubos">
         {tomas.map((z) => (
@@ -163,10 +163,10 @@ const tomas = [130, 70]; // z de las tomas de agua (la del fondo primero)
         ))}
       </g>
       <path class="ch__liq-a ch__fina" d={linea([600, 180, 130], [600, 150, 130])} />
-      <path class="ch__liq-b ch__fina" d={linea([600, 180, 130], [600, 150, 130])} /><!-- relleno: sin él, fuera del gabinete no se ve -->
+      <path class="ch__liq-b ch__fina" d={linea([600, 180, 130], [600, 150, 130])} />{/* relleno: sin él, fuera del gabinete no se ve */}
       <g transform={`${FRENTE(130)} translate(600 136)`}><circle class="ch__aro" r="15" /><circle class="ch__cara" r="11.5" /><path class="ch__fino" d="M0 0 6-7M-7 5h2M5 5h2" /></g>
     </svg>{rotulos.agua && <span class="chip chip--agua">{rotulos.agua}</span>}</div>
-    <!-- lado largo: serpentín de condensación (placa con horquillas y aletas) y panel de servicio con persianas -->
+    {/* lado largo: serpentín de condensación (placa con horquillas y aletas) y panel de servicio con persianas */}
     <div {...capa('cond')}><svg {...lienzo('cond')}>
       <g transform={PLANTA(8)}><rect class="ch__tapa" width="452" height="16" /></g>
       <g transform={FRENTE(0)}>
@@ -180,7 +180,7 @@ const tomas = [130, 70]; // z de las tomas de agua (la del fondo primero)
         {[[4, 12], [448, 12], [4, 210], [448, 210]].map(([x, y]) => <circle class="ch__tornillo" cx={x} cy={y} r="2" />)}
       </g>
     </svg>{rotulos.cond && <span class="chip chip--cond">{rotulos.cond}</span>}</div>
-    <!-- tapa con los ventiladores: virolas y huecos (debajo), aspas (giran en el plano de la tapa) y rejillas con buje (encima) -->
+    {/* tapa con los ventiladores: virolas y huecos (debajo), aspas (giran en el plano de la tapa) y rejillas con buje (encima) */}
     <div {...capa('vent')}>
       <svg {...lienzo('vent')}>
         <g transform={PLANTA(0)}>

@@ -20,7 +20,7 @@ import { asset } from '../../lib/url.js';
 
 const importadas = ['danfoss', 'maneurop'].map((id) => marcas.find((m) => m.id === id));
 const ambiental = ['Refrigerantes ecológicos de bajo impacto ambiental', 'Prevención de fugas', 'Recuperación de gases']; // [cliente · brochure p9]
-const sizes = '(min-width: 900px) min(38vw, 470px), 92vw';
+const sizes = '(min-width: 900px) max(470px, 74svh), 92vw'; // ≥900 px manda el alto: 4/5 de .calidad__media
 ---
 <section id="calidad" class="section calidad" data-theme="dark" aria-labelledby="calidad-title">
   <div class="container calidad__in">
@@ -98,7 +98,7 @@ const sizes = '(min-width: 900px) min(38vw, 470px), 92vw';
 
   .sellos { list-style: none; display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: 1.75rem; }
   .sellos li { display: flex; align-items: center; gap: 14px; }
-  .sellos__ficha { display: grid; place-items: center; flex: none; width: 92px; height: 72px; padding: 8px; border-radius: var(--radius-lg); border: 1px solid var(--line); }
+  .sellos__ficha { display: grid; grid-template: 100% / 100%; place-items: center; flex: none; width: 92px; height: 72px; padding: 8px; border-radius: var(--radius-lg); border: 1px solid var(--line); }
   .sellos__ficha--claro { background: var(--white); border-color: var(--white); }
   .sellos__ficha img { max-width: 100%; max-height: 100%; width: auto; height: auto; }
   .sellos__txt { max-width: 13ch; font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: var(--step--1); line-height: 1.3; }

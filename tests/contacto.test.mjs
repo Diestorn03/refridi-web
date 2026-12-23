@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { campos, revisar, correo, mensajeWa } from '../src/data/contacto.js';
-import { contacto } from '../worker/index.js';
+import worker, { contacto } from '../worker/index.js';
 
 const bueno = { nombre: ' Ana  Pérez ', telefono: '+58 (424) 133-8650', correo: 'ana@empresa.com', empresa: 'Alimentos Ñandú, C.A.', mensaje: 'La cava\r\nno baja de 8 °C.', acepta: 'si' };
 
@@ -55,7 +55,7 @@ test('correo(): CRLF, sin inyección de cabeceras, asunto RFC 2047 y cuerpo base
   assert.equal(m.h['Message-ID'], '<abc@refridi.com.ve>');
   assert.equal(m.asunto, 'Formulario web: Ana Pérez (Alimentos Ñandú, C.A.)');
   assert.match(m.texto, /Nombre: Ana Pérez\r\nEmpresa: Alimentos Ñandú, C\.A\.\r\nTeléfono: \+58 \(424\) 133-8650\r\nCorreo: ana@empresa\.com\r\n\r\nMensaje:\r\nLa cava\r\nno baja de 8 °C\.\r\n/);
-  assert.match(m.texto, /Aceptó la política de privacidad de la web el 2026-12-05\./);
+  assert.match(m.texto, /Aceptó la política de privacidad de la web el 5 de diciembre de 2026\./);
   // CR/LF en el nombre: una sola línea en el asunto y ninguna cabecera nueva
   const raro = revisar({ ...bueno, nombre: 'Ana\r\nBcc: x@y.com', empresa: 'Ñ'.repeat(100) + ' 🙂' });
   assert.deepEqual(raro.errores, {});
@@ -86,7 +86,7 @@ test('Worker: método, origen, tamaño, filtros de spam y validación (JSON con 
   assert.equal((await contacto(new Request(URL_), env)).headers.get('location'), 'https://refridi.com.ve/contacto/no-enviado/');
   assert.equal((await post(ok, { origin: 'https://otro.example' })).status, 403);
   assert.equal((await post(ok, { origin: null })).status, 403);
-  assert.equal((await post(null, { body: 'mensaje=' + 'a'.repeat(11 * 1024) })).status, 413);
+  assert.equal((await post(null, { body: 'mensaje=' + 'a'.repeat(25 * 1024) })).status, 413);
   // trampa llena o demasiado rápido: "ok" sin enviar nada
   for (const d of [{ ...ok, sitio_web: 'http://spam.example' }, { ...ok, t: '1' }, { ...ok, t: 'x' }]) {
     const r = await post(d);
@@ -106,4 +106,21 @@ test('Worker: método, origen, tamaño, filtros de spam y validación (JSON con 
   // sin `t` (envío sin JS) no se filtra por tiempo: llega a enviar (aquí falla al importar cloudflare:email → 502; en wrangler dev, 303 a recibido)
   const sinT = { ...bueno };
   assert.equal((await post(sinT)).status, 502);
+});
+
+test('videos por partes, como los pide iOS', async () => {
+  const env = { ASSETS: { fetch: async (q) => (new URL(q.url).pathname === '/video/a.mp4' ? new Response('0123456789', { headers: { ETag: '"x"', 'Content-Length': '10' } }) : new Response('no', { status: 404 })) } };
+  const pedir = async (range, ruta = '/video/a.mp4', tenia) => {
+    const r = await worker.fetch(new Request(`https://refridi.com.ve${ruta}`, { headers: { ...(range && { Range: range }), ...(tenia && { 'If-Range': tenia }) } }), env);
+    return [r.status, r.headers.get('content-range'), await r.text()];
+  };
+  assert.deepEqual(await pedir('bytes=0-1'), [206, 'bytes 0-1/10', '01']);
+  assert.deepEqual(await pedir('bytes=4-'), [206, 'bytes 4-9/10', '456789']);
+  assert.deepEqual(await pedir('bytes=8-99'), [206, 'bytes 8-9/10', '89']);
+  assert.deepEqual(await pedir('bytes=-3'), [206, 'bytes 7-9/10', '789']);
+  assert.deepEqual(await pedir('bytes=10-'), [416, 'bytes */10', '']);
+  for (const x of [null, 'bytes=-', 'bytes=0-1,4-5', 'x']) assert.deepEqual(await pedir(x), [200, null, '0123456789'], String(x));
+  assert.deepEqual(await pedir('bytes=0-1', '/video/no.mp4'), [404, null, 'no']);
+  assert.deepEqual(await pedir('bytes=4-', undefined, '"x"'), [206, 'bytes 4-9/10', '456789']);
+  assert.deepEqual(await pedir('bytes=4-', undefined, '"viejo"'), [200, null, '0123456789'], 'el video cambió: entero, no un trozo del nuevo');
 });

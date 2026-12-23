@@ -30,9 +30,9 @@ const filas = Array.from({ length: Math.ceil(logos.length / porFila) }, (_, r) =
 </div>
 
 <style>
-  .deriva { display: grid; gap: clamp(10px, 1.2vw, 16px); }
-  /* <768 px: 3 columnas; cada fila es un tramo de la rejilla */
-  .deriva__fila { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
+  /* <768 px: una sola rejilla de 3 columnas (las filas se disuelven en ella: ninguna queda a medias) */
+  .deriva { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(100% - 2 * var(--gutter), var(--container)); margin-inline: auto; }
+  .deriva__fila { list-style: none; display: contents; }
   .deriva__ficha {
     display: grid; place-items: center; height: clamp(80px, 7.4vw, 112px); padding: 8px;
     background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg);
@@ -40,6 +40,7 @@ const filas = Array.from({ length: Math.ceil(logos.length / porFila) }, (_, r) =
   .deriva__ficha img { width: min(var(--w), 100%); height: auto; max-height: 100%; object-fit: contain; }
 
   @media (min-width: 768px) {
+    .deriva { display: grid; grid-template-columns: none; gap: clamp(10px, 1.2vw, 16px); width: auto; margin: 0; }
     /* fila de --n fichas a 112vw, centrada respecto del muro (a lo ancho de la sección): sobresale 6vw por lado */
     .deriva__fila { display: flex; justify-content: center; gap: 1vw; width: 112vw; margin-inline: calc(50% - 56vw); }
     .deriva__ficha { flex: 0 0 calc((112vw - (var(--n) - 1) * 1vw) / var(--n)); }

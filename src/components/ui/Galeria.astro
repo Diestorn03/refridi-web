@@ -27,8 +27,8 @@ import { url, asset, ext, nuevaPestana } from '../../lib/url.js';
 interface Props { piezas: Array<Record<string, any>> }
 const { piezas } = Astro.props;
 const aqui = Astro.url.pathname;
-// sizes de la miniatura: ≥600 px la fila mide ~--fila (22vw, tope 330px) y al justificarse crece hasta ~×1,4; debajo, media columna
-const sizes = (r: number) => `(min-width: 1500px) ${Math.round(r * 462)}px, (min-width: 600px) ${(r * 30.8).toFixed(1)}vw, 50vw`;
+// sizes de la miniatura: ≥600 px la fila mide ~--fila (22vw, entre 220 y 330px) y al justificarse crece hasta ~×1,4; debajo, media columna
+const sizes = (r: number) => `(min-width: 1500px) ${Math.round(r * 462)}px, (min-width: 600px) max(${Math.round(r * 308)}px, ${(r * 30.8).toFixed(1)}vw), 50vw`;
 const frost = asset('img/frost.svg');
 ---
 <ul class="galeria" role="list" data-galeria>
@@ -186,7 +186,7 @@ const frost = asset('img/frost.svg');
 
 <style>
   /* ---------- rejilla ---------- */
-  .galeria { --fila: clamp(170px, 22vw, 330px); list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.1vw, 16px); }
+  .galeria { --fila: clamp(220px, 22vw, 330px); /* 220: entre 600 y 1000 px el rótulo más largo cabe entero */ list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.1vw, 16px); }
   .galeria__item { position: relative; aspect-ratio: 4 / 5; }
   .galeria__fin { grid-column: 1 / -1; aspect-ratio: auto; container-type: inline-size; }
   @media (min-width: 600px) {

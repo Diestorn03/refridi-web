@@ -72,9 +72,10 @@ test('waText de todas las páginas dicen de dónde vienen', () => {
 });
 
 test('no hay números ni textos de otros clientes', () => {
-  // sin lo que escribe el cliente en /panel/: sus palabras no se vetan (y una suya no puede frenar la publicación)
+  // sin lo que escribe el cliente en /panel/: sus palabras no se vetan (y una suya no puede frenar la publicación). Los de 1 o 2
+  // letras se quedan: un pie «24» se borraría también de dentro del número de WhatsApp
   const suyo = [];
-  JSON.stringify(contenido, (k, v) => (typeof v === 'string' && v && suyo.push(JSON.stringify(v).slice(1, -1).toLowerCase()), v));
+  JSON.stringify(contenido, (k, v) => (typeof v === 'string' && v.length > 2 && suyo.push(JSON.stringify(v).slice(1, -1).toLowerCase()), v));
   let dump = JSON.stringify(site, (k, v) => (typeof v === 'function' ? v.toString() : v)).toLowerCase(); // spares.families[].ask va con la inicial en minúscula
   for (const t of suyo.sort((a, b) => b.length - a.length)) dump = dump.replaceAll(t, '');
   // otros proyectos del estudio (gate de higiene, PREPARACION §8)

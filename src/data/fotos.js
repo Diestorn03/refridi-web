@@ -13,7 +13,7 @@ const alt = contenido.fotos;
 const foto = (lugar, w, h, widths, texto, sizes) => ({ base: `img/fotos/${lugar}`, w, h, widths, alt: texto, ...(sizes && { sizes }) });
 
 export const fotos = {
-  // [cliente · brochure p1, portada] · POR CONFIRMAR Q21 (persona) y Q25
+  // [cliente · brochure p1, portada] · POR CONFIRMAR Q21 (persona) y Q25. Sin el nombre de la manga: decía «REFRIDDI» (2026-12-23)
   // sizes = ancho real de .hero__foto: a sangre; desde 960 px, del 40 % del ancho al borde (60vw)
   hero: foto('hero', 1500, 1875, [480, 800, 1200, 1500], alt.hero,
     '(min-width: 960px) 60vw, 100vw'),
@@ -23,7 +23,7 @@ export const fotos = {
   instalacion: foto('instalacion', 1536, 1920, [480, 800, 1200, 1536], alt.instalacion),
   // [cliente · IG DalcKh8KM2k] · sin la cara del técnico. Ronda 2: era la de restauración; la del brochure p7 mostraba la gorra hacia atrás
   especializada: foto('especializada', 850, 1062, [480, 850], alt.especializada),
-  // [cliente · IG DYQZ9Y3u2-B] · POR CONFIRMAR Q21: técnico de perfil, con casco y tapabocas
+  // [cliente · IG DYQZ9Y3u2-B] · recortada al equipo y la mano: el técnico llevaba la gorra hacia atrás (2026-12-23)
   mantenimiento: foto('mantenimiento', 1215, 1519, [480, 800, 1215], alt.mantenimiento),
   // [cliente · IG CU7v2SUAElR]
   diagnostico: foto('diagnostico', 819, 1024, [480, 819], alt.diagnostico),

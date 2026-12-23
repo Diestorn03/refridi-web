@@ -21,7 +21,7 @@ import { ext, nuevaPestana } from '../../lib/url.js';
       <p class="eyebrow">En obra</p>{/* [redactado] */}
       <h2 id="trabajos-title" data-contrae>Trabajos en campo</h2>{/* [redactado] */}
       <p class="lead" data-reveal>
-        Instalaciones, mantenimiento, tratamiento fenólico y formación: fotos y videos de obra real. Más en{/* [redactado] */}
+        Instalaciones, mantenimiento, tratamiento fenólico y formación: fotos y videos de obra real. Más en{' '}{/* [redactado] */}
         <a class="link trabajos__ig" href={social.instagram} {...ext}><Icon name="instagram" size={18} />{social.instagramHandle}<span class="sr-only"> en Instagram {nuevaPestana}</span></a>
       </p>
     </header>
@@ -35,5 +35,5 @@ import { ext, nuevaPestana } from '../../lib/url.js';
 
 <style>
   .trabajos { --bg: var(--surface); }
-  .trabajos__ig { display: inline-flex; align-items: center; gap: 0.4rem; min-height: var(--tap); margin-left: 0.25rem; font-size: var(--step-0); font-weight: 600; white-space: nowrap; }
+  .trabajos__ig { display: inline-flex; align-items: center; gap: 0.4rem; min-height: var(--tap); font-size: var(--step-0); font-weight: 600; white-space: nowrap; }
 </style>

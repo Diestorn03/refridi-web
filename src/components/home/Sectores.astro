@@ -86,7 +86,7 @@ const tiras = ocho.map((t, d) => vars(t, 8) + (seis[d] ? ';' + vars(seis[d], 6) 
   /* ancho ligado al cuerpo del H2 (6,4 × step-5 ≈ su línea más larga): la capa del interior no mide más que el texto, y con la
      cortina abierta el texto nunca queda debajo de las tiras */
   .cava__interior { position: relative; width: min(100% - 2 * var(--gutter), var(--step-5) * 6.4); text-align: center; }
-  .cava__interior h2 { max-width: 15ch; margin-inline: auto; font-size: var(--step-5); }
+  .cava__interior h2 { max-width: 15ch; margin-inline: auto; font-size: var(--step-5); overflow-wrap: normal; } /* "temperatura" mide la caja: sin partirla (base.css) */
   .cava__interior .eyebrow { font-size: var(--step-1); } /* la cita del cliente, legible sobre el azul bajo un H2 de 4 líneas */
 
   /* escarcha: frost.svg (compartida con el hero) solo en las 2 esquinas de arriba (las de abajo dejarían un corte recto al salir el

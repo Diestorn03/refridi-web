@@ -1,13 +1,10 @@
 {
-  "_fuente": "Cotizador de servicios (Pro Max). Textos [redactado sobre el brochure p5 y src/data/site.js]: POR CONFIRMAR con Refridi equipos, necesidades, reglas y cada 'porque'. Lo edita el panel; la lógica vive en cotizador.js y la prueba tests/cotizador.test.mjs.",
-
   "pagina": {
-    "_fuente": "[redactado]",
     "title": "Cotizador de servicios de refrigeración · Refridi",
-    "description": "Elija su equipo y lo que necesita: le recomendamos el servicio y su solicitud llega armada por WhatsApp, directo a la línea que la atiende.",
+    "description": "Elija su equipo y lo que necesita: le recomendamos el servicio y su solicitud queda armada en WhatsApp, lista para enviar.",
     "eyebrow": "Cotizador de servicios",
-    "h1": "Su cotización, armada en tres pasos",
-    "lead": "Elija su equipo y lo que necesita. Le recomendamos el servicio y la solicitud llega por WhatsApp a la línea correcta, lista para cotizar.",
+    "h1": "Su solicitud de cotización, en tres pasos",
+    "lead": "Elija su equipo y lo que necesita. Le recomendamos el servicio y su solicitud nos llega por WhatsApp, lista para cotizar.",
     "nav": "Cotizar",
     "entrada": "¿No sabe cuál necesita? Elija su equipo en el cotizador y le recomendamos el servicio.",
     "entradaFicha": "Armar la cotización paso a paso"
@@ -15,7 +12,7 @@
 
   "pasos": [
     { "id": "equipo", "nombre": "Equipo", "pregunta": "¿Qué equipo necesita atender?", "ayuda": "Elija el más parecido. Si tiene varios, empiece por el principal." },
-    { "id": "necesidad", "nombre": "Necesidad", "pregunta": "¿Qué necesita?", "ayuda": "Con esto elegimos el servicio y la línea que lo atiende." },
+    { "id": "necesidad", "nombre": "Necesidad", "pregunta": "¿Qué necesita?", "ayuda": "Con esto elegimos el servicio que le corresponde." },
     { "id": "detalles", "nombre": "Detalles", "pregunta": "Unos detalles para cotizar mejor", "ayuda": "Todo es opcional. Lo que deje en blanco se lo preguntamos por WhatsApp." }
   ],
 
@@ -42,7 +39,6 @@
 
   "reglas": [
     {
-      "_nota": "La primera que coincide manda. Sin 'equipos', vale para cualquier equipo. 'servicio' es un slug de site.js services (de ahí salen nombre y ficha); sin servicio, 'titulo' y 'href' dicen adónde lleva. Todas escriben al único número de site.js lines (Q3).",
       "necesidad": "repuestos", "titulo": "Repuestos y herramientas", "href": "/#repuestos",
       "porque": "Le confirmamos disponibilidad de compresores, válvulas, filtros, motores e instrumentos, con envíos a nivel nacional."
     },
@@ -89,7 +85,6 @@
   ],
 
   "campos": {
-    "_nota": "Detalles opcionales: etiqueta, ejemplo y largo máximo de los campos de texto.",
     "sector": { "etiqueta": "Sector", "otro": "Otro sector" },
     "estado": { "etiqueta": "Estado", "vacio": "Elija el estado" },
     "urgencia": { "etiqueta": "¿Para cuándo?" },

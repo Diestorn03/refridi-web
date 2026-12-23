@@ -149,8 +149,8 @@ glyph.otro = glyph.envios;
   .rep__icon { display: block; width: clamp(40px, 4vw, 52px); margin-bottom: 0.5rem; color: var(--link); }
   .rep__icon svg { width: 100%; height: auto; }
   .rep__name {
-    font-size: clamp(1.05rem, 0.92rem + 0.7vw, 1.45rem); line-height: 1.12;
-    hyphens: auto; overflow-wrap: break-word; /* "deshidratadores" a 320 px */
+    font-size: clamp(0.875rem, min(4.15vw, 0.92rem + 0.7vw), 1.45rem); line-height: 1.12; /* 4.15vw: "deshidratadores" entero en media pantalla */
+    hyphens: manual; overflow-wrap: anywhere;
   }
   .rep__detail { font-size: var(--step--1); line-height: 1.45; color: var(--muted); }
   .rep__go {
@@ -166,6 +166,7 @@ glyph.otro = glyph.envios;
   .rep:focus-visible :global(.rep__arrow) { transform: translate(0.4rem, -0.1rem); }
   /* con tienda: "Ver en Mercado Libre" encima de una franja de 44 px que la tarjeta guarda abajo (mismo relleno a la izquierda) */
   .rep__grid > li { --pad: clamp(16px, 2.2vw, 28px); position: relative; }
+  @media (max-width: 359px) { .rep__grid > li { --pad: 10px; } .rep { min-width: 0; } } /* la tarjeta no pasa de su columna */
   .rep__grid > li:has(.rep__ml) .rep { padding-bottom: calc(var(--pad) * 0.5 + var(--tap)); }
   .rep__ml {
     position: absolute; left: var(--pad); right: var(--pad); bottom: calc(var(--pad) * 0.5); display: flex; align-items: center; gap: 0.3rem;

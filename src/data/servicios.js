@@ -20,12 +20,34 @@ const lines = {
   },
 };
 
+// equipos y sectores: «para qué equipos y en qué sectores» de la propuesta [redactado sobre los trabajos de cada servicio y los rubros del
+// brochure p6]; por aprobar con el cliente.
 const extra = {
-  instalacion: { alcance: 'Del cálculo al arranque: el proyecto se dimensiona antes de comprar un solo equipo y se entrega funcionando.' },
-  especializada: { alcance: 'Para los sistemas centrales de frío, con buenas prácticas en el manejo de refrigerantes, de la evaluación al mantenimiento.' },
-  mantenimiento: { alcance: 'Desde la rutina preventiva hasta la reparación de la falla, con el equipo en sitio y a cualquier hora.' },
-  diagnostico: { alcance: 'Para sistemas que consumen de más, fallan seguido o no sostienen la temperatura: primero la medición, después la decisión.' },
-  restauracion: { alcance: 'Para equipos con corrosión, desgaste o pintura vencida, antes de que la falla obligue a reemplazarlos.' },
+  instalacion: {
+    alcance: 'Del cálculo al arranque: el proyecto se dimensiona antes de comprar un solo equipo y se entrega funcionando.',
+    equipos: 'Chillers, cavas cuarto, túneles de congelación, unidades de compresión y climatización de almacenes.',
+    sectores: 'Industria alimentaria, supermercados, laboratorios, almacenes de frío y centros de distribución.',
+  },
+  especializada: {
+    alcance: 'Para los sistemas centrales de frío, con buenas prácticas en el manejo de refrigerantes, de la evaluación al mantenimiento.',
+    equipos: 'Racks de compresores y sistemas centrales con glicol o amoníaco.',
+    sectores: 'Frigoríficos, embutidoras, lácteos, cervecerías y refresqueras, supermercados y almacenes de frío.',
+  },
+  mantenimiento: {
+    alcance: 'Desde la rutina preventiva hasta la reparación de la falla, con el equipo en sitio y a cualquier hora.',
+    equipos: 'Cavas, cámaras, chillers, compresores, exhibidores y tableros eléctricos de refrigeración.',
+    sectores: 'Industria alimentaria, supermercados, farmacias, clínicas, hoteles, restaurantes y almacenes de frío.',
+  },
+  diagnostico: {
+    alcance: 'Para sistemas que consumen de más, fallan seguido o no sostienen la temperatura: primero la medición, después la decisión.',
+    equipos: 'Chillers, racks, cavas, cámaras y unidades condensadoras en operación.',
+    sectores: 'Industria alimentaria, retail y supermercados, salud y gastronomía, logística y bebidas.',
+  },
+  restauracion: {
+    alcance: 'Para equipos con corrosión, desgaste o pintura vencida, antes de que la falla obligue a reemplazarlos.',
+    equipos: 'Serpentines, unidades condensadoras, chillers, tuberías y su aislamiento.',
+    sectores: 'Plantas, comercios y almacenes de cualquier rubro, sobre todo en zonas costeras o húmedas.',
+  },
 };
 
 export const paginas = services.map((s) => ({

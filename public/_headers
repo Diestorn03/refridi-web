@@ -17,6 +17,15 @@
   Cross-Origin-Opener-Policy: same-origin
   Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
 
-# Archivos con hash en el nombre: no cambian nunca.
+# Logos, galería del catálogo y videos: un día sin volver a preguntar. No /img/fotos ni /img/galeria: el panel los cambia con el mismo nombre.
+/img/logos/*
+  Cache-Control: public, max-age=86400
+/img/ig/*
+  Cache-Control: public, max-age=86400
+/video/*
+  Cache-Control: public, max-age=86400
+
+# Archivos con hash en el nombre: no cambian nunca, pero solo una hora y sin immutable. La cabecera también va en las 404: quien entra justo
+# mientras se publica (el cliente, al recargar tras guardar en el panel) puede pedir un archivo que aún no está y se la quedaría un año.
 /_astro/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600

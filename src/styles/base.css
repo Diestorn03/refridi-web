@@ -40,6 +40,7 @@ h3 { font-size: var(--step-2); font-weight: 700; line-height: 1.1; }
 h4 { font-size: var(--step-1); font-weight: 700; line-height: 1.15; }
 p { margin: 0; text-wrap: pretty; }
 p + p { margin-top: 1em; }
+h1, h2, h3, p, .fila__trabajos, .rel__text { overflow-wrap: anywhere; } /* un texto del panel con una palabra larguísima (un enlace, un modelo) no ensancha la página */
 ul, ol { margin: 0; padding: 0; }
 strong { font-weight: 650; }
 ::selection { background: var(--stroke); color: var(--bg); }

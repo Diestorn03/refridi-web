@@ -1,6 +1,8 @@
 // Qué se edita en /panel/ y con qué topes. Lo usan la página (src/pages/panel/index.astro), que pinta el formulario y avisa; el Worker
 // (worker/panel.js), que valida igual antes de guardar; y tests/panel.test.mjs. Los valores viven en contenido.json y los leen site.js,
-// fotos.js y galeria.js. Los topes (caracteres) son lo que aguanta cada hueco del diseño, con margen sobre el texto de hoy. Sin DOM ni Astro.
+// fotos.js y galeria.js; lo escribe el Worker (a mano, solo con el mismo formato) y viaja al navegador: ahí no van notas. De dónde sale cada
+// texto: las etiquetas de site.js, fotos.js y galeria.js. galeria: en el orden de la rejilla; id = una pieza de galeria.json o una foto subida
+// aquí (src/data/galeria-panel/<id>.jpg); servicio vacío = sin servicio. Los topes (caracteres) son lo que aguanta cada hueco del diseño, con margen sobre el texto de hoy. Sin DOM ni Astro.
 import { fotos } from './fotos.js';
 import catalogo from './galeria.json' with { type: 'json' };
 
@@ -8,8 +10,8 @@ export const textos = {
   portada: { l: 'Portada: la frase grande', max: 80, ayuda: 'Va después de «Refrigeración industrial y comercial».' },
   nosotros: { l: 'Quiénes somos', max: 380 },
   pilares: { l: 'Nuestros pilares', max: 200 },
-  falla: { l: 'Qué pasa cuando un equipo falla', max: 140 },
-  promesa: { l: 'Nuestra promesa', max: 240, ayuda: 'Justo después la página dice «Constante y permanente».' },
+  falla: { l: 'Qué pasa cuando un equipo falla', max: 100 },
+  promesa: { l: 'Nuestra promesa', max: 180, ayuda: 'Justo después la página dice «Constante y permanente».' },
   clientes: { l: 'Clientes', max: 180 },
   calidad: { l: 'Calidad', max: 340 },
   insumos: { l: 'Insumos y marcas', max: 220 },
@@ -53,7 +55,7 @@ export const listas = {
     campos: {
       texto: { l: 'Pie de foto', max: 140, ayuda: 'Sale al abrir la foto o el video.' },
       alt: ALT,
-      servicio: { l: 'Servicio', ayuda: 'La foto sale también en la página de ese servicio, y lleva a ella.', opciones: { ...servicios, academia: 'Academia ARIR', '': 'Ninguno' } },
+      servicio: { l: 'Servicio', ayuda: 'En la página de ese servicio salen sus 3 primeros trabajos, en el orden de esta lista.', opciones: { ...servicios, academia: 'Academia ARIR', '': 'Ninguno' } },
     },
   },
 };
@@ -67,8 +69,8 @@ export const fotosPanel = {
 export const rutaFoto = (lugar) => `src/data/${nueva(lugar) ? 'galeria' : 'fotos'}-panel/${lugar}.jpg`;
 export const medidas = (lugar) => (nueva(lugar) ? { w: GALERIA.w, h: GALERIA.h } : { w: fotos[lugar].w, h: fotos[lugar].h });
 
-/** Una línea, sin caracteres de control ni espacios dobles. Lo que no es texto queda vacío. */
-const limpio = (v) => (typeof v === 'string' ? v.normalize('NFC').replace(/[\s\p{Cc}]+/gu, ' ').trim() : '');
+/** Una línea, sin caracteres de control, medios emojis ni espacios dobles. Lo que no es texto queda vacío. */
+const limpio = (v) => (typeof v === 'string' ? v.normalize('NFC').replace(/[\s\p{Cc}\p{Cs}]+/gu, ' ').trim() : '');
 
 /**
  * Normaliza y valida lo que manda el panel. → { contenido, errores: { 'textos.portada': aviso } }. Se arma de cero con los campos de aquí:

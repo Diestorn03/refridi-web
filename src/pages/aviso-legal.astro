@@ -18,20 +18,20 @@ const secciones = [
   {
     id: 'titular', t: 'Titular',
     html: `<p>Este sitio es de <strong>${legal.company}</strong>, RIF ${legal.rif}${capital ? `. ${capital}` : ''}. Domicilio: ${contact.street}, ${contact.streetNote}, ${contact.city} ${contact.postalCode}, estado ${contact.region}, Venezuela.</p>
-      <p>Contacto: ${ext(`mailto:${contact.email}`, contact.email)} · teléfono <a class="link" href="${lines.servicios.tel}">${lines.servicios.display}</a> · ${ext(wa('servicios'), 'WhatsApp')}.</p>`,
+      <p>Contacto: <a class="link" href="mailto:${contact.email}">${contact.email}</a> · teléfono <a class="link" href="${lines.servicios.tel}">${lines.servicios.display}</a> · ${ext(wa('servicios'), 'WhatsApp')}.</p>`,
   },
   {
     id: 'sitio', t: 'Qué es este sitio',
-    html: `<p>Informa sobre los servicios de refrigeración industrial y comercial de Refridi, sus repuestos y los cursos de la Academia ARIR, de la que somos sede oficial. Este sitio no vende en línea ni recibe pagos. Lo publicado aquí no es una oferta vinculante: el alcance, el plazo y el precio de cada trabajo o pedido se fijan por escrito en el presupuesto.</p>`,
+    html: `<p>Informa sobre los servicios de refrigeración industrial y comercial de Refridi, sus repuestos y los cursos de la Academia ARIR, de la que somos sede oficial. Este sitio no vende en línea ni recibe pagos. Lo publicado aquí no es una oferta vinculante: el alcance, el plazo y el precio de cada trabajo o pedido se fijan por escrito en el presupuesto, igual que su garantía.</p>`,
   },
   {
     id: 'contenido', t: 'Cifras, fotos y clientes',
-    html: `<p>Las cifras de la empresa («+40 años», «+50 empresas gestionadas») y la lista de clientes provienen de nuestra presentación corporativa. Los nombres y logotipos de clientes identifican a empresas a las que hemos prestado servicios y pertenecen a sus titulares.</p>
-      <p>Las fotos, dibujos y animaciones acompañan la información; algunos son ilustrativos y no muestran una instalación concreta ni mediciones reales.</p>`,
+    html: `<p>Las cifras («+40 años», «+50 empresas gestionadas») y la lista de clientes las da la propia empresa. Los nombres y logotipos de clientes identifican a empresas a las que hemos prestado servicios y pertenecen a sus titulares.</p>
+      <p>Las fotos, dibujos y animaciones acompañan la información; algunos son ilustrativos o están retocados y no muestran una instalación, una persona ni una medición reales.</p>`,
   },
   {
     id: 'marcas', t: 'Marcas de terceros',
-    html: `<p>Danfoss, Maneurop, Copeland, Tecumseh, Embraco y las demás marcas de equipos e insumos citadas pertenecen a sus titulares. Las nombramos para identificar los productos que comercializamos y los equipos que atendemos; salvo donde se indica (importadores directos de Danfoss Maneurop), eso no implica patrocinio ni aval de sus fabricantes. Las menciones a FONDOIN y a la Academia ARIR describen la acreditación de nuestro personal y nuestra condición de sede de la academia.</p>`,
+    html: `<p>Danfoss, Maneurop, Copeland, Tecumseh, Embraco y las demás marcas de equipos e insumos citadas pertenecen a sus titulares. Las nombramos para identificar los productos que comercializamos y los equipos que atendemos; eso no implica patrocinio ni aval de sus fabricantes. Las menciones a FONDOIN y a la Academia ARIR describen la acreditación de nuestro personal y nuestra condición de sede de la academia.</p>`,
   },
   {
     id: 'propiedad', t: 'Propiedad intelectual',
@@ -59,6 +59,6 @@ const secciones = [
   title="Aviso legal"
   description={`Titular del sitio de ${legal.company} (RIF ${legal.rif}), alcance de la información publicada, marcas de terceros y propiedad intelectual.`}
   lead="Quién publica este sitio, qué alcance tiene lo que dice y de quién son las marcas que menciona."
-  updated="5 de diciembre de 2026"
+  updated="23 de diciembre de 2026"
   secciones={secciones}
 />

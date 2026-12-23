@@ -1,5 +1,4 @@
 {
-  "_fuente": "[cliente · IG @refridioficial_ y material que mandó por WhatsApp el 2026-12-17 (ronda 2)] Fotos y videos de Refridi; Diego autorizó usar los del IG (2026-10-07 y 2026-12-05). ig = enlace al post, o null si la pieza no salió del IG (el visor esconde «Ver en Instagram»). Este es el catálogo de archivos: el orden, el pie (texto), el alt y el servicio de cada pieza, y las fotos que se suben desde /panel/, están en contenido.json (galeria); los de la ronda 2 son [redactado]. Una pieza que se quita en el panel sigue aquí: no se pierde su archivo. Ronda 2: nadie con la gorra hacia atrás (pedido del cliente): salieron tablero, azotea y academia-bpr, diagnostico-camara se recortó y a planta, cava-cuarto y manos-expertas se les quitó ese tramo. Nada con la marca de agua de Gemini. POR CONFIRMAR Q21: casi todas muestran técnicos o participantes reconocibles. restauracion-integral es el recorte de un flyer (sin su texto). academia-practica es un reel en colaboración con @arir_ve que sale en el perfil de Refridi. Los videos, sin audio. El orden de la rejilla (mezclar fotos y videos) también está en contenido.json.",
   "piezas": [
     {
       "id": "cava-racks",
@@ -47,7 +46,7 @@
       "id": "manos-expertas",
       "tipo": "video",
       "archivos": { "imagen": "img/ig/manos-expertas", "anchos": [480, 720], "video": "video/manos-expertas.mp4" },
-      "duracion": 10.2,
+      "duracion": 9,
       "w": 720,
       "h": 1272,
       "ig": "https://www.instagram.com/reel/DZDvSuzKD88/"

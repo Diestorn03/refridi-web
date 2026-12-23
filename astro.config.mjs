@@ -4,8 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { normalizeDemo, analitica } from './src/data/site.js';
 
 // GitHub Pages (propuesta): SITE_URL=https://<owner>.github.io  PAGES_BASE=/<repo>  (los pone .github/workflows/deploy.yml).
-// Dominio propio (POR CONFIRMAR Q1): SITE_URL=https://www.refridi.com.ve y sin PAGES_BASE. Sin SITE_URL no hay canonical,
-// og:url ni sitemap absolutos: mejor nada que apuntar a un dominio que nadie confirmó.
+// Dominio propio: SITE_URL=https://refridi.com.ve (sin www) y sin PAGES_BASE. Sin SITE_URL no hay canonical, og:url ni sitemap absolutos.
 const site = process.env.SITE_URL || undefined;
 const base = process.env.PAGES_BASE || '/';
 // staging (PUBLIC_DEMO): noindex y robots Disallow → sin sitemap (ni canonical, Base.astro)

@@ -1,38 +1,50 @@
-// API del panel (/panel/, src/pages/panel/index.astro). Entra solo quien Cloudflare Access deja pasar (código por correo; README, «Panel»)
-// y aquí se vuelve a comprobar su firma: sin ella, 403, aunque Access esté mal puesto. Lo que se guarda es un commit en el repo, con un
-// token de GitHub que solo puede escribir en este repo; el push a `main` publica el sitio (deploy-cloudflare.yml).
+// API del panel (/panel/, src/pages/panel/index.astro). Entra quien tenga la clave del panel, el secreto PANEL_CLAVE (README, «Panel»): el
+// Worker firma con ella una sesión y la deja en una cookie. No guarda sesiones: al cambiar la clave, dejan de valer todas. Lo que se guarda
+// es un commit en el repo, con un token de GitHub que solo puede escribir en este repo; el push a `main` publica el sitio
+// (deploy-cloudflare.yml).
+//   POST /api/panel/entrar         cuerpo: la clave → { ok } y la cookie de la sesión
+//   POST /api/panel/salir          borra la cookie
 //   GET  /api/panel                → { contenido, version }   lo último guardado (puede estar aún publicándose)
 //   POST /api/panel/foto/<lugar>   cuerpo: el JPEG en base64 → { id }   la deja en GitHub sin publicar; se publica al guardar. lugar: una
 //                                  de las fotos fijas o una foto nueva de la galería (su id)
 //   POST /api/panel                { contenido, version, fotos: { lugar: id } } → { ok, version }
 // Prueba: tests/panel.test.mjs.
 import { revisar, rutaFoto, medidas, fotosPanel, nueva } from '../src/data/panel.js';
+import { leer } from './leer.js';
 
 const RUTA = 'src/data/contenido.json';
 const MAX_JSON = 100 * 1024;
 const MAX_FOTO = 4 * 1024 * 1024; // en base64: unos 3 MB de JPEG
 const SHA = /^[0-9a-f]{40}$/;
+const SESION = 7 * 24 * 3600; // segundos
+// ponytail: no hay límite de intentos para entrar; lo suple una clave que no se puede adivinar (la genera el comando del README: 64 bits).
+// Más corta que esto, el panel no abre. Si algún día se elige una a mano: binding "ratelimits" en wrangler.jsonc
+const MIN_CLAVE = 16;
 
-const json = (status, cuerpo) => new Response(JSON.stringify(cuerpo), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+const json = (status, cuerpo, cabeceras) => new Response(JSON.stringify(cuerpo), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...cabeceras } });
 const falla = (status, error, extra) => json(status, { ok: false, error, ...extra });
 
-const bytes = (b64url) => Uint8Array.from(atob(b64url.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-const parte = (p) => JSON.parse(new TextDecoder().decode(bytes(p)));
+const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+const utf8 = new TextEncoder();
 
-/** ¿El JWT de Cloudflare Access es de este equipo y de esta aplicación, está vigente y bien firmado? */
-export async function autorizado(req, env, ahora = Date.now() / 1000) {
-  try {
-    const [h, p, f, sobra] = (req.headers.get('cf-access-jwt-assertion') ?? '').split('.');
-    if (!h || !p || !f || sobra !== undefined) return false;
-    const cab = parte(h), datos = parte(p), emisor = `https://${env.ACCESS_EQUIPO}.cloudflareaccess.com`;
-    if (cab.alg !== 'RS256' || datos.iss !== emisor || ![datos.aud].flat().includes(env.ACCESS_AUD) || !(datos.exp > ahora) || datos.nbf > ahora + 60) return false;
-    const r = await fetch(`${emisor}/cdn-cgi/access/certs`, { cf: { cacheTtl: 300 } });
-    const jwk = (await r.json()).keys.find((k) => k.kid === cab.kid);
-    const clave = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
-    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5', clave, bytes(f), new TextEncoder().encode(`${h}.${p}`));
-  } catch {
-    return false;
-  }
+/* ---------- entrada: la sesión es «<vence>.<HMAC de vence con la clave>» ---------- */
+const llave = (clave, uso) => crypto.subtle.importKey('raw', utf8.encode(clave), { name: 'HMAC', hash: 'SHA-256' }, false, [uso]);
+const cookie = (sesion, dura) => ({ 'Set-Cookie': `panel=${sesion}; Max-Age=${dura}; Path=/api/panel; HttpOnly; Secure; SameSite=Strict` });
+
+/** ¿La sesión está vigente y la firmó la clave del panel? */
+async function vale(sesion, env) {
+  const [, vence, firma] = /^(\d{10})\.([A-Za-z\d+/]{43}=)$/.exec(sesion ?? '') ?? [];
+  return vence > Date.now() / 1000 && crypto.subtle.verify('HMAC', await llave(env.PANEL_CLAVE, 'verify'), bytes(firma), utf8.encode(vence));
+}
+
+async function entrar(req, env) {
+  const clave = (await leer(req, 1024))?.trim();
+  if (!clave) return falla(400, 'Escriba la clave.');
+  // la firma la clave que escribieron: si no es la del panel, la sesión no vale (y verify() compara en tiempo constante)
+  const vence = String(Math.floor(Date.now() / 1000) + SESION);
+  const firma = new Uint8Array(await crypto.subtle.sign('HMAC', await llave(clave, 'sign'), utf8.encode(vence)));
+  const sesion = `${vence}.${btoa(String.fromCharCode(...firma))}`;
+  return (await vale(sesion, env)) ? json(200, { ok: true }, cookie(sesion, SESION)) : falla(403, 'Esa no es la clave. Revísela y vuelva a escribirla.');
 }
 
 /** Ancho y alto de un JPEG (marcador SOF), o null. `b`: el principio del archivo. */
@@ -56,14 +68,15 @@ async function github(env, ruta, cuerpo, method = cuerpo ? 'POST' : 'GET') {
   return r.json();
 }
 
-// version = el sha del contenido.json que se editó. Si cambió mientras tanto (otra persona, otra pestaña), no se pisa
+// version = el sha del contenido.json que se editó. Si cambió mientras tanto (otra persona, otra pestaña), no se pisa. Las fotos no cuentan:
+// de dos para el mismo lugar queda la última, y la otra en el historial de git
 async function actual(env) {
   const punta = (await github(env, 'git/ref/heads/main')).object.sha;
   const f = await github(env, `contents/${RUTA}?ref=${punta}`);
   return { punta, version: f.sha, contenido: JSON.parse(new TextDecoder().decode(bytes(f.content.replace(/\s/g, '')))) };
 }
 
-async function guardar(env, entrada) {
+async function guardar(env, entrada, otra) {
   const { contenido, errores } = revisar(entrada.contenido);
   if (Object.keys(errores).length) return falla(400, 'Revise los campos marcados.', { errores });
   const fotos = Object.entries(Object(entrada.fotos)), subidas = Object.fromEntries(fotos);
@@ -76,20 +89,21 @@ async function guardar(env, entrada) {
   const antes = new Set((hoy.contenido.galeria ?? []).map((g) => g.id));
   if (nuevas.some((i) => !antes.has(i) && !Object.hasOwn(subidas, i))) return malaFoto();
 
-  const texto = `${JSON.stringify({ _fuente: hoy.contenido._fuente, ...contenido }, null, 2)}\n`;
+  // el blob se crea aparte porque su sha es la versión nueva: después de mover main no queda nada que pueda fallar
+  const { sha: version } = await github(env, 'git/blobs', { content: `${JSON.stringify(contenido, null, 2)}\n`, encoding: 'utf-8' });
   const { sha: arbol } = await github(env, 'git/trees', {
     base_tree: (await github(env, `git/commits/${hoy.punta}`)).tree.sha,
-    tree: [{ path: RUTA, mode: '100644', type: 'blob', content: texto }, ...fotos.map(([l, sha]) => ({ path: rutaFoto(l), mode: '100644', type: 'blob', sha }))],
+    tree: [[RUTA, version], ...fotos.map(([l, sha]) => [rutaFoto(l), sha])].map(([path, sha]) => ({ path, mode: '100644', type: 'blob', sha })),
   });
-  // el repo es público: en el mensaje no va quién lo guardó (queda en el registro de Cloudflare Access)
   const { sha: commit } = await github(env, 'git/commits', { message: `Panel: contenido${fotos.length ? ` y fotos (${fotos.map(([l]) => l).join(', ')})` : ''}`, tree: arbol, parents: [hoy.punta] });
   try {
     await github(env, 'git/refs/heads/main', { sha: commit, force: false }, 'PATCH');
   } catch (e) {
-    if (e.status === 422) return choque(); // otro push entró entre la lectura y este
+    // otro push entró entre la lectura y este: una vez más sobre el main nuevo (si lo que cambió fue el contenido, responde el choque)
+    if (e.status === 422) return otra ? choque() : guardar(env, entrada, true);
     throw e;
   }
-  return json(200, { ok: true, version: (await github(env, `contents/${RUTA}?ref=${commit}`)).sha });
+  return json(200, { ok: true, version });
 }
 
 async function subirFoto(req, env, lugar) {
@@ -97,16 +111,22 @@ async function subirFoto(req, env, lugar) {
   const b64 = await req.text();
   if (b64.length > MAX_FOTO) return falla(413, 'La foto pesa demasiado.');
   const { w, h } = medidas(lugar);
-  const t = /^[A-Za-z0-9+/]+={0,2}$/.test(b64) && b64.length % 4 === 0 ? tamanoJpeg(bytes(b64.slice(0, 64 * 1024))) : null;
+  // solo el principio, donde va el tamaño: revisar la foto entera pasa de los 10 ms de CPU del plan gratis. El base64 lo valida GitHub
+  let t;
+  try { t = tamanoJpeg(bytes(b64.slice(0, 16 * 1024))); } catch {}
   if (t?.w !== w || t?.h !== h) return falla(400, 'La foto no llegó bien. Vuelva a elegirla.');
   return json(200, { ok: true, id: (await github(env, 'git/blobs', { content: b64, encoding: 'base64' })).sha });
 }
 
 export async function panel(req, env) {
-  // sin configurar (wrangler.jsonc y el secreto), cerrado
-  if (!env.ACCESS_EQUIPO || !env.ACCESS_AUD || !env.GITHUB_REPO || !env.GITHUB_TOKEN) return falla(503, 'El panel todavía no está activado.');
-  if (!(await autorizado(req, env))) return falla(403, 'Su sesión venció.');
-  const url = new URL(req.url), lugar = url.pathname.match(/^\/api\/panel\/foto\/(\w+)$/)?.[1];
+  // sin configurar (los dos secretos: README, «Panel»), cerrado
+  if (!(env.PANEL_CLAVE?.length >= MIN_CLAVE) || !env.GITHUB_REPO || !env.GITHUB_TOKEN) return falla(503, 'El panel todavía no está activado.');
+  const url = new URL(req.url), post = req.method === 'POST';
+  if (post && req.headers.get('origin') !== url.origin) return falla(403, 'Use el panel desde la página de Refridi.'); // otro sitio no puede entrar ni guardar
+  if (post && url.pathname === '/api/panel/entrar') return entrar(req, env);
+  if (post && url.pathname === '/api/panel/salir') return json(200, { ok: true }, cookie('', 0));
+  if (!(await vale(/(?:^|;\s*)panel=([^;]*)/.exec(req.headers.get('cookie'))?.[1], env))) return falla(401, 'Entre con la clave del panel.');
+  const lugar = url.pathname.match(/^\/api\/panel\/foto\/(\w+)$/)?.[1];
   if (!lugar && url.pathname !== '/api/panel') return falla(404, 'No existe.');
   if (Number(req.headers.get('content-length')) > (lugar ? MAX_FOTO : MAX_JSON)) return falla(413, 'Pesa demasiado.');
   try {
@@ -114,14 +134,13 @@ export async function panel(req, env) {
       const { version, contenido } = await actual(env);
       return json(200, { ok: true, version, contenido });
     }
-    if (req.method !== 'POST') return falla(405, 'Use el panel.');
-    if (req.headers.get('origin') !== url.origin) return falla(403, 'Guarde desde el panel.'); // la cookie de Access viaja sola: otro sitio no puede guardar
+    if (!post) return falla(405, 'Use el panel.');
     if (lugar) return await subirFoto(req, env, lugar);
     let entrada;
     try { entrada = Object(await req.json()); } catch { return falla(400, 'No llegó bien.'); }
     return await guardar(env, entrada);
   } catch (e) {
     console.error('panel:', e?.message);
-    return falla(502, 'No se pudo guardar en este momento. Espere un minuto y vuelva a intentarlo: lo que escribió sigue aquí.');
+    return falla(502, post ? 'No se pudo guardar en este momento. Espere un minuto y vuelva a intentarlo: lo que escribió sigue aquí.' : 'El panel no pudo abrirse. Recargue la página en un minuto; si sigue igual, avísele a Kindra.');
   }
 }

@@ -61,7 +61,7 @@ export function wa(line, text) {
 export const waText = {
   home: 'Hola Refridi, vi en la web su servicio de refrigeración industrial y quiero solicitar una inspección.',
   repuestos: 'Hola Refridi, vi en la web la sección de repuestos. Busco: ',
-  repuestosFamilia: (familia) => `Hola Refridi, vi en la web los repuestos. ¿Tienen disponible ${familia}?`,
+  repuestosFamilia: (familia) => `Hola Refridi, vi en la web los repuestos. ¿Tienen disponibilidad de ${familia}?`,
   academia: 'Hola, vi en la web de Refridi los cursos de la Academia ARIR. Quiero información de la próxima fecha.',
   notFound: 'Hola Refridi, llegué a una página de su web que no existe. Busco: ',
 };
@@ -168,7 +168,7 @@ export const promise = {
   title: 'Nuestra promesa',
   text: c.textos.promesa,
   close: 'Constante y permanente.',
-  seal: 'Adiós paradas no planificadas',
+  seal: 'Adiós, paradas no planificadas',
 };
 
 // Servicios: las 4 "Soluciones integrales 360°" del brochure (p5), en su orden, + Tratamiento fenólico y restauración (IG; confirmado en la ronda 2). `name` es el rótulo
@@ -273,7 +273,7 @@ export const quality = {
 
 // Repuestos [cliente · IG DZ43wAWOvVA, DYaleOhjqsC, DWCmPz3jtpN, DZn5gEwOoaB, IG destacado Repuestos; marcas: brochure p10] · sin precios
 export const spares = {
-  shipping: 'Envíos a Nivel Nacional', // [cliente · IG DYaleOhjqsC]
+  shipping: 'Envíos a nivel nacional', // [cliente · IG DYaleOhjqsC]
   cta: 'Consultar disponibilidad',
   brandsTitle: 'Insumos de primer nivel',              // [cliente · brochure p10]
   importer: 'Importadores directos de Danfoss Maneurop', // [cliente · brochure p7]

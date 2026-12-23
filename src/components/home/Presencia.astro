@@ -73,7 +73,6 @@ const general = wa('servicios', presencia.waTextoGeneral);
       <svg class="pres__svg" viewBox={vb} role="group" aria-label="Mapa de Venezuela por estados">
         <defs>
           <clipPath id="pres-clip">{con.map((e) => <use href={`#pres-${e.id}`} />)}</clipPath>
-          <pattern id="pres-rayas" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v7" /></pattern>
         </defs>
         <path class="pres__zona" d={ESEQUIBO} />
         <path class="pres__islas" d={DEPENDENCIAS} />
@@ -195,8 +194,8 @@ const general = wa('servicios', presencia.waTextoGeneral);
   .t4 { fill: #109fc6; }
   .t5 { fill: #6fcbe3; }
 
-  .pres__zona { fill: url(#pres-rayas); stroke: rgb(125 221 243 / 0.45); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-  #pres-rayas path { stroke: rgb(125 221 243 / 0.4); stroke-width: 1.4; }
+  /* la Guayana Esequiba, como un estado más y con el mismo contorno del país (Gaceta 6.798 Ext., 2024-04-03) */
+  .pres__zona { fill: rgb(255 255 255 / 0.04); stroke: var(--white); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .pres__islas { fill: rgb(255 255 255 / 0.55); }
   .pres__contorno { fill: none; stroke: var(--white); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
   .pres__estado path { fill: transparent; stroke: rgb(255 255 255 / 0.22); stroke-width: 0.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: fill var(--d-1) var(--ease-brand); }
@@ -213,7 +212,7 @@ const general = wa('servicios', presencia.waTextoGeneral);
   .pres__elegido:not([href]) { display: none; }
 
   .pres__zona-rotulo {
-    position: absolute; left: var(--zx); top: var(--zy); translate: -50% -50%; max-width: 6.5em; pointer-events: none;
+    position: absolute; left: var(--zx); top: var(--zy); translate: -52% -6%; /* donde la región es más ancha: sin tocar el contorno desde 360 px */ max-width: 6.5em; pointer-events: none;
     font-family: var(--font-display); font-stretch: var(--label-stretch); font-weight: 600; font-size: clamp(0.6rem, 0.5rem + 0.35vw, 0.78rem);
     line-height: 1.2; text-align: center; color: var(--muted);
   }

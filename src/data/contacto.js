@@ -19,8 +19,8 @@ const vale = {
   nombre: (v) => v.length >= 2,
   // 7 a 15 dígitos (E.164), con +, espacios, puntos, guiones o paréntesis
   telefono: (v) => /^\+?[\d\s().-]+$/.test(v) && /^\d{7,15}$/.test(v.replace(/\D/g, '')),
-  // sin espacios, comas ni <>: va tal cual en el Reply-To
-  correo: (v) => /^[\w.%+-]+@[a-z\d-]+(\.[a-z\d-]+)*\.[a-z]{2,}$/i.test(v),
+  // sin espacios, comas, <> ni puntos sueltos (a..b@, .a@): va tal cual en el Reply-To y Cloudflare rechaza el correo si no vale
+  correo: (v) => /^[\w%+-]+(\.[\w%+-]+)*@[a-z\d-]+(\.[a-z\d-]+)*\.[a-z]{2,}$/i.test(v),
   mensaje: (v) => v.length >= 5,
   acepta: (v) => v === 'si', // la casilla manda value="si"
 };
@@ -67,8 +67,8 @@ export function correo(datos, { de, nombre, para, id, fecha = new Date() }) {
     'Mensaje:',
     datos.mensaje,
     '',
-    `Aceptó la política de privacidad de la web el ${fecha.toISOString().slice(0, 10)}.`,
-    'Si responde este correo, le llega a la dirección que dejó.',
+    `Aceptó la política de privacidad de la web el ${fecha.toLocaleDateString('es-VE', { timeZone: 'America/Caracas', day: 'numeric', month: 'long', year: 'numeric' })}.`,
+    'Al responder este correo, su respuesta va a la dirección que dejó esta persona.',
   ].join('\n').replace(/\n/g, '\r\n');
   return [
     `From: ${linea(nombre)} <${de}>`,

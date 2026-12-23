@@ -48,7 +48,7 @@ import { url } from '../../lib/url.js';
     <div class="section__head">
       <span class="eyebrow">Servicios</span>
       <h2 id="servicios-title" data-contrae>{solutions.title}</h2>
-      <p class="lead" data-reveal>{solutions.coverage}: de los proyectos llave en mano al mantenimiento de cada día. Cada solución tiene su página con el alcance completo.</p>
+      <p class="lead" data-reveal>{solutions.coverage}: de los proyectos llave en mano al mantenimiento de cada día. Cada solución tiene su página con todo lo que incluye.</p>
     </div>
   </div>
 
@@ -289,11 +289,12 @@ import { url } from '../../lib/url.js';
     background: color-mix(in srgb, var(--cyan) 12%, var(--surface)); opacity: 0;
     transition: opacity var(--d-1) var(--ease-brand);
   }
-  .fila__titulo { grid-area: titulo; }
+  .fila__titulo { grid-area: titulo; overflow-wrap: normal; } /* a 320 px "Mantenimiento" pisa el hueco de la flecha, sin partirse (base.css) */
   .fila__link { color: var(--fg); }
   .fila__link::after { content: ''; position: absolute; inset: 0; } /* enlace estirado: toda la fila */
   .fila:active .fila__link::after { inset: -1.6%; } /* el hundido (scale .97) no deja el borde de la fila fuera del enlace (base.css) */
   .fila__media { grid-area: media; aspect-ratio: 16 / 9; margin-block: 4px; }
+  .fila__media :global(:is(.vidrio__img, .vidrio__niebla)) { object-position: 50% 20%; } /* fotos 4:5: lo que se está haciendo queda arriba */
   .fila__trabajos { grid-area: trabajos; list-style: none; display: grid; gap: 6px; color: var(--muted); font-size: var(--step-0); line-height: 1.4; }
   .fila__trabajos li { position: relative; padding-left: 18px; }
   .fila__trabajos li::before { content: ''; position: absolute; left: 0; top: 0.68em; width: 8px; height: 2px; background: var(--cyan); }

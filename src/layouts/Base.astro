@@ -64,8 +64,8 @@ const jsonLd = {
 <html lang="es-VE" data-palette="marca">
   <head>
     <meta charset="utf-8" />
-    <!-- opt-in de las View Transitions EN LÍNEA: en un .css externo Chrome aborta la transición ("opt-in disabled") cada vez que la hoja
-         de la página nueva no está ya en memoria (medido en preview: home→ficha fallaba siempre). El resto de la capa sigue en transitions.css. -->
+    {/* opt-in de las View Transitions EN LÍNEA: en un .css externo Chrome aborta la transición ("opt-in disabled") cada vez que la hoja
+         de la página nueva no está ya en memoria (medido en preview: home→ficha fallaba siempre). El resto de la capa sigue en transitions.css. */}
     <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
@@ -73,6 +73,7 @@ const jsonLd = {
     {(demo || noindex) && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
     {origin && !noindex && !demo && <link rel="canonical" href={canonical} />}
     <link rel="preload" href={poppins400} as="font" type="font/woff2" crossorigin />
     {/* 600: botones y menús; sin precargarla, la fila de botones de Instalación pasaba a dos líneas a mitad de carga (CLS 0,20) */}
@@ -91,10 +92,14 @@ const jsonLd = {
     {origin && <meta property="og:image:alt" content="Logo de Refridi, C.A." />}
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {/* Antes del primer pintado (regla 1): html.js, html.calm ('rf-calm'), html.is-lite y html.rf-intro (pantalla de entrada: solo si esta
+        página la trae, es la primera de la sesión y no hay reduced / calm / lite).
+        Después, la capa de transición entre páginas (CONCEPTO §4 Transición). El storage puede lanzar: todo va en try/catch.
+        View Transitions entre documentos. Sin tipos de dirección (v1). reduced/calm: sin transición. lite: solo el fundido del root.
+        Rótulo viajero: pageswap nombra el [data-rotulo] que está DENTRO del enlace pulsado, si ese enlace va al destino, y deja la ruta en
+        sessionStorage; pagereveal nombra [data-rotulo-dest] solo si viene de ese clic. Header, menú, pie y atrás/adelante: solo el root
+        (antes se elegía por URL y una fila fuera de pantalla entraba volando). Ambos nombres se quitan al terminar (nunca dos "rotulo"). */}
     <script is:inline define:vars={{ intro }}>
-      // Antes del primer pintado (regla 1): html.js, html.calm ('rf-calm'), html.is-lite y html.rf-intro (pantalla de entrada: solo si esta
-      // página la trae, es la primera de la sesión y no hay reduced / calm / lite).
-      // Después, la capa de transición entre páginas (CONCEPTO §4 Transición). El storage puede lanzar: todo va en try/catch.
       var d = document.documentElement, n = navigator, c = n.connection;
       var mm = function (q) { return !!(window.matchMedia && matchMedia(q).matches); };
       var ls = function (k, v) { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) {} };
@@ -105,10 +110,6 @@ const jsonLd = {
       var primera = !ss('rf-visto');
       ss('rf-visto', '1');
       if (intro && primera && !mm('(prefers-reduced-motion: reduce)') && !d.classList.contains('calm') && !d.classList.contains('is-lite')) d.classList.add('rf-intro');
-      // View Transitions entre documentos. Sin tipos de dirección (v1). reduced/calm: sin transición. lite: solo el fundido del root.
-      // Rótulo viajero: pageswap nombra el [data-rotulo] que está DENTRO del enlace pulsado, si ese enlace va al destino, y deja la ruta en
-      // sessionStorage; pagereveal nombra [data-rotulo-dest] solo si viene de ese clic. Header, menú, pie y atrás/adelante: solo el root
-      // (antes se elegía por URL y una fila fuera de pantalla entraba volando). Ambos nombres se quitan al terminar (nunca dos "rotulo").
       var still = function () { return mm('(prefers-reduced-motion: reduce)') || d.classList.contains('calm'); };
       var tag = function (el, vt) { el.style.viewTransitionName = 'rotulo'; vt.finished.finally(function () { el.style.viewTransitionName = ''; }); };
       var lastA = null;

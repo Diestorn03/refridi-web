@@ -1,6 +1,9 @@
 // Cotizador de servicios (Pro Max): la lógica sobre cotizador.json (lo que el cliente edita) y site.js (servicios, sectores y WhatsApp).
 // Sin imports de Astro/Vite: lo prueba `node --test` (tests/cotizador.test.mjs) y lo importa tal cual el <script> de /cotizador/.
 // Devuelve rutas internas sin base ('/servicios/x/'): la página las pasa por url().
+// Textos de cotizador.json (sin notas dentro: viaja al navegador): [redactado sobre el brochure p5 y site.js]; POR CONFIRMAR con Refridi
+// equipos, necesidades, reglas y cada «porque». reglas: la primera que coincide manda; sin «equipos» vale para cualquiera; «servicio» es un
+// slug de site.js (de ahí salen nombre y ficha) y, sin servicio, «titulo» y «href» dicen adónde lleva. campos: etiqueta, ejemplo y tope.
 import datos from './cotizador.json' with { type: 'json' };
 import { serviceBySlug, sectors, wa } from './site.js';
 

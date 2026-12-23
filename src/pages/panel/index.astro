@@ -1,7 +1,8 @@
 ---
 /* Panel de edición (Pro Max): textos, servicios, productos, cursos, galería y fotos, sin programar. Los campos, los topes y la validación salen de
-   data/panel.js; guardar pasa por worker/panel.js, que hace un commit y con eso el sitio se publica solo. En producción la ruta está
-   detrás de Cloudflare Access (README, «Panel»). En la vista previa (formularioActivo) se puede probar todo, pero no guarda.
+   data/panel.js; guardar pasa por worker/panel.js, que hace un commit y con eso el sitio se publica solo. La página la abre cualquiera (lleva
+   lo mismo que el sitio), pero leer lo guardado y guardar piden la clave (README, «Panel»). En la vista previa (formularioActivo) se puede
+   probar todo, pero no guarda.
    Página suelta, sin Base.astro: ni cabecera, ni pie, ni motor de movimiento. noindex y fuera del sitemap. */
 import '@fontsource/poppins/latin-400.css';
 import '@fontsource/poppins/latin-600.css';
@@ -138,9 +139,24 @@ const minis = JSON.stringify(Object.fromEntries(catalogo.piezas.map((p) => [p.id
           </details>
         </fieldset>
 
-        <p class="pie"><a class="link" href={url()} target="_blank" rel="noopener">Ver la página<span class="sr-only"> (se abre en una pestaña nueva)</span></a>{activo && <a class="link" href="/cdn-cgi/access/logout">Salir del panel</a>}</p>
+        <p class="pie"><a class="link" href={url()} target="_blank" rel="noopener">Ver la página<span class="sr-only"> (se abre en una pestaña nueva)</span></a>{activo && <button class="link" type="button" data-salir>Salir del panel</button>}</p>
       </main>
     </form>
+
+    {activo && (
+      <dialog aria-labelledby="entrar-t">
+        <form>
+          <h2 id="entrar-t">Entrar al panel</h2>
+          <input type="text" autocomplete="username" value="refridi" hidden />{/* para que el navegador ofrezca guardar la clave */}
+          <div class="campo">
+            <label for="clave">Clave</label>
+            <input id="clave" type="password" autocomplete="current-password" required aria-describedby="clave-err" />
+            <p class="campo__err" id="clave-err" role="alert"></p>
+          </div>
+          <button class="btn btn--solid" type="submit">Entrar</button>
+        </form>
+      </dialog>
+    )}
 
     <script>
       import contenido from '../../data/contenido.json';
@@ -159,7 +175,8 @@ const minis = JSON.stringify(Object.fromEntries(catalogo.piezas.map((p) => [p.id
       const tocar = () => { cambios = true; estado('Cambios sin guardar'); if (intentado) marcar(revisar(leer()).errores); };
 
       /* ---------- fotos nuevas: se recortan aquí al tamaño exacto (w × h del lienzo) y se suben al guardar ---------- */
-      type Nueva = { bmp: ImageBitmap; p: number; id?: string }; // p: dónde va el recorte (0-1) · id: el blob ya subido
+      // p: dónde va el recorte (0-1) · id: el blob ya subido · guardada: el blob del último guardado (si es el mismo, no hay nada que mandar)
+      type Nueva = { bmp: ImageBitmap; p: number; id?: string; guardada?: string };
       const nuevas = new Map<string, Nueva>(); // clave: el lugar de la foto fija o el id de la foto nueva de la galería
       const encuadrar = (lienzo: HTMLCanvasElement, n: Nueva) => {
         const { width: w, height: h } = lienzo, e = Math.max(w / n.bmp.width, h / n.bmp.height), x = lienzo.getContext('2d')!;
@@ -171,8 +188,13 @@ const minis = JSON.stringify(Object.fromEntries(catalogo.piezas.map((p) => [p.id
       async function abrir(f: File, w: number, h: number, aviso: HTMLElement) {
         aviso.textContent = '';
         try {
-          const bmp = await createImageBitmap(f);
-          if (Math.max(w / bmp.width, h / bmp.height) <= 2) return bmp;
+          const bmp = await createImageBitmap(f), e = Math.max(w / bmp.width, h / bmp.height);
+          if (e < 1) { // se queda una copia del tamaño justo: varias fotos de 50 MP enteras agotan la memoria
+            const justa = await createImageBitmap(bmp, { resizeWidth: Math.ceil(bmp.width * e), resizeHeight: Math.ceil(bmp.height * e), resizeQuality: 'high' });
+            bmp.close();
+            return justa;
+          }
+          if (e <= 2) return bmp;
           aviso.textContent = `Esta foto es muy pequeña (${bmp.width} × ${bmp.height}) y se vería borrosa. Use una de al menos ${Math.ceil(w / 2)} × ${Math.ceil(h / 2)}.`;
           bmp.close();
         } catch { aviso.textContent = 'No se pudo abrir esta foto. Guárdela como JPG o PNG y vuelva a elegirla.'; }
@@ -210,7 +232,7 @@ const minis = JSON.stringify(Object.fromEntries(catalogo.piezas.map((p) => [p.id
         $('[data-video]', li).hidden = !video;
         $('[data-encuadre]', li).hidden = !n || justa(n.bmp, GALERIA.w, GALERIA.h);
         if (n) { $<HTMLInputElement>('[type=range]', li).value = String(n.p * 100); encuadrar(lienzo, n); }
-        else $<HTMLImageElement>('img', li).src = src;
+        else Object.assign($<HTMLImageElement>('img', li), { src, alt: minis[gid] ? '' : 'Foto nueva: se ve aquí cuando la página se actualice' });
       }
       gal.addEventListener('input', (e) => {
         const r = e.target as HTMLInputElement, li = r.closest('li');
@@ -307,12 +329,19 @@ const minis = JSON.stringify(Object.fromEntries(catalogo.piezas.map((p) => [p.id
       }, 'image/jpeg', 0.86));
 
       /* ---------- API ---------- */
-      const VENCIDA = 'Su sesión venció. Abra el panel en otra pestaña, entre con su código y vuelva a guardar aquí: lo que escribió no se pierde.';
-      async function pedir(ruta = '', body?: string) {
+      const puerta = document.querySelector('dialog')!; // no está en la vista previa, que no llama a pedir()
+      const entrar = () => new Promise<void>((ok, no) => {
+        puerta.returnValue = '';
+        puerta.addEventListener('close', () => (puerta.returnValue ? ok() : no(new Error(version
+          ? 'Para guardar hace falta la clave: toque «Guardar cambios» y escríbala. Lo que cambió sigue aquí.'
+          : 'Para usar el panel hace falta la clave: recargue la página y escríbala.'))), { once: true });
+        puerta.showModal();
+      });
+      async function pedir(ruta = '', body?: string): Promise<any> {
         let r: Response;
-        try { r = await fetch(api + ruta, { method: body === undefined ? 'GET' : 'POST', body, redirect: 'manual' }); } // Access redirige a su entrada
+        try { r = await fetch(api + ruta, { method: body === undefined ? 'GET' : 'POST', body }); }
         catch { throw new Error('No hay conexión. Revise su internet y vuelva a intentarlo: lo que escribió sigue aquí.'); }
-        if (r.type === 'opaqueredirect' || r.status === 403) throw new Error(VENCIDA);
+        if (r.status === 401) { await entrar(); return pedir(ruta, body); } // sin sesión o vencida: pide la clave y sigue donde iba
         const j = await r.json().catch(() => null);
         if (!j?.ok) throw Object.assign(new Error(j?.error ?? 'No se pudo completar. Espere un minuto y vuelva a intentarlo.'), { errores: j?.errores });
         return j;
@@ -340,18 +369,18 @@ const minis = JSON.stringify(Object.fromEntries(catalogo.piezas.map((p) => [p.id
         boton.setAttribute('aria-disabled', 'true');
         todo.disabled = true; // lo que se guarda es lo que se ve
         try {
-          let i = 0;
-          for (const [l, n] of nuevas) {
-            estado(`Subiendo foto ${++i} de ${nuevas.size}…`);
+          const suben = [...nuevas].filter(([, n]) => !n.id || n.id !== n.guardada);
+          for (const [i, [l, n]] of suben.entries()) {
+            estado(`Subiendo foto ${i + 1} de ${suben.length}…`);
             n.id ??= (await pedir(`/foto/${l}`, await base64(l))).id;
           }
           estado('Guardando…');
-          version = (await pedir('', JSON.stringify({ contenido: c, version, fotos: Object.fromEntries([...nuevas].map(([l, n]) => [l, n.id])) }))).version;
-          nuevas.clear(); // en pantalla se queda la nueva
+          version = (await pedir('', JSON.stringify({ contenido: c, version, fotos: Object.fromEntries(suben.map(([l, n]) => [l, n.id])) }))).version;
+          for (const [, n] of suben) n.guardada = n.id; // en pantalla se queda la nueva
           form.querySelectorAll<HTMLElement>('[data-dejar], [data-encuadre]').forEach((b) => (b.hidden = true));
           form.querySelectorAll<HTMLInputElement>('[type=file]').forEach((a) => (a.value = ''));
           cambios = intentado = false;
-          estado('Guardado. La página se actualiza en unos 3 minutos');
+          estado('Guardado. La página se actualiza en unos minutos; si en 15 no ve el cambio, avísele a Kindra');
         } catch (x: any) {
           todo.disabled = false;
           if (x.errores) avisar(x.errores);
@@ -366,7 +395,15 @@ const minis = JSON.stringify(Object.fromEntries(catalogo.piezas.map((p) => [p.id
       if (!api) poner(contenido);
       else {
         estado('Cargando…');
-        pedir().then((j) => { version = j.version; poner(j.contenido); todo.disabled = false; estado(''); }, (x) => { estado(''); error(x.message === VENCIDA ? 'Su sesión venció. Recargue la página para entrar de nuevo.' : x.message); });
+        pedir().then((j) => { version = j.version; poner(j.contenido); todo.disabled = false; estado(''); }, (x) => { estado(''); error(x.message); });
+        const clave = $<HTMLInputElement>('#clave', puerta), aviso = $('#clave-err', puerta);
+        $('form', puerta).addEventListener('submit', async (e) => {
+          e.preventDefault();
+          aviso.textContent = '';
+          try { await pedir('/entrar', clave.value); clave.value = ''; puerta.close('ok'); }
+          catch (x: any) { aviso.textContent = x.message; clave.select(); }
+        });
+        $('[data-salir]').addEventListener('click', () => pedir('/salir', '').then(() => location.reload(), (x) => error(x.message)));
       }
     </script>
 
@@ -397,7 +434,7 @@ const minis = JSON.stringify(Object.fromEntries(catalogo.piezas.map((p) => [p.id
       .btn--linea { border-color: var(--line); color: var(--link); justify-self: start; }
       .btn--linea:hover { border-color: var(--link); }
       .btn[hidden] { display: none; }
-      .campo { display: grid; gap: 6px; min-width: 0; }
+      .campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; }
       .campo[hidden] { display: none; }
       .campo label { font-weight: 600; font-size: var(--step--1); line-height: 1.3; }
       .campo__opc { font-weight: 400; color: var(--muted); }
@@ -405,7 +442,7 @@ const minis = JSON.stringify(Object.fromEntries(catalogo.piezas.map((p) => [p.id
       .campo__ayuda { font-size: var(--step--1); line-height: 1.4; color: var(--muted); }
       .campo__err { font-size: var(--step--1); font-weight: 600; line-height: 1.35; color: var(--danger); }
       .campo__err:empty { display: none; }
-      .campo :is(textarea, select) { width: 100%; min-height: 48px; padding: 11px 13px; background: var(--paper); border: 1px solid var(--muted); border-radius: var(--radius); line-height: 1.45; resize: vertical; field-sizing: content; }
+      .campo :is(textarea, select, [type='password']) { width: 100%; min-height: 48px; padding: 11px 13px; background: var(--paper); border: 1px solid var(--muted); border-radius: var(--radius); line-height: 1.45; resize: vertical; field-sizing: content; }
       .campo :is(textarea, select)[aria-invalid='true'] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
       .campo [type='range'] { width: 100%; height: var(--tap); accent-color: var(--link); }
       .campo [type='file'] { width: 100%; font-size: var(--step--1); color: var(--muted); }
@@ -418,6 +455,10 @@ const minis = JSON.stringify(Object.fromEntries(catalogo.piezas.map((p) => [p.id
       .fotos :is(img, canvas) { width: 100%; height: auto; border-radius: var(--radius); background: var(--surface); }
       .fotos :is(img, canvas)[hidden] { display: none; }
       .pie { display: flex; gap: 24px; margin-top: 32px; }
+      dialog { width: min(100% - 32px, 380px); margin: auto; padding: clamp(20px, 5vw, 32px); border: 0; border-radius: var(--radius-lg); background: var(--paper); }
+      dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+      dialog form { display: grid; gap: 18px; }
+      dialog h2 { font-size: var(--step-2); }
       @media (max-width: 559px) {
         .barra__in { flex-wrap: wrap; justify-content: space-between; padding-block: 10px; }
         .barra__estado { order: 3; flex-basis: 100%; text-align: left; }
